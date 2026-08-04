@@ -1,0 +1,240 @@
+{
+  "Metadata": {
+    "title": "Cityzens — recorre las calles que quieres cambiar",
+    "description": "Un movimiento juvenil liderado desde África que utiliza la actividad física y la ciencia ciudadana para crear ciudades más saludables y sostenibles. Trece centros en todo el mundo.",
+    "openGraphTitle": "Cityzens",
+    "openGraphDescription": "Jóvenes que recorren sus propias ciudades y recopilan las pruebas que impulsan a quienes toman decisiones."
+  },
+  "Nav": {
+    "about": "Sobre nosotros",
+    "cycle": "El ciclo",
+    "hubs": "Centros",
+    "allHubs": "Todos los centros",
+    "programs": "Programas",
+    "impact": "Nuestro impacto",
+    "dataPortal": "Portal de datos",
+    "forum": "Nuestro foro",
+    "knowledgeHub": "Centro de conocimiento",
+    "hostHub": "Crear un centro",
+    "events": "Eventos",
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "join": "Únete",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "language": "Idioma",
+    "english": "Inglés",
+    "spanish": "Español",
+    "french": "Francés"
+  },
+  "Footer": {
+    "initiative": "Una iniciativa de UrbanBetter",
+    "inbox": "Recibe la próxima carrera en tu correo.",
+    "emailPlaceholder": "nombre@correo.com",
+    "signUp": "Suscribirme",
+    "copyright": "© {year} Cityzens · parte de la red UrbanBetter"
+  },
+  "Hero": {
+    "eyebrow": "Liderado desde África · salud urbana · ciencia ciudadana",
+    "joinNext": "Únete a la próxima carrera",
+    "watchStory": "Conoce nuestra historia",
+    "showSlide": "Mostrar: {title}"
+  },
+  "Landing": {
+    "impact": "Nuestro Impacto",
+    "voices": "En sus palabras",
+    "impactReport": "Consulta nuestro Informe de Impacto",
+    "downloadReport": "Descargar PDF",
+    "testimonialCarousel": "Comentarios de participantes",
+    "happening": "Ahora mismo",
+    "rsvp": "Confirmar",
+    "seeMore": "Ver más",
+    "joinProgram": "Unirse al programa",
+    "viewProgram": "Ver programa",
+    "coordinatingHubs": "Centros",
+    "blog": "Desde el blog",
+    "readMore": "Leer más",
+    "people": "Nuestro equipo",
+    "goalEyebrow": "Hacia dónde vamos",
+    "goalTitle": "Cien centros.",
+    "liveToday": "{count} activos hoy",
+    "byYear": "{count} para 2029",
+    "joinMarquee": "únete al movimiento ·",
+    "joinTitleOne": "Dos formas de participar.",
+    "joinTitleTwo": "Un solo movimiento.",
+    "joinBody": "Corre con un centro cercano o crea uno donde todavía no exista.",
+    "becomeCityzen": "Hazte cityzen",
+    "hostRun": "Organiza una carrera",
+    "sponsors": "Nuestros patrocinadores"
+  },
+  "HubsPage": {
+    "eyebrow": "Nuestros centros",
+    "title": "Todos nuestros centros.",
+    "body": "Trece ciudades activas hoy — cada centro organiza programas locales, reúne evidencia y se conecta a un solo movimiento.",
+    "live": "Centro activo",
+    "coming": "Próximamente"
+  },
+  "HubDetail": {
+    "hub": "Centro",
+    "back": "← Todos los centros",
+    "join": "Únete a este centro",
+    "programs": "Ver programas"
+  },
+  "ProgramsPage": {
+    "eyebrow": "Nuestros programas",
+    "title": "Lo que ocurre en la red.",
+    "body": "Carreras, activaciones, formaciones y campañas — ordenadas por fecha. Únete a lo que viene o revisa lo que ya movió las calles."
+  },
+  "WhoWeAre": {
+    "eyebrow": "Quiénes somos",
+    "join": "Únete al movimiento",
+    "readMore": "Leer más..."
+  },
+  "Cycle": {
+    "eyebrow": "Cómo trabajamos",
+    "title": "El ciclo de incidencia de precisión",
+    "description": "Siete etapas. El ciclo se cierra y vuelve a empezar: cada campaña afina el próximo objetivo.",
+    "ariaLabel": "Ciclo de incidencia de precisión, etapa {current} de {total}: {name}",
+    "stage": "ETAPA",
+    "of": "de {total}",
+    "learnMore": "Conoce Más Sobre el Modelo de Incidencia de Precisión"
+  },
+  "Globe": {
+    "sectionEyebrow": "Nuestro alcance",
+    "seeAllHubs": "Ver todos nuestros centros",
+    "eyebrow": "Dónde estamos",
+    "titleOne": "Ciudades conectadas.",
+    "titleTwo": "Un movimiento.",
+    "mapHint": "Arrastra para explorar. Los nombres señalan cada ciudad activa.",
+    "hubsLive": "centros activos",
+    "countries": "países",
+    "continents": "continentes",
+    "hubGoal": "meta de centros"
+  },
+  "Auth": {
+    "loginTitle": "Te damos la bienvenida.",
+    "loginBody": "Inicia sesión en el panel de tu centro.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "login": "Iniciar sesión",
+    "noAccount": "¿Aún no tienes una cuenta?",
+    "joinUs": "Únete",
+    "registerTitle": "Únete al movimiento.",
+    "registerBody": "Hay dos formas de participar: elige la tuya.",
+    "intent": "Quiero",
+    "emailPlaceholder": "nombre@correo.com",
+    "joinRun": "Unirme a una carrera",
+    "hostRun": "Organizar una carrera",
+    "fullName": "Nombre completo",
+    "nearestHub": "Centro más cercano",
+    "otherHub": "Otro / no aparece",
+    "createAccount": "Crear cuenta",
+    "hasAccount": "¿Ya tienes una cuenta?",
+    "orContinueWith": "o",
+    "continueWithGoogle": "Continuar con Google",
+    "signUpWithGoogle": "Registrarse con Google",
+    "completeTitle": "Algunos datos más.",
+    "completeBody": "Google ya te registró — completa tu perfil para ubicarte en un centro.",
+    "phone": "Número de teléfono",
+    "phonePlaceholder": "+234 800 000 0000",
+    "gender": "Género",
+    "selectGender": "Selecciona el género",
+    "genders": {
+      "woman": "Mujer",
+      "man": "Hombre",
+      "nonBinary": "No binario",
+      "preferNot": "Prefiero no decirlo"
+    },
+    "country": "País",
+    "selectCountry": "Selecciona el país",
+    "otherCountry": "Otro / no aparece",
+    "selectHub": "Selecciona el centro",
+    "saveProfile": "Continuar al panel"
+  },
+  "Dashboard": {
+    "nav": {
+      "dashboard": "Panel",
+      "runs": "Carreras y eventos",
+      "training": "Formación",
+      "host": "Crear una carrera",
+      "approvals": "Aprobaciones",
+      "hubs": "Centros y red",
+      "media": "Medios",
+      "people": "Personas y roles",
+      "data": "Portal de datos",
+      "notifications": "Notificaciones",
+      "settings": "Configuración"
+    },
+    "roles": {
+      "cityzen": "Cityzen",
+      "run-tracker": "Rastreador de carrera",
+      "run-leader": "Líder de carrera",
+      "hub-coordinator": "Coordinador de centro",
+      "supervisor": "Supervisor",
+      "comms": "Comunicaciones",
+      "admin": "Administrador",
+      "all": "Todos"
+    },
+    "welcome": "Hola de nuevo, {name}",
+    "demoPersona": "Perfil de demostración",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "viewAll": "Ver todo",
+    "participants": "participantes",
+    "stats": {
+      "runsJoined": "Carreras realizadas",
+      "training": "Formaciones completadas",
+      "thisYear": "Este año",
+      "level": "Nivel actual",
+      "pendingApprovals": "Aprobaciones pendientes",
+      "upcomingRuns": "Próximas carreras",
+      "mediaTasks": "Tareas de medios",
+      "hubs": "Centros activos",
+      "coordinators": "Coordinadores"
+    },
+    "upcoming": "Próximamente",
+    "home": {
+      "network": "Red Cityzens", "title": "Tu centro de mando", "body": "Progreso, próximas tareas y acciones importantes para tu rol.",
+      "nextStep": "Tu próximo paso", "takeAction": "Continuar",
+      "startTracker": "Conviértete en rastreador", "startTrackerBody": "Completa la formación para desbloquear las herramientas de campo.",
+      "startLeader": "Conviértete en líder", "startLeaderBody": "Termina la formación de liderazgo para crear carreras.",
+      "createRun": "Crea tu próxima carrera", "createRunBody": "Planifica una ruta y envíala al coordinador para su aprobación.",
+      "reviewRuns": "Revisa carreras pendientes", "reviewRunsBody": "Mantén tu centro activo revisando nuevas propuestas.",
+      "addMedia": "Completa una tarea de medios", "addMediaBody": "Añade imágenes y textos a los próximos eventos.",
+      "workQueue": "Cola de trabajo", "progress": "Tu progreso", "progressBody": "La formación desbloquea nuevas formas de contribuir."
+    },
+    "actions": {
+      "joinRun": "Unirse", "leaveRun": "Inscrito — salir", "approve": "Aprobar", "requestChanges": "Solicitar cambios",
+      "createHub": "Crear centro", "save": "Guardar cambios", "addEvent": "Añadir evento", "upload": "Subir medios", "manage": "Gestionar"
+    },
+    "pages": {
+      "runsTitle": "Únete a una carrera",
+      "runsBody": "Descubre carreras cercanas y gestiona tus inscripciones.",
+      "trainingTitle": "Formación",
+      "trainingBody": "Avanza de Cityzen a rastreador y líder de carrera.",
+      "hostTitle": "Crear una carrera", "hostBody": "Planifica una carrera segura y envíala para aprobación.",
+      "approvalsTitle": "Aprobaciones de carreras", "approvalsBody": "Revisa los detalles, aprueba o solicita cambios.",
+      "hubsTitle": "Centros y red", "hubsBody": "Supervisa los centros activos y amplía la red.",
+      "mediaTitle": "Espacio de medios", "mediaBody": "Añade medios, galerías y recursos de publicación.",
+      "peopleTitle": "Personas y roles", "peopleBody": "Asigna coordinadores y gestiona el acceso.",
+      "notificationsTitle": "Notificaciones", "notificationsBody": "Actualizaciones de carreras, formación y trabajo.",
+      "settingsTitle": "Configuración",
+      "settingsBody": "Perfil, centro y notificaciones."
+    },
+    "training": {
+      "trackerTitle": "Ruta de rastreador", "leaderTitle": "Ruta de líder", "complete": "módulos completados",
+      "locked": "Completa primero la ruta de rastreador", "completed": "Completado", "markComplete": "Marcar completado"
+    },
+    "host": {
+      "submitted": "Carrera enviada para aprobación.", "runTitle": "Título", "runTitlePlaceholder": "Ej. Carrera matinal por aire limpio",
+      "date": "Fecha", "hub": "Centro", "route": "Punto de encuentro / ruta", "routePlaceholder": "Describe la ruta",
+      "description": "Descripción y seguridad", "submit": "Enviar para aprobación", "myRuns": "Mis carreras"
+    },
+    "hubs": {"city": "Ciudad", "country": "País", "major": "Centro principal", "local": "Centro local"},
+    "people": {"name": "Nombre", "level": "Nivel", "staffRole": "Rol de personal", "hub": "Centro"},
+    "settings": {
+      "profile": "Perfil", "access": "Acceso y roles", "allHubs": "Todos los centros", "saved": "Guardado",
+      "earnedLevel": "Nivel obtenido", "staffRoles": "Roles de personal", "none": "Ninguno", "emailNotifications": "Notificaciones por correo"
+    }
+  }
+}

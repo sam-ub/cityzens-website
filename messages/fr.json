@@ -1,0 +1,240 @@
+{
+  "Metadata": {
+    "title": "Cityzens — parcourez les rues que vous voulez changer",
+    "description": "Un mouvement de jeunesse mené depuis l'Afrique qui associe activité physique et sciences citoyennes pour créer des villes plus saines et durables. Treize pôles dans le monde.",
+    "openGraphTitle": "Cityzens",
+    "openGraphDescription": "Des jeunes parcourent leurs propres villes et recueillent les preuves qui font agir les décideurs."
+  },
+  "Nav": {
+    "about": "À propos",
+    "cycle": "Le cycle",
+    "hubs": "Pôles",
+    "allHubs": "Tous les pôles",
+    "programs": "Programmes",
+    "impact": "Notre impact",
+    "dataPortal": "Portail de données",
+    "forum": "Notre forum",
+    "knowledgeHub": "Centre de connaissances",
+    "hostHub": "Créer un pôle",
+    "events": "Événements",
+    "login": "Connexion",
+    "register": "S'inscrire",
+    "join": "Nous rejoindre",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "language": "Langue",
+    "english": "Anglais",
+    "spanish": "Espagnol",
+    "french": "Français"
+  },
+  "Footer": {
+    "initiative": "Une initiative UrbanBetter",
+    "inbox": "Recevez la prochaine course dans votre boîte mail.",
+    "emailPlaceholder": "nom@courriel.com",
+    "signUp": "S'inscrire",
+    "copyright": "© {year} Cityzens · membre du réseau UrbanBetter"
+  },
+  "Hero": {
+    "eyebrow": "Mené depuis l'Afrique · santé urbaine · sciences citoyennes",
+    "joinNext": "Participer à la prochaine course",
+    "watchStory": "Découvrir notre histoire",
+    "showSlide": "Afficher : {title}"
+  },
+  "Landing": {
+    "impact": "Notre impact",
+    "voices": "Dans leurs mots",
+    "impactReport": "Consulter notre Rapport d’Impact",
+    "downloadReport": "Télécharger le PDF",
+    "testimonialCarousel": "Témoignages des participants",
+    "happening": "En ce moment",
+    "rsvp": "Participer",
+    "seeMore": "Voir plus",
+    "joinProgram": "Rejoindre le programme",
+    "viewProgram": "Voir le programme",
+    "coordinatingHubs": "Pôles",
+    "blog": "Sur le blog",
+    "readMore": "Lire la suite",
+    "people": "Notre équipe",
+    "goalEyebrow": "Notre destination",
+    "goalTitle": "Cent pôles.",
+    "liveToday": "{count} actifs aujourd'hui",
+    "byYear": "{count} d'ici 2029",
+    "joinMarquee": "rejoignez le mouvement ·",
+    "joinTitleOne": "Deux façons d'agir.",
+    "joinTitleTwo": "Un seul mouvement.",
+    "joinBody": "Courez avec un pôle près de chez vous, ou créez-en un là où il n'y en a pas encore.",
+    "becomeCityzen": "Devenir cityzen",
+    "hostRun": "Organiser une course",
+    "sponsors": "Nos sponsors"
+  },
+  "HubsPage": {
+    "eyebrow": "Nos pôles",
+    "title": "Tous nos pôles.",
+    "body": "Treize villes actives aujourd’hui — chaque pôle mène des programmes locaux, collecte des preuves et se relie à un même mouvement.",
+    "live": "Pôle actif",
+    "coming": "À venir"
+  },
+  "HubDetail": {
+    "hub": "Pôle",
+    "back": "← Tous les pôles",
+    "join": "Rejoindre ce pôle",
+    "programs": "Voir les programmes"
+  },
+  "ProgramsPage": {
+    "eyebrow": "Nos programmes",
+    "title": "Ce qui se passe dans le réseau.",
+    "body": "Courses, activations, formations et campagnes — classées par date. Rejoignez ce qui arrive, ou revivez ce qui a déjà traversé les rues."
+  },
+  "WhoWeAre": {
+    "eyebrow": "Qui sommes-nous",
+    "join": "Rejoindre le mouvement",
+    "readMore": "En savoir plus..."
+  },
+  "Cycle": {
+    "eyebrow": "Notre méthode",
+    "title": "Le cycle de plaidoyer de précision",
+    "description": "Sept étapes. Le cycle se referme puis recommence : chaque campagne affine notre prochain objectif.",
+    "ariaLabel": "Cycle de plaidoyer de précision, étape {current} sur {total} : {name}",
+    "stage": "ÉTAPE",
+    "of": "sur {total}",
+    "learnMore": "En Savoir Plus sur le Modèle de Plaidoyer de Précision"
+  },
+  "Globe": {
+    "sectionEyebrow": "Notre portée",
+    "seeAllHubs": "Voir tous nos pôles",
+    "eyebrow": "Où nous sommes",
+    "titleOne": "Des villes connectées.",
+    "titleTwo": "Un mouvement.",
+    "mapHint": "Faites glisser pour explorer. Les noms indiquent chaque ville active.",
+    "hubsLive": "pôles actifs",
+    "countries": "pays",
+    "continents": "continents",
+    "hubGoal": "objectif de pôles"
+  },
+  "Auth": {
+    "loginTitle": "Bon retour parmi nous.",
+    "loginBody": "Connectez-vous au tableau de bord de votre pôle.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "login": "Se connecter",
+    "noAccount": "Vous n'avez pas encore de compte ?",
+    "joinUs": "Nous rejoindre",
+    "registerTitle": "Rejoignez le mouvement.",
+    "registerBody": "Deux façons de participer — choisissez la vôtre.",
+    "intent": "Je souhaite",
+    "emailPlaceholder": "nom@courriel.com",
+    "joinRun": "Participer à une course",
+    "hostRun": "Organiser une course",
+    "fullName": "Nom complet",
+    "nearestHub": "Pôle le plus proche",
+    "otherHub": "Autre / non répertorié",
+    "createAccount": "Créer un compte",
+    "hasAccount": "Vous avez déjà un compte ?",
+    "orContinueWith": "ou",
+    "continueWithGoogle": "Continuer avec Google",
+    "signUpWithGoogle": "S'inscrire avec Google",
+    "completeTitle": "Encore quelques détails.",
+    "completeBody": "Google vous a connecté — terminez votre profil pour vous rattacher à un pôle.",
+    "phone": "Numéro de téléphone",
+    "phonePlaceholder": "+234 800 000 0000",
+    "gender": "Genre",
+    "selectGender": "Sélectionnez le genre",
+    "genders": {
+      "woman": "Femme",
+      "man": "Homme",
+      "nonBinary": "Non binaire",
+      "preferNot": "Je préfère ne pas le dire"
+    },
+    "country": "Pays",
+    "selectCountry": "Sélectionnez le pays",
+    "otherCountry": "Autre / non répertorié",
+    "selectHub": "Sélectionnez le pôle",
+    "saveProfile": "Continuer vers le tableau de bord"
+  },
+  "Dashboard": {
+    "nav": {
+      "dashboard": "Tableau de bord",
+      "runs": "Courses et événements",
+      "training": "Formation",
+      "host": "Créer une course",
+      "approvals": "Approbations",
+      "hubs": "Pôles et réseau",
+      "media": "Médias",
+      "people": "Personnes et rôles",
+      "data": "Portail de données",
+      "notifications": "Notifications",
+      "settings": "Paramètres"
+    },
+    "roles": {
+      "cityzen": "Cityzen",
+      "run-tracker": "Run Tracker",
+      "run-leader": "Run Leader",
+      "hub-coordinator": "Coordinateur de pôle",
+      "supervisor": "Superviseur",
+      "comms": "Communication",
+      "admin": "Administrateur",
+      "all": "Tous"
+    },
+    "welcome": "Bon retour, {name}",
+    "demoPersona": "Profil de démonstration",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "viewAll": "Tout voir",
+    "participants": "participants",
+    "stats": {
+      "runsJoined": "Courses rejointes",
+      "training": "Formations terminées",
+      "thisYear": "Cette année",
+      "level": "Niveau actuel",
+      "pendingApprovals": "Approbations en attente",
+      "upcomingRuns": "Courses à venir",
+      "mediaTasks": "Tâches média",
+      "hubs": "Pôles actifs",
+      "coordinators": "Coordinateurs"
+    },
+    "upcoming": "À venir",
+    "home": {
+      "network": "Réseau Cityzens", "title": "Votre centre de commande", "body": "Progression, travail à venir et actions importantes pour votre rôle.",
+      "nextStep": "Votre prochaine étape", "takeAction": "Continuer",
+      "startTracker": "Devenez Run Tracker", "startTrackerBody": "Terminez la formation pour débloquer les outils de terrain.",
+      "startLeader": "Devenez Run Leader", "startLeaderBody": "Terminez la formation de leadership pour créer des courses.",
+      "createRun": "Créez votre prochaine course", "createRunBody": "Planifiez un parcours et soumettez-le au coordinateur.",
+      "reviewRuns": "Examinez les courses en attente", "reviewRunsBody": "Faites avancer votre pôle en examinant les propositions.",
+      "addMedia": "Terminez une tâche média", "addMediaBody": "Ajoutez les visuels et textes nécessaires aux événements.",
+      "workQueue": "File de travail", "progress": "Votre progression", "progressBody": "La formation ouvre de nouvelles façons de contribuer."
+    },
+    "actions": {
+      "joinRun": "Participer", "leaveRun": "Inscrit — quitter", "approve": "Approuver", "requestChanges": "Demander des modifications",
+      "createHub": "Créer un pôle", "save": "Enregistrer", "addEvent": "Ajouter un événement", "upload": "Importer un média", "manage": "Gérer"
+    },
+    "pages": {
+      "runsTitle": "Participer à une course",
+      "runsBody": "Découvrez les courses proches et gérez vos inscriptions.",
+      "trainingTitle": "Formation",
+      "trainingBody": "Progressez de Cityzen à Run Tracker puis Run Leader.",
+      "hostTitle": "Créer une course", "hostBody": "Planifiez une course sûre et soumettez-la pour approbation.",
+      "approvalsTitle": "Approbations de courses", "approvalsBody": "Examinez les détails, approuvez ou demandez des modifications.",
+      "hubsTitle": "Pôles et réseau", "hubsBody": "Supervisez les pôles actifs et développez le réseau.",
+      "mediaTitle": "Espace média", "mediaBody": "Ajoutez médias, galeries et ressources de publication.",
+      "peopleTitle": "Personnes et rôles", "peopleBody": "Affectez les coordinateurs et gérez les accès.",
+      "notificationsTitle": "Notifications", "notificationsBody": "Actualités des courses, formations et tâches.",
+      "settingsTitle": "Paramètres",
+      "settingsBody": "Profil, pôle et notifications."
+    },
+    "training": {
+      "trackerTitle": "Parcours Run Tracker", "leaderTitle": "Parcours Run Leader", "complete": "modules terminés",
+      "locked": "Terminez d'abord le parcours Tracker", "completed": "Terminé", "markComplete": "Marquer comme terminé"
+    },
+    "host": {
+      "submitted": "Course soumise pour approbation.", "runTitle": "Titre", "runTitlePlaceholder": "Ex. Course matinale air propre",
+      "date": "Date", "hub": "Pôle", "route": "Point de rendez-vous / parcours", "routePlaceholder": "Décrivez le parcours",
+      "description": "Description et sécurité", "submit": "Soumettre pour approbation", "myRuns": "Mes courses"
+    },
+    "hubs": {"city": "Ville", "country": "Pays", "major": "Pôle principal", "local": "Pôle local"},
+    "people": {"name": "Nom", "level": "Niveau acquis", "staffRole": "Rôle d'équipe", "hub": "Pôle"},
+    "settings": {
+      "profile": "Profil", "access": "Accès et rôles", "allHubs": "Tous les pôles", "saved": "Enregistré",
+      "earnedLevel": "Niveau acquis", "staffRoles": "Rôles d'équipe", "none": "Aucun", "emailNotifications": "Notifications par e-mail"
+    }
+  }
+}

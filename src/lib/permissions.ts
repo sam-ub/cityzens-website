@@ -1,0 +1,66 @@
+import type {EarnedLevel, SessionUser, StaffRole} from '@/data/types';
+
+export type Capability =
+  | 'create-run'
+  | 'approve-run'
+  | 'manage-hubs'
+  | 'manage-media'
+  | 'manage-people'
+  | 'view-data';
+
+export type NavKey =
+  | 'dashboard'
+  | 'runs'
+  | 'training'
+  | 'host'
+  | 'approvals'
+  | 'hubs'
+  | 'media'
+  | 'people'
+  | 'data'
+  | 'notifications'
+  | 'settings';
+
+const LEVEL_ORDER: EarnedLevel[] = ['cityzen', 'run-tracker', 'run-leader'];
+
+function hasStaffRole(user: SessionUser, ...roles: StaffRole[]) {
+  return user.staffRoles.some((role) => roles.includes(role));
+}
+
+export function hasLevel(user: SessionUser, level: EarnedLevel) {
+  return LEVEL_ORDER.indexOf(user.earnedLevel) >= LEVEL_ORDER.indexOf(level);
+}
+
+export function can(user: SessionUser, capability: Capability): boolean {
+  if (hasStaffRole(user, 'admin')) return true;
+  switch (capability) {
+    case 'create-run':
+      return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor');
+    case 'approve-run':
+      return hasStaffRole(user, 'hub-coordinator', 'supervisor');
+    case 'manage-hubs':
+      return hasStaffRole(user, 'supervisor');
+    case 'manage-media':
+      return hasStaffRole(user, 'comms');
+    case 'manage-people':
+      return hasStaffRole(user, 'supervisor');
+    case 'view-data':
+      return hasLevel(user, 'run-tracker') || hasStaffRole(user, 'hub-coordinator', 'supervisor');
+  }
+}
+
+export function navFor(user: SessionUser): NavKey[] {
+  const keys: NavKey[] = ['dashboard', 'runs', 'training'];
+  if (can(user, 'create-run')) keys.push('host');
+  if (can(user, 'approve-run')) keys.push('approvals');
+  if (can(user, 'manage-hubs')) keys.push('hubs');
+  if (can(user, 'manage-media')) keys.push('media');
+  if (can(user, 'manage-people')) keys.push('people');
+  if (can(user, 'view-data')) keys.push('data');
+  keys.push('notifications', 'settings');
+  return keys;
+}
+
+export function canAccess(user: SessionUser, key: NavKey): boolean {
+  return navFor(user).includes(key);
+}

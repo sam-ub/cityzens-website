@@ -1,0 +1,78 @@
+import Image from 'next/image';
+import {notFound} from 'next/navigation';
+import {getTranslations, setRequestLocale} from 'next-intl/server';
+import {Nav, Footer} from '@/components/ui/Chrome';
+import {Button, Eyebrow} from '@/components/ui';
+import {Link} from '@/i18n/navigation';
+import {hubs, hubBySlug, hubSlug} from '@/data/hubs';
+import {getHubs} from '@/lib/content';
+import type {Locale} from '@/i18n/routing';
+
+export function generateStaticParams() {
+  return hubs.map((hub) => ({slug: hubSlug(hub.id)}));
+}
+
+export default async function HubDetailPage({
+  params,
+}: {
+  params: Promise<{locale: string; slug: string}>;
+}) {
+  const {locale: localeParam, slug} = await params;
+  const locale = localeParam as Locale;
+  setRequestLocale(locale);
+
+  const base = hubBySlug(slug);
+  if (!base) notFound();
+
+  const [localizedHubs, t] = await Promise.all([
+    getHubs(locale),
+    getTranslations('HubDetail'),
+  ]);
+  const hub = localizedHubs.find((item) => item.id === base.id) ?? base;
+  const location = [hub.city, hub.country].filter(Boolean).join(', ');
+
+  return (
+    <>
+      <Nav />
+      <main>
+        <section className="relative min-h-[50vh] overflow-hidden bg-navy">
+          <Image
+            src={hub.image}
+            alt=""
+            fill
+            priority
+            className="object-cover opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/70 to-navy/30" />
+          <div className="relative mx-auto flex min-h-[50vh] max-w-6xl flex-col justify-end px-6 pb-14 pt-28 md:px-12 lg:px-20">
+            <Link
+              href="/hubs"
+              className="mb-6 w-fit text-sm text-ink-soft transition-colors hover:text-white"
+            >
+              {t('back')}
+            </Link>
+            <Eyebrow tone="orange">{location || t('hub')}</Eyebrow>
+            <h1 className="display mt-3 text-4xl text-white md:text-6xl">
+              {hub.name}
+            </h1>
+          </div>
+        </section>
+
+        <section className="bg-white px-6 py-16 md:px-12 lg:px-20">
+          <div className="mx-auto max-w-3xl">
+            <p className="text-lg leading-relaxed text-navy/80">{hub.summary}</p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Button href="/register" className="px-8 py-4 text-base">
+                {t('join')}
+              </Button>
+              <Button href="/our_programs" variant="ghost-dark" className="px-8 py-4 text-base">
+                {t('programs')}
+              </Button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
