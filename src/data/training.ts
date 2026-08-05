@@ -110,6 +110,54 @@ const SOCIAL_ADVOCACY_QUIZ = [
   q('social-5', 'Before publishing a participant story, a Cityzen should first…', ['Assume consent', 'Confirm consent and protect personal information', 'Tag every stakeholder', 'Remove the evidence'], 1, 'Consent and privacy should be checked before sharing someone’s story.'),
 ];
 
+const LEADER_AIR_POLLUTION_QUIZ = [
+  q('leader-air-1', 'You are an athlete and run in an area where there are no clear sidewalks. Because of this, you have to run in between cars on the road. You notice that the emissions from the cars are sometimes black and you can smell it quite strongly. Why are athletes sometimes more affected by poor air quality compared to the general public?', ['During intense physical activity the amount of air you breathe increases, thus exposing athletes to more pollutants.', 'Stadiums are often built near major roads to help with accessibility to the stadium.', 'Runners often run in between cars when there are no walkable sidewalks available during training, exposing them to a wide range of potentially harmful pollutants from emissions.', 'All of the above', 'A & C'], 3, 'All of these factors can increase an athlete’s exposure to harmful air pollution.'),
+  q('leader-air-2', 'How do we effectively address common air pollutants?', ['Measure and monitor it', 'Identify and understand pollution sources', 'Make data accessible to the public', 'All of the above', 'A & C'], 3, 'Effective action combines monitoring, source identification and accessible public information.'),
+  q('leader-air-3', 'There are six types of common air pollutants. Which type of common pollutant do most wearable sensors measure?', ['Particulate Matter 10 (PM10)', 'Sulphur Dioxide (SO2)', 'Particulate Matter 2.5 (PM2.5)', 'Nitrogen Dioxide (NO2)'], 2, 'Most wearable air-quality sensors used in Cityzens activations measure PM2.5.'),
+  q('leader-air-4', 'What are the common sources of the air pollutant Particulate Matter (PM)? Select the most accurate answer.', ['Road traffic, industrial processes, residential heating, agricultural activities, and natural sources like dust and wildfires.', 'Motor vehicle emissions, power plants, industrial facilities, and residential or commercial heating.', 'Fossil fuel combustion in power plants, industrial boilers, and motor vehicles.', 'Agricultural activities and water treatment plants.'], 0, 'Particulate matter can come from traffic, industry, heating, agriculture and natural sources.'),
+  q('leader-air-5', 'When it comes to cooking and heating, what can you advocate for that can improve health and the climate?', ['Use renewable fuels, cleaner production methods, and filters in factories to remove particles from emissions before releasing them into the air.', 'Promote clean cooking and heating solutions including clean stoves and boilers.', 'Switch to cleaner, renewable energy sources and stop supporting subsidies for polluting fuels.', 'Encourage less nitrogen fertiliser use, increase how well soil uses nitrogen, and manage fertilisers and manure better.'], 1, 'Clean stoves, boilers and heating solutions directly reduce harmful household emissions.'),
+];
+
+const LEADER_ACTIVATION_PLANNING_QUIZ = [
+  q('leader-plan-1', 'Why do we review past data and generate hypotheses around why the observations occurred?', ['It is not necessary; we can just do a run and invite people to join us.', 'The data informs the questions we ask about air quality in a specific area and ultimately which runs we will do to investigate the findings.', 'We cannot run without knowing the air quality of a route.', 'We look at data only because the UrbanBetter team wants us to analyse air quality.'], 1, 'Past data and local context help the team frame useful questions and plan an activation that can investigate them.'),
+  q('leader-plan-2', 'You revisit a parked idea to investigate a Wednesday 6 p.m. pollution spike in a specific neighbourhood. What should you do now?', ['Run on Wednesday immediately because it is after work.', 'Check the latest quarter’s data to confirm whether the spike still occurs at that time and place.', 'Discard it because every activation needs a completely new idea.', 'Change it to Saturday because weekend runs are more fun.'], 1, 'A previously parked idea should be checked against current evidence before it becomes an activation.'),
+  q('leader-plan-3', 'Why is it important to assign roles and responsibilities to each Run Leader during a planning session?', ['Everyone is clear about their responsibility and can contribute to a successful run.', 'It is not important because every Run Leader can do all the work.', 'Roles can rotate between activations, from organising supplies to carrying a sensor.', 'All of the above', 'A & C'], 4, 'Clear, rotating responsibilities help the team cover every essential task.'),
+  q('leader-plan-4', 'Why do we create hypotheses for the static sensor data that we analyse?', ['Only scientists need hypotheses.', 'They help us form potential explanations for the data we observe.', 'They can inform the next activation used to investigate whether our assumptions are right or wrong.', 'B & C', 'A & B'], 3, 'A hypothesis explains a pattern provisionally and gives the next activation something useful to investigate.'),
+  q('leader-plan-5', 'Why do we diverge before we converge when planning potential runs?', ['Starting with practicalities can exclude an idea that may be a strong fit.', 'It allows the group to use the data and hear ideas from everyone, not only the loudest voices.', 'It is pointless; the first good idea should always be selected.', 'A & B'], 3, 'Diverging protects promising ideas and broad participation before the group evaluates and narrows its options.'),
+];
+
+const LEADER_FIELD_PREPARATION_QUIZ = [
+  q('leader-field-1', 'Why is it important to arrive early for your running activation?', ['To get the best parking spot', 'To prepare and start recording the wearable sensor session on time', 'To have a group breakfast', 'To brief and motivate runners, including important observations and safety information', 'A & C', 'B & D'], 5, 'Arriving early allows the team to prepare its equipment and participants properly.'),
+  q('leader-field-2', 'How should you carry the wearable sensor during the run?', ['In your backpack', 'In your hand, on a lanyard around your neck, or attached to clothing or a backpack above the waist', 'In your pocket', 'In a separate bag'], 1, 'The sensor should be exposed to the surrounding air, positioned above the waist and carried securely.'),
+  q('leader-field-3', 'What is a critical step before starting data collection with the wearable sensor app?', ['Calibrate the sensor manually', 'Ensure the wearable sensor’s intake and exhaust are not covered', 'Check the weather forecast', 'Take a group picture'], 1, 'Uncovered intake and exhaust openings are essential for reliable sensor readings.'),
+  q('leader-field-4', 'Why is it important to name and tag your session in the Cityzens app?', ['To impress others with your creativity', 'To connect the Cityzens observations to the correct event and make them easier to combine with wearable sensor data', 'Only to follow a compulsory protocol', 'To receive rewards from the organisers'], 1, 'Accurate session labels allow observations and sensor data to be joined to the correct activation.'),
+  q('leader-field-5', 'Why should Run Leaders wear their Cityzens T-shirts during an activation?', ['To be visible and easily recognised by runners and the public.', 'It is not important; it only looks cool.', 'To help runners identify who can answer questions about Cityzens, air quality or the run.', 'B & C', 'A & C'], 4, 'Visible Cityzens clothing helps participants recognise the people leading and supporting the activation.'),
+];
+
+const LEADER_DATA_ANALYSIS_QUIZ = [
+  q('leader-data-1', 'What does the “SHOWED+” step in the data-analysis canvas involve?', ['Reviewing static sensor data from the last quarter', 'Creating a long list of potential runs', 'Discussing what was seen, what happened and what can be done differently', 'Uploading new run information on the website'], 2, 'SHOWED+ guides the group through its observations, their meaning and possible improvements.'),
+  q('leader-data-2', 'What is the primary role of the facilitator during a data-analysis session?', ['Provide refreshments', 'Keep the group on task and prevent it from getting lost in details', 'Document every key point alone', 'Map the route for the next run'], 1, 'The facilitator protects the process, pace and focus of the group’s analysis.'),
+  q('leader-data-3', 'Why is it important to identify key messages during the data-analysis session?', ['To create engaging social media content only', 'To map the next running route', 'To decide on refreshments for the next run', 'To inform stakeholders and support policy recommendations'], 3, 'Key messages turn evidence into information that can support stakeholder engagement and recommendations.'),
+  q('leader-data-4', 'Which methods are used to collect data during running activations?', ['Wearable sensors', 'Static sensors', 'The Cityzens mobile app for multimedia observations', 'A & B', 'A & C'], 4, 'Activations combine wearable sensor readings with contextual observations captured in the Cityzens app.'),
+  q('leader-data-5', 'What is the value of combining wearable-sensor data with observations from the Cityzens app?', ['Taking photos is simply part of a normal running routine.', 'Static sensors already provide all the information needed.', 'It contextualises sensor measurements with lived-environment data to clarify pollution and walkability risks and assets.', 'It helps participants look technically impressive.'], 2, 'Combining measurements and lived observations gives the team a more useful picture of the place and possible solutions.'),
+];
+
+const LEADER_STORYTELLING_QUIZ = [
+  q('leader-story-1', 'An important air-quality date is approaching, but you cannot complete another run before then. What should you do?', ['Post nothing until the next run.', 'Organise an immediate run only to stage a photograph.', 'Plan content capture so each activation produces material that can be used now and on relevant future dates.', 'Reuse exactly the same content for every important date.'], 2, 'A thoughtful content plan makes each activation useful beyond the day it happens.'),
+  q('leader-story-2', 'How can you effectively mobilise people for an upcoming run?', ['Share the Cityzens run link directly through channels such as WhatsApp.', 'Share the event poster with people you know.', 'Publish the poster and tag previous participants and people you want to invite.', 'Only promote runs that you personally lead.', 'B & C', 'A, B & C'], 5, 'Direct invitations, reusable event materials and public amplification can work together to mobilise participants.'),
+  q('leader-story-3', 'Why do we need to be clear about the story we want to tell in our posts?', ['Social media is temporary, so clarity does not matter.', 'A clear intention helps us communicate the message effectively.', 'Every Run Leader must publish identical air-quality content.', 'Planning always prevents creativity.'], 1, 'A clear communication goal keeps the evidence, narrative and action aligned.'),
+  q('leader-story-4', 'Which hashtag should always be used when posting about the Cityzens for Clean Air initiative?', ['#CleanAir', '#citizens4cleanair', '#Cityzens4CleanAir', '#AirPollutionYourCity'], 2, '#Cityzens4CleanAir connects each post to the shared campaign.'),
+  q('leader-story-5', 'What are the four components used to develop a clear and engaging story?', ['Evidence, narrative, story and advocacy', 'Conversion, concept, community and content', 'Photos, videos, text and emojis', 'Likes, shares, comments and followers'], 1, 'The framework connects conversion, concept, community and content.'),
+];
+
+const LEADER_ADVOCACY_QUIZ = [
+  q('leader-advocacy-1', 'What are local city officials most likely to find useful about the Cityzens for Clean Air initiative?', ['That friends run around different neighbourhoods', 'That environmental conditions affect air quality and some can be improved with their help', 'That participants have fun during runs', 'That air quality affects communities and residents are collecting evidence and raising awareness', 'B & C', 'B & D'], 5, 'Officials can act on evidence about local conditions and on informed community demand.'),
+  q('leader-advocacy-2', 'Why is it important to start with the end in mind when crafting your story?', ['To ensure you have enough content', 'To know what you want to achieve and how to measure success', 'To make the story longer', 'To avoid using visuals'], 1, 'Starting with the intended change provides a goal and a way to assess whether the story worked.'),
+  q('leader-advocacy-3', 'Why should you tag UrbanBetter’s social media pages in relevant air-quality content?', ['So the organisation can police every post.', 'So UrbanBetter can engage with and amplify the message.', 'So air-quality messages are decentralised across people and organisations with different perspectives.', 'B & C', 'A & B'], 3, 'Tagging enables amplification while helping the campaign reach audiences through multiple trusted voices.'),
+  q('leader-advocacy-4', 'How can you amplify your air-quality message online?', ['Tag relevant stakeholders.', 'Use campaign hashtags and hashtags connected to relevant dates.', 'Ask other Run Leaders and Cityzens to engage with and share the content.', 'All of the above'], 3, 'Stakeholder tags, discoverable hashtags and coordinated community engagement all extend reach.'),
+  q('leader-advocacy-5', 'What does precision advocacy mean?', ['Advocacy aimed at broad audiences with generic messages.', 'Advocacy focused only on social media campaigns.', 'Using data to generate insights and advocacy messages, then using targeted communication to engage specific stakeholders and influencers.', 'Advocacy that avoids stakeholder engagement and tailored communication.'], 2, 'Precision advocacy joins evidence-based messages with targeted engagement of people who can influence change.'),
+];
+
 const TRACKER_MODULES: TrainingModule[] = [
   {
     id: 'tracker-01',
@@ -225,7 +273,7 @@ const LEADER_MODULES: TrainingModule[] = [
       'What are the common types of air pollutants? (continued)', 'Highlight: pollution sources',
       'How does action on air pollution impact climate and health?', 'What features promote or decrease air quality?',
       'Highlight: public-space features', 'How does air quality affect athletes?', 'Highlight: physical activity and exposure',
-      'Quiz: A deeper dive into air pollution: health, monitoring and climate change',
+      {title: 'Quiz: A deeper dive into air pollution: health, monitoring and climate change', kind: 'quiz', questions: LEADER_AIR_POLLUTION_QUIZ},
     ]),
   },
   {
@@ -239,7 +287,7 @@ const LEADER_MODULES: TrainingModule[] = [
       'Data and hypothesis', 'Highlight: defining the question', 'Data and hypothesis (continued)', 'Highlight: evidence',
       'Data and hypothesis in practice', 'Diverge, converge and park', 'Highlight: generating ideas',
       'Diverge, converge and park (continued)', 'Highlight: making decisions', 'Assigning roles and logistics', 'Summary',
-      'Quiz: Organising a running activation',
+      {title: 'Quiz: Organising a running activation', kind: 'quiz', questions: LEADER_ACTIVATION_PLANNING_QUIZ},
     ]),
   },
   {
@@ -252,7 +300,8 @@ const LEADER_MODULES: TrainingModule[] = [
       'Learning objectives', 'Preparing for your upcoming running activation for #Cityzens4CleanAir', 'Pre-run planning',
       'Highlight: participant communication', 'Pre-run planning (continued)', 'Highlight: equipment checks',
       'Pre-run roles and logistics', 'During the run', 'Highlight: safety and data quality', 'During the run (continued)',
-      'Post-run activities', 'Tips for your day in the field', 'Quiz: Preparing for your upcoming running activation',
+      'Post-run activities', 'Tips for your day in the field',
+      {title: 'Quiz: Preparing for your upcoming running activation', kind: 'quiz', questions: LEADER_FIELD_PREPARATION_QUIZ},
     ]),
   },
   {
@@ -266,7 +315,7 @@ const LEADER_MODULES: TrainingModule[] = [
       'Highlight: observations', 'What’s happening?', 'How does it affect our lives?', 'Why do these issues exist?',
       'What can we do about these?', 'What would you do differently?', 'PLUS', 'From insight to key message',
       'Highlight: key messages', 'From message to recommendation', 'Highlight: recommendations', 'Planning the output',
-      'Quiz: Analysing activation data',
+      {title: 'Quiz: Analysing activation data', kind: 'quiz', questions: LEADER_DATA_ANALYSIS_QUIZ},
     ]),
   },
   {
@@ -279,7 +328,7 @@ const LEADER_MODULES: TrainingModule[] = [
       'Learning objectives', 'Introduction', 'Conversion', 'Concept', 'Highlight: the central message', 'Concept (continued)',
       'Highlight: a clear narrative', 'Concept in practice', 'Community', 'Content', 'Highlight: content choices',
       'Content (continued)', 'Highlight: distribution', 'Content planning',
-      'Quiz: Storytelling: crafting effective stories for #Cityzens4CleanAir',
+      {title: 'Quiz: Storytelling: crafting effective stories for #Cityzens4CleanAir', kind: 'quiz', questions: LEADER_STORYTELLING_QUIZ},
     ]),
   },
   {
@@ -294,7 +343,8 @@ const LEADER_MODULES: TrainingModule[] = [
       'Stakeholder communication', 'Highlight: tailoring the message', 'Building an engaged community',
       'Highlight: participation', 'Be entertaining: engage and captivate your audience',
       'Be on message: consistency and clarity in your communication', 'Highlight: message discipline', 'Summary',
-      'Highlight: bonfires, fireworks and wildfires', 'Quiz: Precision advocacy and public engagement strategies',
+      'Highlight: bonfires, fireworks and wildfires',
+      {title: 'Quiz: Precision advocacy and public engagement strategies', kind: 'quiz', questions: LEADER_ADVOCACY_QUIZ},
     ]),
   },
   {
