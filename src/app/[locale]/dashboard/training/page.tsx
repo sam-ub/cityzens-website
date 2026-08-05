@@ -1,7 +1,7 @@
 import {getSession} from '@/lib/auth';
-import {TrainingView} from '@/components/dashboard/DashboardViews';
+import {TrainingHome} from '@/components/training/TrainingHome';
 
 export default async function Page() {
   const user = await getSession();
-  return user ? <TrainingView user={user} /> : null;
+  return user ? <TrainingHome user={user} /> : null;
 }
