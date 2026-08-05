@@ -1,6 +1,6 @@
 import generatedContent from './training-content.generated.json';
 import legacyCurriculum from './training-curriculum.generated.json';
-import type {TrainingTrackId} from './training';
+import type {QuizQuestion, TrainingTrackId} from './training';
 
 export type MigratedTrainingAsset = {
   src: string;
@@ -26,6 +26,14 @@ export type MigratedTrainingItem = {
   images?: MigratedTrainingAsset[];
   videos?: MigratedTrainingAsset[];
   links?: MigratedTrainingLink[];
+  questions?: QuizQuestion[];
+  quizSettings?: {
+    timeValue: number;
+    timeType: string;
+    attemptsAllowed: number;
+    passingGrade: number;
+    questionOrder: string;
+  };
 };
 
 type MigratedTrainingModule = {
