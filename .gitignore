@@ -16,3 +16,11 @@ sync.ps1
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Legacy training migration working files (raw transport only)
+.legacy-training-raw/
+legacy-training-raw/
+scripts/.legacy-cache/
+*.legacy-training.html
+*.legacy-training.xml
+*.legacy-training.log
