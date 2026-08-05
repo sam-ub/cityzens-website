@@ -29,23 +29,6 @@ export const DASHBOARD_RUNS: DashboardRun[] = [
   {id: 'run-4', title: 'Lekki Streets Data Run', date: '2026-08-20', hubId: 'lagos', leader: 'Amina Bello', status: 'changes', participants: 12},
 ];
 
-export type TrainingModule = {
-  id: string;
-  title: string;
-  summary: string;
-  duration: string;
-  path: 'tracker' | 'leader';
-};
-
-export const TRAINING_MODULES: TrainingModule[] = [
-  {id: 'tracker-1', title: 'Citizen science essentials', summary: 'Learn what to observe and why street-level evidence matters.', duration: '20 min', path: 'tracker'},
-  {id: 'tracker-2', title: 'Run tracker toolkit', summary: 'Use sensors, record observations and protect participant data.', duration: '35 min', path: 'tracker'},
-  {id: 'tracker-3', title: 'Safe data collection', summary: 'Practice the field safety and quality checklist.', duration: '25 min', path: 'tracker'},
-  {id: 'leader-1', title: 'Planning an inclusive run', summary: 'Choose a route, assess risks and welcome every pace.', duration: '30 min', path: 'leader'},
-  {id: 'leader-2', title: 'Leading people safely', summary: 'Brief volunteers, manage incidents and close the loop.', duration: '40 min', path: 'leader'},
-  {id: 'leader-3', title: 'From evidence to action', summary: 'Turn a completed run into a useful advocacy story.', duration: '30 min', path: 'leader'},
-];
-
 export type NotificationItem = {
   id: string;
   title: string;
