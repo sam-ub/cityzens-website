@@ -1,10 +1,10 @@
 'use client';
 
 import {useState} from 'react';
-import {Bell, Check, Clock, MapPin, Upload} from 'lucide-react';
+import {Bell, Check, MapPin, Upload} from 'lucide-react';
 import {useTranslations} from 'next-intl';
 import type {Hub, SessionUser} from '@/data/types';
-import {DASHBOARD_RUNS, DEMO_PERSONAS, MEDIA_TASKS, NOTIFICATIONS, PEOPLE, TRAINING_MODULES} from '@/data/dashboard';
+import {DASHBOARD_RUNS, DEMO_PERSONAS, MEDIA_TASKS, NOTIFICATIONS, PEOPLE} from '@/data/dashboard';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {Card, PageHeader, PrimaryButton, StatCard, StatusBadge} from './DashboardUI';
 
@@ -30,42 +30,6 @@ export function RunsView({user}: {user: SessionUser}) {
           );
         })}
       </div>
-    </div>
-  );
-}
-
-export function TrainingView({user}: {user: SessionUser}) {
-  const t = useTranslations('Dashboard');
-  const {state, toggleModule} = useDashboardStore();
-  return (
-    <div className="mx-auto max-w-6xl space-y-7">
-      <PageHeader title={t('pages.trainingTitle')} body={t('pages.trainingBody')} />
-      {(['tracker', 'leader'] as const).map((path) => {
-        const locked = path === 'leader' && user.earnedLevel === 'cityzen' && state.completedModules.filter((id) => id.startsWith('tracker')).length < 3;
-        const modules = TRAINING_MODULES.filter((module) => module.path === path);
-        const completed = modules.filter((module) => state.completedModules.includes(module.id)).length;
-        return (
-          <Card key={path} className={locked ? 'opacity-60' : ''}>
-            <div className="flex items-center justify-between">
-              <div><h3 className="font-semibold text-navy">{t(`training.${path}Title`)}</h3><p className="mt-1 text-xs text-navy/50">{completed}/{modules.length} {t('training.complete')}</p></div>
-              <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-600">{locked ? t('training.locked') : `${Math.round(completed / modules.length * 100)}%`}</span>
-            </div>
-            <div className="mt-5 grid gap-3 lg:grid-cols-3">
-              {modules.map((module) => {
-                const done = state.completedModules.includes(module.id);
-                return (
-                  <button key={module.id} disabled={locked} onClick={() => toggleModule(module.id)} className="rounded-xl border border-navy/10 p-4 text-left hover:border-cyan">
-                    <div className="flex items-center justify-between"><Clock size={16} className="text-cyan" /><span className="text-xs text-navy/45">{module.duration}</span></div>
-                    <p className="mt-3 text-sm font-semibold text-navy">{module.title}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-navy/50">{module.summary}</p>
-                    <p className={`mt-3 text-xs font-semibold ${done ? 'text-green-600' : 'text-orange'}`}>{done ? `✓ ${t('training.completed')}` : t('training.markComplete')}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-        );
-      })}
     </div>
   );
 }
