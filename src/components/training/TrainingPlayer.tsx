@@ -51,12 +51,12 @@ function Curriculum({
 }) {
   const t = useTranslations('Dashboard.training');
   return (
-    <div>
-      <div className="flex items-center justify-between border-b border-navy/10 px-5 py-4">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center justify-between border-b border-navy/10 px-5 py-4">
         <div><p className="text-[9px] font-semibold uppercase tracking-eyebrow text-orange">{t('curriculum')}</p><h3 className="mt-1 text-sm font-semibold text-navy">{t('courseContent')}</h3></div>
         <span className="text-[10px] text-navy/40">{getTrackItems(track).length} {t('items')}</span>
       </div>
-      <div className="max-h-[calc(100vh-235px)] overflow-y-auto overscroll-contain pb-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
         {track.modules.map((module, moduleIndex) => {
           const activeModule = module.items.some((item) => item.id === activeItem.id);
           const completedCount = module.items.filter((item) => completedItems.includes(item.id)).length;
@@ -375,8 +375,8 @@ export function TrainingPlayer({
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1450px] pb-8">
-      <section className="overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-sm">
-        <header className="bg-navy text-white">
+      <section className="rounded-3xl border border-navy/10 bg-white shadow-sm">
+        <header className="rounded-t-[23px] bg-navy text-white">
           <div className="flex items-center gap-3 px-4 py-4 md:px-6">
             <Link href={`/dashboard/training/${track.slug}`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20" aria-label={t('backToCourse')}><ArrowLeft size={17} /></Link>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{track.shortTitle}</p><p className="mt-0.5 truncate text-[10px] text-white/45">{module.title}</p></div>
@@ -386,7 +386,11 @@ export function TrainingPlayer({
         </header>
 
         <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[310px_minmax(0,1fr)]">
-          <aside className="hidden border-r border-navy/10 bg-white lg:block"><div className="sticky top-[73px]"><Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} /></div></aside>
+          <aside className="hidden border-r border-navy/10 bg-white lg:block">
+            <div className="sticky top-[73px] h-[calc(100dvh-73px)] min-h-0 overflow-hidden">
+              <Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} />
+            </div>
+          </aside>
 
           <main className="min-w-0 bg-[#f7f8fb]">
             <div className="border-b border-navy/10 bg-white px-5 pt-6 md:px-8 md:pt-8">
@@ -452,9 +456,11 @@ export function TrainingPlayer({
 
       {curriculumOpen ? (
         <div className="fixed inset-0 z-50 bg-navy/45 lg:hidden" role="dialog" aria-modal="true" aria-label={t('courseContent')} onClick={() => setCurriculumOpen(false)}>
-          <aside className="h-full w-[min(88vw,360px)] overflow-hidden bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <aside className="flex h-full w-[min(88vw,360px)] flex-col overflow-hidden bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-navy/10 px-5 py-4"><span className="text-sm font-semibold text-navy">{track.shortTitle}</span><button type="button" onClick={() => setCurriculumOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-navy/[.05] text-navy" aria-label={t('closeCurriculum')}><X size={18} /></button></div>
-            <Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} onNavigate={() => setCurriculumOpen(false)} />
+            <div className="min-h-0 flex-1">
+              <Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} onNavigate={() => setCurriculumOpen(false)} />
+            </div>
           </aside>
         </div>
       ) : null}
