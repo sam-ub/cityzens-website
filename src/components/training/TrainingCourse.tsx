@@ -30,7 +30,17 @@ function ItemIcon({item, completed, locked}: {item: TrainingItem; completed: boo
   return <PlayCircle size={17} className="text-cyan" aria-hidden />;
 }
 
-export function TrainingCourse({track, user}: {track: TrainingTrack; user: SessionUser}) {
+export function TrainingCourse({
+  track,
+  user,
+  migratedTitles = {},
+  migratedModuleTitles = {},
+}: {
+  track: TrainingTrack;
+  user: SessionUser;
+  migratedTitles?: Record<string, string>;
+  migratedModuleTitles?: Record<string, string>;
+}) {
   const t = useTranslations('Dashboard.training');
   const {state} = useDashboardStore();
   const completed = state.completedTrainingItems;
@@ -107,7 +117,7 @@ export function TrainingCourse({track, user}: {track: TrainingTrack; user: Sessi
                       {moduleCompleted === module.items.length ? <Check size={17} aria-hidden /> : String(moduleIndex + 1).padStart(2, '0')}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold leading-5 text-navy md:text-base">{module.title}</span>
+                      <span className="block text-sm font-semibold leading-5 text-navy md:text-base">{migratedModuleTitles[module.id] ?? module.title}</span>
                       <span className="mt-1 block text-xs text-navy/45">{moduleCompleted}/{module.items.length} {t('itemsComplete')}</span>
                     </span>
                     <ChevronDown size={18} className="shrink-0 text-navy/35 transition group-open:rotate-180" aria-hidden />
@@ -120,7 +130,7 @@ export function TrainingCourse({track, user}: {track: TrainingTrack; user: Sessi
                         const content = (
                           <>
                             <ItemIcon item={item} completed={itemCompleted} locked={!unlocked} />
-                            <span className="min-w-0 flex-1 text-xs font-medium leading-5 text-navy/75 sm:text-sm">{item.title}</span>
+                            <span className="min-w-0 flex-1 text-xs font-medium leading-5 text-navy/75 sm:text-sm">{migratedTitles[item.id] ?? item.title}</span>
                             <span className="hidden rounded-full bg-navy/[.04] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wide text-navy/40 sm:inline">{item.kind === 'quiz' ? t('quiz') : item.duration ?? t('lesson')}</span>
                             {unlocked ? <ArrowRight size={14} className="text-navy/25" aria-hidden /> : null}
                           </>
@@ -171,4 +181,3 @@ export function TrainingCourse({track, user}: {track: TrainingTrack; user: Sessi
     </div>
   );
 }
-
