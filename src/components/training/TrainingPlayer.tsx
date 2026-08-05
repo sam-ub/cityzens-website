@@ -137,17 +137,56 @@ function QuizExperience({
 
   if (result) {
     return (
-      <div className={cn('rounded-3xl border p-6 text-center md:p-9', result.passed ? 'border-cyan/20 bg-cyan-50' : 'border-orange/20 bg-orange-50')}>
-        <div className={cn('mx-auto flex h-16 w-16 items-center justify-center rounded-full text-white', result.passed ? 'bg-cyan' : 'bg-orange')}>
-          {result.passed ? <Award size={28} aria-hidden /> : <RotateCcw size={25} aria-hidden />}
+      <div className="space-y-5">
+        <div className={cn('rounded-3xl border p-6 text-center md:p-9', result.passed ? 'border-cyan/20 bg-cyan-50' : 'border-orange/20 bg-orange-50')}>
+          <div className={cn('mx-auto flex h-16 w-16 items-center justify-center rounded-full text-white', result.passed ? 'bg-cyan' : 'bg-orange')}>
+            {result.passed ? <Award size={28} aria-hidden /> : <RotateCcw size={25} aria-hidden />}
+          </div>
+          <p className="mt-5 text-[10px] font-semibold uppercase tracking-eyebrow text-navy/40">{t('yourScore')}</p>
+          <p className="mt-1 text-4xl font-semibold text-navy">{result.score}/{result.total}</p>
+          <h3 className="mt-4 text-xl font-semibold text-navy">{result.passed ? t('assessmentPassed') : t('keepLearning')}</h3>
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-navy/55">{result.passed ? t('assessmentPassedBody') : t('assessmentRetryBody', {score: passingScore})}</p>
+          {!result.passed ? (
+            <button type="button" onClick={() => {setStarted(true); setCurrent(0); setAnswers({}); setResult(null);}} className="mt-6 inline-flex items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white"><RotateCcw size={15} /> {t('tryAgain')}</button>
+          ) : null}
         </div>
-        <p className="mt-5 text-[10px] font-semibold uppercase tracking-eyebrow text-navy/40">{t('yourScore')}</p>
-        <p className="mt-1 text-4xl font-semibold text-navy">{result.score}/{result.total}</p>
-        <h3 className="mt-4 text-xl font-semibold text-navy">{result.passed ? t('assessmentPassed') : t('keepLearning')}</h3>
-        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-navy/55">{result.passed ? t('assessmentPassedBody') : t('assessmentRetryBody', {score: passingScore})}</p>
-        {!result.passed ? (
-          <button type="button" onClick={() => {setStarted(true); setCurrent(0); setAnswers({}); setResult(null);}} className="mt-6 inline-flex items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white"><RotateCcw size={15} /> {t('tryAgain')}</button>
-        ) : null}
+        <section className="overflow-hidden rounded-3xl border border-navy/10 bg-white" aria-labelledby="answer-review-title">
+          <div className="border-b border-navy/10 px-5 py-5 md:px-7">
+            <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('knowledgeCheck')}</p>
+            <h3 id="answer-review-title" className="mt-1 text-lg font-semibold text-navy">{t('reviewAnswers')}</h3>
+          </div>
+          <ol className="divide-y divide-navy/[.07]">
+            {questions.map((question, questionIndex) => {
+              const selectedIndex = answers[question.id];
+              const correct = selectedIndex === question.correctOption;
+              return (
+                <li key={question.id} className="p-5 md:p-7">
+                  <div className="flex items-start gap-3">
+                    <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white', correct ? 'bg-cyan' : 'bg-orange')}>
+                      {correct ? <Check size={14} aria-hidden /> : questionIndex + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold leading-6 text-navy">{question.prompt}</p>
+                      <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+                        <div className={cn('rounded-2xl border p-3', correct ? 'border-cyan/20 bg-cyan-50' : 'border-orange/20 bg-orange-50')}>
+                          <dt className="font-semibold uppercase tracking-[0.12em] text-navy/40">{t('yourAnswer')}</dt>
+                          <dd className="mt-1.5 leading-5 text-navy/70">{question.options[selectedIndex]}</dd>
+                        </div>
+                        {!correct ? (
+                          <div className="rounded-2xl border border-cyan/20 bg-cyan-50 p-3">
+                            <dt className="font-semibold uppercase tracking-[0.12em] text-navy/40">{t('correctAnswer')}</dt>
+                            <dd className="mt-1.5 leading-5 text-navy/70">{question.options[question.correctOption]}</dd>
+                          </div>
+                        ) : null}
+                      </dl>
+                      <p className="mt-3 text-xs leading-5 text-navy/50">{question.explanation}</p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       </div>
     );
   }
