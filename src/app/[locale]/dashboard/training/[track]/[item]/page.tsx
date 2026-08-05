@@ -1,5 +1,10 @@
 import {notFound} from 'next/navigation';
 import {TrainingPlayer} from '@/components/training/TrainingPlayer';
+import {
+  getMigratedTrainingItem,
+  getMigratedTrainingModuleTitles,
+  getMigratedTrainingTitles,
+} from '@/data/training-content';
 import {TRAINING_TRACKS, getTrainingItem, getTrainingTrack} from '@/data/training';
 import {getSession} from '@/lib/auth';
 
@@ -22,6 +27,15 @@ export default async function Page({
   const result = getTrainingItem(track, itemSlug);
   if (!result) notFound();
   const user = await getSession();
-  return user ? <TrainingPlayer track={track} module={result.module} item={result.item} user={user} /> : null;
+  return user ? (
+    <TrainingPlayer
+      track={track}
+      module={result.module}
+      item={result.item}
+      user={user}
+      migratedContent={getMigratedTrainingItem(result.item.id)}
+      migratedTitles={getMigratedTrainingTitles(track.id)}
+      migratedModuleTitles={getMigratedTrainingModuleTitles(track.id)}
+    />
+  ) : null;
 }
-
