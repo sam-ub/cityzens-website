@@ -114,11 +114,13 @@ function QuizExperience({
   item,
   module,
   displayTitle,
+  quizSettings,
   onAttempt,
 }: {
   item: TrainingItem;
   module: TrainingModule;
   displayTitle: string;
+  quizSettings?: MigratedTrainingItem['quizSettings'];
   onAttempt: (score: number, total: number, passed: boolean) => void;
 }) {
   const t = useTranslations('Dashboard.training');
@@ -129,7 +131,8 @@ function QuizExperience({
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<{score: number; total: number; passed: boolean} | null>(null);
-  const passingScore = Math.ceil(questions.length * 0.8);
+  const passingGrade = quizSettings?.passingGrade ?? 80;
+  const passingScore = Math.ceil(questions.length * (passingGrade / 100));
 
   if (!questions.length) {
     return (
@@ -186,7 +189,7 @@ function QuizExperience({
                           </div>
                         ) : null}
                       </dl>
-                      <p className="mt-3 text-xs leading-5 text-navy/50">{question.explanation}</p>
+                      {question.explanation ? <p className="mt-3 text-xs leading-5 text-navy/50">{question.explanation}</p> : null}
                     </div>
                   </div>
                 </li>
@@ -209,8 +212,8 @@ function QuizExperience({
         </div>
         <div className="grid gap-3 p-6 sm:grid-cols-3 md:p-8">
           <div className="rounded-2xl bg-[#f7f8fb] p-4"><p className="text-xs text-navy/45">{t('questions')}</p><p className="mt-2 text-2xl font-semibold text-navy">{questions.length}</p></div>
-          <div className="rounded-2xl bg-[#f7f8fb] p-4"><p className="text-xs text-navy/45">{t('passMark')}</p><p className="mt-2 text-2xl font-semibold text-navy">80%</p></div>
-          <div className="rounded-2xl bg-[#f7f8fb] p-4"><p className="text-xs text-navy/45">{t('timeLimit')}</p><p className="mt-2 text-lg font-semibold text-navy">{t('none')}</p></div>
+          <div className="rounded-2xl bg-[#f7f8fb] p-4"><p className="text-xs text-navy/45">{t('passMark')}</p><p className="mt-2 text-2xl font-semibold text-navy">{passingGrade}%</p></div>
+          <div className="rounded-2xl bg-[#f7f8fb] p-4"><p className="text-xs text-navy/45">{t('timeLimit')}</p><p className="mt-2 text-lg font-semibold text-navy">{quizSettings?.timeValue ? `${quizSettings.timeValue} ${quizSettings.timeType}` : t('none')}</p></div>
         </div>
         <div className="flex flex-col gap-3 border-t border-navy/10 px-6 py-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
           <p className="text-xs text-navy/45">{previousAttempt ? t('lastScore', {score: previousAttempt.score, total: previousAttempt.total}) : t('attemptWhenReady')}</p>
@@ -375,6 +378,7 @@ export function TrainingPlayer({
   const unlocked = isTrackUnlocked(track, user, state.completedTrainingItems);
   const prerequisite = track.prerequisiteTrackId ? getTrainingTrack(track.prerequisiteTrackId) : null;
   const displayTitle = migratedTitles[item.id] ?? migratedContent?.title ?? item.title;
+  const quizItem = migratedContent?.questions?.length ? {...item, questions: migratedContent.questions} : item;
 
   useEffect(() => {
     setNote(state.trainingNotes[item.id] ?? '');
@@ -455,7 +459,7 @@ export function TrainingPlayer({
               <div className="mx-auto max-w-4xl">
                 {tab === 'overview' ? (
                   item.kind === 'quiz' ? (
-                    <QuizExperience item={item} module={module} displayTitle={displayTitle} onAttempt={(score, total, passed) => recordQuizAttempt(item.id, {score, total, passed})} />
+                    <QuizExperience item={quizItem} module={module} displayTitle={displayTitle} quizSettings={migratedContent?.quizSettings} onAttempt={(score, total, passed) => recordQuizAttempt(item.id, {score, total, passed})} />
                   ) : (
                     <LessonOverview item={item} module={module} migratedContent={migratedContent} displayTitle={displayTitle} />
                   )
