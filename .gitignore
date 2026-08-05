@@ -20,7 +20,19 @@ yarn-error.log*
 # Legacy training migration working files (raw transport only)
 .legacy-training-raw/
 legacy-training-raw/
+cityzens-legacy-scan/
+cityzens-legacy-training-pages/
 scripts/.legacy-cache/
+scripts/.legacy-training-pages/
 *.legacy-training.html
 *.legacy-training.xml
 *.legacy-training.log
+
+# Legacy training extraction and migration utilities (kept outside this repo)
+scripts/audit-training-migration.mjs
+scripts/capture-legacy-training-pages.mjs
+scripts/export-legacy-training-post.ps1
+scripts/migrate-legacy-training-assets.mjs
+scripts/migrate-legacy-training.mjs
+scripts/process-legacy-training-pages.mjs
+scripts/verify-training-content.mjs
