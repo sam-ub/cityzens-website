@@ -4,7 +4,8 @@ import {ArrowRight, CheckCircle2} from 'lucide-react';
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
-import {DASHBOARD_RUNS, MEDIA_TASKS, TRAINING_MODULES} from '@/data/dashboard';
+import {DASHBOARD_RUNS, MEDIA_TASKS} from '@/data/dashboard';
+import {TOTAL_TRAINING_ITEMS} from '@/data/training';
 import {can, hasLevel} from '@/lib/permissions';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {Card, PageHeader, StatCard, StatusBadge} from './DashboardUI';
@@ -52,7 +53,7 @@ export function DashboardHome({user, hubName}: {user: SessionUser; hubName: stri
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t('stats.runsJoined')} value={String(2 + state.joinedRuns.length)} note={t('stats.thisYear')} />
-        <StatCard label={t('stats.training')} value={`${state.completedModules.length}/${TRAINING_MODULES.length}`} tone="cyan" />
+        <StatCard label={t('stats.training')} value={`${state.completedTrainingItems.length}/${TOTAL_TRAINING_ITEMS}`} tone="cyan" />
         {can(user, 'approve-run') ? (
           <StatCard label={t('stats.pendingApprovals')} value={String(relevantRuns.filter((run) => run.status === 'pending').length)} tone="navy" />
         ) : (
