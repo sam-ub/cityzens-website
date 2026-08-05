@@ -1,10 +1,10 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import Image from 'next/image';
 import {
   Bell, CalendarDays, CheckSquare, Database, Flag, GraduationCap,
-  Home, ImageIcon, Menu, Network, Settings, Users, X
+  Home, ImageIcon, Menu, Network, PanelLeftClose, PanelLeftOpen, Settings, Users, X
 } from 'lucide-react';
 import {useTranslations} from 'next-intl';
 import {Link, usePathname, useRouter} from '@/i18n/navigation';
@@ -28,6 +28,8 @@ const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
   settings: {href: '/dashboard/settings', icon: Settings},
 };
 
+const SIDEBAR_PREFERENCE_KEY = 'cityzens.dashboard.sidebar-collapsed';
+
 function audienceFor(user: SessionUser) {
   return [user.earnedLevel, ...user.staffRoles, 'all'];
 }
@@ -47,6 +49,8 @@ export function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const trainingRoute = pathname.startsWith('/dashboard/training');
+  const [collapsed, setCollapsed] = useState(trainingRoute);
   const {state} = useDashboardStore();
   const unread = NOTIFICATIONS.filter((item) =>
     item.audience.some((role) => audienceFor(user).includes(role))
@@ -58,67 +62,120 @@ export function DashboardShell({
     ...user.staffRoles.map((role) => t(`roles.${role}`)),
   ];
 
-  const navigation = (
-    <nav className="flex-1 overflow-y-auto px-3">
-      <ul className="space-y-1">
-        {navKeys.map((key) => {
-          const item = NAV[key];
-          const Icon = item.icon;
-          const active =
-            key === 'dashboard'
-              ? pathname === '/dashboard'
-              : pathname.startsWith(item.href);
-          return (
-            <li key={key}>
-              <Link
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors',
-                  active
-                    ? 'bg-orange text-white'
-                    : 'text-navy/70 hover:bg-orange-50 hover:text-navy',
-                )}
-              >
-                <Icon size={17} aria-hidden />
-                <span className="flex-1">{t(`nav.${key}`)}</span>
-                {key === 'notifications' && unread > 0 ? (
-                  <span className={cn('rounded-full px-2 py-0.5 text-[10px]', active ? 'bg-white/20' : 'bg-orange text-white')}>
-                    {unread}
-                  </span>
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  useEffect(() => {
+    if (trainingRoute) {
+      setCollapsed(true);
+      return;
+    }
+
+    setCollapsed(window.localStorage.getItem(SIDEBAR_PREFERENCE_KEY) === 'true');
+  }, [trainingRoute]);
+
+  function toggleSidebar() {
+    setCollapsed((current) => {
+      const next = !current;
+      window.localStorage.setItem(SIDEBAR_PREFERENCE_KEY, String(next));
+      return next;
+    });
+  }
+
+  function renderNavigation(compact = false) {
+    return (
+      <nav
+        className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain', compact ? 'px-2' : 'px-3')}
+        aria-label={t('dashboardNavigation')}
+      >
+        <ul className="space-y-1">
+          {navKeys.map((key) => {
+            const item = NAV[key];
+            const Icon = item.icon;
+            const label = t(`nav.${key}`);
+            const active =
+              key === 'dashboard'
+                ? pathname === '/dashboard'
+                : pathname.startsWith(item.href);
+            return (
+              <li key={key}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-label={compact ? label : undefined}
+                  title={compact ? label : undefined}
+                  className={cn(
+                    'relative flex min-h-10 items-center rounded-xl text-sm transition-colors',
+                    compact ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5',
+                    active
+                      ? 'bg-orange text-white'
+                      : 'text-navy/70 hover:bg-orange-50 hover:text-navy',
+                  )}
+                >
+                  <Icon size={18} className="shrink-0" aria-hidden />
+                  <span className={cn('flex-1', compact && 'sr-only')}>{label}</span>
+                  {key === 'notifications' && unread > 0 ? (
+                    <span className={cn(
+                      'rounded-full text-[10px]',
+                      compact ? 'absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center px-1' : 'px-2 py-0.5',
+                      active ? 'bg-white/20' : 'bg-orange text-white',
+                    )}>
+                      {unread}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f7f8fb] md:flex">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-navy/10 bg-white py-5 md:flex">
-        <Link href="/" className="mb-7 block px-6">
-          <Image src="/logos/cityzens_logo.png" alt="Cityzens" width={988} height={414} className="h-auto w-32" priority />
-        </Link>
-        {navigation}
-        <div className="mx-4 mt-5 rounded-xl bg-navy p-3 text-white">
-          <label htmlFor="persona-desktop" className="text-[10px] uppercase tracking-eyebrow text-ink-muted">
-            {t('demoPersona')}
-          </label>
-          <select
-            id="persona-desktop"
-            value={user.id}
-            onChange={(event) => {
-              document.cookie = `cityzens-persona=${event.target.value}; path=/; max-age=31536000; samesite=lax`;
-              router.refresh();
-            }}
-            className="mt-2 w-full rounded-lg border border-white/15 bg-navy-800 px-2 py-2 text-xs"
+      <aside className={cn(
+        'sticky top-0 hidden h-dvh shrink-0 self-start flex-col overflow-hidden border-r border-navy/10 bg-white py-5 transition-[width] duration-300 ease-out md:flex',
+        collapsed ? 'w-[76px]' : 'w-64',
+      )}>
+        <div className={cn('mb-6 flex h-10 shrink-0 items-center', collapsed ? 'justify-center px-2' : 'justify-between gap-3 px-5')}>
+          <Link href="/" className={cn('min-w-0', collapsed && 'sr-only')} tabIndex={collapsed ? -1 : undefined}>
+            <Image src="/logos/cityzens_logo.png" alt="Cityzens" width={988} height={414} className="h-auto w-32" priority />
+          </Link>
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-navy/10 text-navy/55 transition hover:border-orange/30 hover:bg-orange-50 hover:text-orange"
+            aria-label={collapsed ? t('expandSidebar') : t('collapseSidebar')}
+            aria-expanded={!collapsed}
+            title={collapsed ? t('expandSidebar') : t('collapseSidebar')}
           >
-            {DEMO_PERSONAS.map((persona) => (
-              <option key={persona.id} value={persona.id}>{persona.name} — {t(`roles.${persona.staffRoles[0] ?? persona.earnedLevel}`)}</option>
-            ))}
-          </select>
+            {collapsed ? <PanelLeftOpen size={17} aria-hidden /> : <PanelLeftClose size={17} aria-hidden />}
+          </button>
+        </div>
+        {renderNavigation(collapsed)}
+        <div className={cn('mt-5 shrink-0 text-white', collapsed ? 'mx-2' : 'mx-4 rounded-xl bg-navy p-3')}>
+          {collapsed ? (
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-xs font-semibold" title={user.name} aria-label={user.name}>
+              {user.initials}
+            </div>
+          ) : (
+            <>
+              <label htmlFor="persona-desktop" className="text-[10px] uppercase tracking-eyebrow text-ink-muted">
+                {t('demoPersona')}
+              </label>
+              <select
+                id="persona-desktop"
+                value={user.id}
+                onChange={(event) => {
+                  document.cookie = `cityzens-persona=${event.target.value}; path=/; max-age=31536000; samesite=lax`;
+                  router.refresh();
+                }}
+                className="mt-2 w-full rounded-lg border border-white/15 bg-navy-800 px-2 py-2 text-xs"
+              >
+                {DEMO_PERSONAS.map((persona) => (
+                  <option key={persona.id} value={persona.id}>{persona.name} — {t(`roles.${persona.staffRoles[0] ?? persona.earnedLevel}`)}</option>
+                ))}
+              </select>
+            </>
+          )}
         </div>
       </aside>
 
@@ -129,7 +186,7 @@ export function DashboardShell({
               <Image src="/logos/cityzens_logo.png" alt="Cityzens" width={988} height={414} className="h-auto w-28" />
               <button onClick={() => setOpen(false)} aria-label={t('closeMenu')}><X /></button>
             </div>
-            {navigation}
+            {renderNavigation()}
           </aside>
         </div>
       ) : null}
