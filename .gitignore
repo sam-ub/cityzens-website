@@ -8,6 +8,7 @@ out/
 # env / local
 .env*
 !.env.example
+sync.ps1
 
 # misc
 .DS_Store
