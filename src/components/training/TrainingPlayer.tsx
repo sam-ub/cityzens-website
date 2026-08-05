@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
+import type {MigratedTrainingItem} from '@/data/training-content';
 import type {SessionUser} from '@/data/types';
 import type {TrainingItem, TrainingModule, TrainingTrack} from '@/data/training';
 import {getAdjacentTrainingItems, getTrackItems, getTrainingTrack} from '@/data/training';
@@ -33,30 +34,34 @@ import {getTrackProgress, isTrackUnlocked} from '@/lib/training';
 import {cn} from '@/lib/utils';
 
 function TrainingItemIcon({item, completed, active}: {item: TrainingItem; completed: boolean; active: boolean}) {
-  if (completed) return <CheckCircle2 size={16} className="text-cyan" aria-hidden />;
-  if (item.kind === 'quiz') return <FileQuestion size={15} className={active ? 'text-orange' : 'text-navy/35'} aria-hidden />;
-  return <PlayCircle size={15} className={active ? 'text-orange' : 'text-navy/35'} aria-hidden />;
+  if (completed) return <CheckCircle2 size={18} className="text-cyan" aria-hidden />;
+  if (item.kind === 'quiz') return <FileQuestion size={17} className={active ? 'text-orange' : 'text-navy/35'} aria-hidden />;
+  return <PlayCircle size={17} className={active ? 'text-orange' : 'text-navy/35'} aria-hidden />;
 }
 
 function Curriculum({
   track,
   activeItem,
   completedItems,
+  migratedTitles,
+  migratedModuleTitles,
   onNavigate,
 }: {
   track: TrainingTrack;
   activeItem: TrainingItem;
   completedItems: string[];
+  migratedTitles: Record<string, string>;
+  migratedModuleTitles: Record<string, string>;
   onNavigate?: () => void;
 }) {
   const t = useTranslations('Dashboard.training');
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center justify-between border-b border-navy/10 px-5 py-4">
-        <div><p className="text-[9px] font-semibold uppercase tracking-eyebrow text-orange">{t('curriculum')}</p><h3 className="mt-1 text-sm font-semibold text-navy">{t('courseContent')}</h3></div>
-        <span className="text-[10px] text-navy/40">{getTrackItems(track).length} {t('items')}</span>
+      <div className="flex shrink-0 items-center justify-between border-b border-navy/10 px-5 py-5">
+        <div><p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('curriculum')}</p><h3 className="mt-1 text-base font-semibold text-navy">{t('courseContent')}</h3></div>
+        <span className="text-xs text-navy/45">{getTrackItems(track).length} {t('items')}</span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 [scrollbar-gutter:stable]">
         {track.modules.map((module, moduleIndex) => {
           const activeModule = module.items.some((item) => item.id === activeItem.id);
           const completedCount = module.items.filter((item) => completedItems.includes(item.id)).length;
@@ -64,16 +69,16 @@ function Curriculum({
             <details key={module.id} open={activeModule} className="group border-b border-navy/[.07]">
               <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 marker:hidden">
                 <span className={cn(
-                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[9px] font-semibold',
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-semibold',
                   completedCount === module.items.length ? 'bg-cyan text-white' : activeModule ? 'bg-navy text-white' : 'bg-navy/[.05] text-navy/45',
                 )}>
-                  {completedCount === module.items.length ? <Check size={13} /> : String(moduleIndex + 1).padStart(2, '0')}
+                  {completedCount === module.items.length ? <Check size={15} /> : String(moduleIndex + 1).padStart(2, '0')}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold leading-4 text-navy">{module.title}</span>
-                  <span className="mt-1 block text-[10px] text-navy/40">{completedCount}/{module.items.length}</span>
+                  <span className="block text-sm font-semibold leading-5 text-navy">{migratedModuleTitles[module.id] ?? module.title}</span>
+                  <span className="mt-1 block text-[11px] text-navy/45">{completedCount}/{module.items.length}</span>
                 </span>
-                <ChevronDown size={14} className="text-navy/30 transition group-open:rotate-180" />
+                <ChevronDown size={16} className="text-navy/30 transition group-open:rotate-180" />
               </summary>
               <ul className="pb-3">
                 {module.items.map((item) => {
@@ -86,12 +91,12 @@ function Curriculum({
                         onClick={onNavigate}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
-                          'flex items-start gap-3 border-l-2 py-2.5 pl-7 pr-4 text-xs leading-4 transition',
+                          'flex items-start gap-3 border-l-2 py-3 pl-7 pr-5 text-[13px] leading-5 transition',
                           active ? 'border-orange bg-orange-50 font-semibold text-navy' : 'border-transparent text-navy/55 hover:bg-navy/[.025] hover:text-navy',
                         )}
                       >
                         <span className="mt-0.5"><TrainingItemIcon item={item} completed={completed} active={active} /></span>
-                        <span className="flex-1">{item.title}</span>
+                        <span className="flex-1">{migratedTitles[item.id] ?? item.title}</span>
                       </Link>
                     </li>
                   );
@@ -108,10 +113,12 @@ function Curriculum({
 function QuizExperience({
   item,
   module,
+  displayTitle,
   onAttempt,
 }: {
   item: TrainingItem;
   module: TrainingModule;
+  displayTitle: string;
   onAttempt: (score: number, total: number, passed: boolean) => void;
 }) {
   const t = useTranslations('Dashboard.training');
@@ -197,7 +204,7 @@ function QuizExperience({
         <div className="bg-navy p-6 text-white md:p-8">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange text-white"><FileQuestion size={22} aria-hidden /></div>
           <p className="mt-6 text-[10px] font-semibold uppercase tracking-eyebrow text-cyan">{t('knowledgeCheck')}</p>
-          <h3 className="mt-2 max-w-2xl text-2xl font-semibold leading-tight">{item.title}</h3>
+          <h3 className="mt-2 max-w-2xl text-2xl font-semibold leading-tight">{displayTitle}</h3>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-soft">{t('quizIntro')}</p>
         </div>
         <div className="grid gap-3 p-6 sm:grid-cols-3 md:p-8">
@@ -261,55 +268,79 @@ function QuizExperience({
   );
 }
 
-function LessonOverview({item, module}: {item: TrainingItem; module: TrainingModule}) {
+function LessonOverview({
+  item,
+  module,
+  migratedContent,
+  displayTitle,
+}: {
+  item: TrainingItem;
+  module: TrainingModule;
+  migratedContent: MigratedTrainingItem | null;
+  displayTitle: string;
+}) {
   const t = useTranslations('Dashboard.training');
+  const hasEmbeddedVideo = migratedContent?.contentHtml?.includes('<iframe') ?? false;
+  const hasMigratedBody = Boolean(migratedContent?.contentHtml);
   return (
     <div className="space-y-8">
-      {item.videos?.map((video) => (
+      {!hasEmbeddedVideo ? item.videos?.map((video) => (
         <figure key={video.embedUrl} className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-navy/10 bg-navy shadow-sm">
           <div className="aspect-video w-full min-w-0 overflow-hidden"><iframe src={video.embedUrl} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="block h-full w-full max-w-full border-0" /></div>
           <figcaption className="px-4 py-3 text-xs text-white/60">{video.title}</figcaption>
         </figure>
-      ))}
+      )) : null}
 
-      <section>
-        <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('lessonOverview')}</p>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-navy/65">{module.description}</p>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-navy/55">{t('lessonFocus', {lesson: item.title})}</p>
-      </section>
+      {hasMigratedBody ? (
+        <section className="overflow-hidden rounded-3xl border border-navy/10 bg-white p-5 shadow-sm md:p-8">
+          <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('lessonOverview')}</p>
+          <div
+            className="mt-5 text-base leading-7 text-navy/75 [&_a]:font-semibold [&_a]:text-cyan-600 [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:my-6 [&_blockquote]:border-l-4 [&_blockquote]:border-orange [&_blockquote]:bg-orange-50 [&_blockquote]:px-5 [&_blockquote]:py-3 [&_figcaption]:mt-2 [&_figcaption]:text-sm [&_figcaption]:text-navy/50 [&_figure]:my-7 [&_h1]:mb-4 [&_h1]:text-3xl [&_h1]:font-semibold [&_h2]:mb-4 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mb-3 [&_h3]:mt-7 [&_h3]:text-xl [&_h3]:font-semibold [&_h4]:mb-3 [&_h4]:mt-6 [&_h4]:text-lg [&_h4]:font-semibold [&_h5]:mb-2 [&_h5]:mt-5 [&_h5]:text-base [&_h5]:font-semibold [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_img]:my-6 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-2xl [&_li]:my-2 [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_strong]:font-semibold [&_table]:my-6 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-navy/10 [&_td]:p-3 [&_th]:border [&_th]:border-navy/10 [&_th]:bg-navy/[.04] [&_th]:p-3 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6"
+            dangerouslySetInnerHTML={{__html: migratedContent?.contentHtml ?? ''}}
+          />
+        </section>
+      ) : (
+        <>
+          <section>
+            <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('lessonOverview')}</p>
+            <p className="mt-3 max-w-3xl text-lg leading-8 text-navy/70">{module.description}</p>
+            <p className="mt-4 max-w-3xl text-base leading-7 text-navy/60">{t('lessonFocus', {lesson: displayTitle})}</p>
+          </section>
 
-      <section className="rounded-3xl bg-navy p-6 text-white md:p-8">
-        <div className="flex items-center gap-3"><Target size={20} className="text-orange" aria-hidden /><h3 className="text-lg font-semibold">{t('learningOutcomes')}</h3></div>
-        <ul className="mt-5 grid gap-3 md:grid-cols-2">
-          {module.outcomes.map((outcome) => (
-            <li key={outcome} className="flex gap-3 rounded-2xl bg-white/[.06] p-4 text-sm leading-6 text-white/70"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-cyan" aria-hidden /> {outcome}</li>
-          ))}
-        </ul>
-      </section>
+          <section className="rounded-3xl bg-navy p-6 text-white md:p-8">
+            <div className="flex items-center gap-3"><Target size={20} className="text-orange" aria-hidden /><h3 className="text-lg font-semibold">{t('learningOutcomes')}</h3></div>
+            <ul className="mt-5 grid gap-3 md:grid-cols-2">
+              {module.outcomes.map((outcome) => (
+                <li key={outcome} className="flex gap-3 rounded-2xl bg-white/[.06] p-4 text-[15px] leading-7 text-white/75"><CheckCircle2 size={18} className="mt-1 shrink-0 text-cyan" aria-hidden /> {outcome}</li>
+              ))}
+            </ul>
+          </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {[
-          {icon: BookOpen, label: t('learn'), body: t('learnCardBody')},
-          {icon: Lightbulb, label: t('notice'), body: t('noticeCardBody')},
-          {icon: Sparkles, label: t('apply'), body: t('applyCardBody')},
-        ].map((card) => {
-          const Icon = card.icon;
-          return (
-            <div key={card.label} className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
-              <Icon size={19} className="text-cyan" aria-hidden />
-              <h3 className="mt-5 text-sm font-semibold text-navy">{card.label}</h3>
-              <p className="mt-2 text-xs leading-5 text-navy/50">{card.body}</p>
+          <section className="grid gap-4 md:grid-cols-3">
+            {[
+              {icon: BookOpen, label: t('learn'), body: t('learnCardBody')},
+              {icon: Lightbulb, label: t('notice'), body: t('noticeCardBody')},
+              {icon: Sparkles, label: t('apply'), body: t('applyCardBody')},
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <div key={card.label} className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
+                  <Icon size={19} className="text-cyan" aria-hidden />
+                  <h3 className="mt-5 text-base font-semibold text-navy">{card.label}</h3>
+                  <p className="mt-2 text-sm leading-6 text-navy/55">{card.body}</p>
+                </div>
+              );
+            })}
+          </section>
+
+          <section className="rounded-2xl border border-orange/15 bg-orange-50 p-5 md:p-6">
+            <div className="flex gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-orange shadow-sm"><MessageSquareText size={18} aria-hidden /></div>
+              <div><p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('reflection')}</p><h3 className="mt-2 text-base font-semibold leading-6 text-navy">{module.practicePrompt}</h3><p className="mt-2 text-sm leading-6 text-navy/55">{t('saveReflection')}</p></div>
             </div>
-          );
-        })}
-      </section>
-
-      <section className="rounded-2xl border border-orange/15 bg-orange-50 p-5 md:p-6">
-        <div className="flex gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-orange shadow-sm"><MessageSquareText size={18} aria-hidden /></div>
-          <div><p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('reflection')}</p><h3 className="mt-2 text-sm font-semibold text-navy">{module.practicePrompt}</h3><p className="mt-2 text-xs leading-5 text-navy/50">{t('saveReflection')}</p></div>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
     </div>
   );
 }
@@ -319,11 +350,17 @@ export function TrainingPlayer({
   module,
   item,
   user,
+  migratedContent,
+  migratedTitles = {},
+  migratedModuleTitles = {},
 }: {
   track: TrainingTrack;
   module: TrainingModule;
   item: TrainingItem;
   user: SessionUser;
+  migratedContent: MigratedTrainingItem | null;
+  migratedTitles?: Record<string, string>;
+  migratedModuleTitles?: Record<string, string>;
 }) {
   const t = useTranslations('Dashboard.training');
   const {state, completeTrainingItem, recordQuizAttempt, saveTrainingNote} = useDashboardStore();
@@ -337,6 +374,7 @@ export function TrainingPlayer({
   const completed = state.completedTrainingItems.includes(item.id);
   const unlocked = isTrackUnlocked(track, user, state.completedTrainingItems);
   const prerequisite = track.prerequisiteTrackId ? getTrainingTrack(track.prerequisiteTrackId) : null;
+  const displayTitle = migratedTitles[item.id] ?? migratedContent?.title ?? item.title;
 
   useEffect(() => {
     setNote(state.trainingNotes[item.id] ?? '');
@@ -374,25 +412,23 @@ export function TrainingPlayer({
   const nextHref = adjacent.next ? `/dashboard/training/${track.slug}/${adjacent.next.slug}` : null;
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[1450px] pb-8">
-      <section className="rounded-3xl border border-navy/10 bg-white shadow-sm">
-        <header className="rounded-t-[23px] bg-navy text-white">
+    <div className="mx-auto w-full min-w-0 max-w-[1450px] pb-8 lg:h-[calc(100dvh-137px)] lg:pb-0">
+      <section className="rounded-3xl border border-navy/10 bg-white shadow-sm lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden">
+        <header className="sticky top-[73px] z-20 shrink-0 rounded-t-[23px] bg-navy text-white lg:static">
           <div className="flex items-center gap-3 px-4 py-4 md:px-6">
             <Link href={`/dashboard/training/${track.slug}`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20" aria-label={t('backToCourse')}><ArrowLeft size={17} /></Link>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{track.shortTitle}</p><p className="mt-0.5 truncate text-[10px] text-white/45">{module.title}</p></div>
-            <div className="hidden min-w-44 sm:block"><div className="flex justify-between text-[10px] text-white/50"><span>{t('courseProgress')}</span><span>{progress.percent}%</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-orange" style={{width: `${progress.percent}%`}} /></div></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-base font-semibold">{track.shortTitle}</p><p className="mt-0.5 truncate text-xs text-white/50">{migratedModuleTitles[module.id] ?? module.title}</p></div>
+            <div className="hidden min-w-52 sm:block"><div className="flex justify-between text-xs text-white/55"><span>{t('courseProgress')}</span><span>{progress.percent}%</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-orange" style={{width: `${progress.percent}%`}} /></div></div>
             <button type="button" onClick={() => setCurriculumOpen(true)} aria-label={t('courseContent')} className="flex h-9 items-center gap-2 rounded-full bg-white/10 px-3 text-xs font-semibold lg:hidden"><Menu size={16} /> <span className="hidden sm:inline">{t('courseContent')}</span></button>
           </div>
         </header>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[310px_minmax(0,1fr)]">
-          <aside className="hidden border-r border-navy/10 bg-white lg:block">
-            <div className="sticky top-[73px] h-[calc(100dvh-73px)] min-h-0 overflow-hidden">
-              <Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} />
-            </div>
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:min-h-0 lg:flex-1 lg:grid-cols-[340px_minmax(0,1fr)]">
+          <aside className="hidden min-h-0 overflow-hidden border-r border-navy/10 bg-white lg:block">
+            <Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} migratedTitles={migratedTitles} migratedModuleTitles={migratedModuleTitles} />
           </aside>
 
-          <main className="min-w-0 bg-[#f7f8fb]">
+          <main className="min-w-0 bg-[#f7f8fb] lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-gutter:stable]" data-training-content>
             <div className="border-b border-navy/10 bg-white px-5 pt-6 md:px-8 md:pt-8">
               <div className="mx-auto max-w-4xl">
                 <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-eyebrow">
@@ -401,11 +437,11 @@ export function TrainingPlayer({
                   <span className="text-navy/40">{t('itemOf', {current: adjacent.index + 1, total: items.length})}</span>
                   {completed ? <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-600"><Check size={12} /> {t('completed')}</span> : null}
                 </div>
-                <h1 className="mt-3 max-w-3xl text-2xl font-semibold leading-tight tracking-tight text-navy md:text-3xl">{item.title}</h1>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-navy/50">{module.description}</p>
+                <h1 className="mt-3 max-w-3xl text-2xl font-semibold leading-tight tracking-tight text-navy md:text-3xl">{displayTitle}</h1>
+                <p className="mt-3 max-w-3xl text-base leading-7 text-navy/55">{module.description}</p>
                 <div className="mt-7 flex gap-6" role="tablist" aria-label={t('lessonTabs')}>
                   {(['overview', 'notes'] as const).map((value) => (
-                    <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={cn('flex items-center gap-2 border-b-2 pb-3 text-sm font-semibold transition', tab === value ? 'border-orange text-navy' : 'border-transparent text-navy/40 hover:text-navy')}>
+                    <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={cn('flex items-center gap-2 border-b-2 pb-3 text-[15px] font-semibold transition', tab === value ? 'border-orange text-navy' : 'border-transparent text-navy/40 hover:text-navy')}>
                       {value === 'overview' ? <BookOpen size={16} /> : <MessageSquareText size={16} />}
                       {value === 'overview' ? t('overview') : t('notes')}
                       {value === 'notes' && state.trainingNotes[item.id] ? <Circle size={6} fill="currentColor" className="text-orange" /> : null}
@@ -419,18 +455,18 @@ export function TrainingPlayer({
               <div className="mx-auto max-w-4xl">
                 {tab === 'overview' ? (
                   item.kind === 'quiz' ? (
-                    <QuizExperience item={item} module={module} onAttempt={(score, total, passed) => recordQuizAttempt(item.id, {score, total, passed})} />
+                    <QuizExperience item={item} module={module} displayTitle={displayTitle} onAttempt={(score, total, passed) => recordQuizAttempt(item.id, {score, total, passed})} />
                   ) : (
-                    <LessonOverview item={item} module={module} />
+                    <LessonOverview item={item} module={module} migratedContent={migratedContent} displayTitle={displayTitle} />
                   )
                 ) : (
                   <section className="rounded-3xl border border-navy/10 bg-white p-5 shadow-sm md:p-8">
                     <div className="flex items-start gap-4">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-cyan"><MessageSquareText size={20} /></div>
-                      <div><h2 className="text-lg font-semibold text-navy">{t('yourNotes')}</h2><p className="mt-1 text-xs leading-5 text-navy/50">{t('notesBody')}</p></div>
+                      <div><h2 className="text-lg font-semibold text-navy">{t('yourNotes')}</h2><p className="mt-1 text-sm leading-6 text-navy/55">{t('notesBody')}</p></div>
                     </div>
                     <label htmlFor={`note-${item.id}`} className="sr-only">{t('yourNotes')}</label>
-                    <textarea id={`note-${item.id}`} value={note} onChange={(event) => {setNote(event.target.value); setSaved(false);}} placeholder={t('notesPlaceholder')} className="mt-6 min-h-64 w-full resize-y rounded-2xl border border-navy/10 bg-[#f7f8fb] p-4 text-sm leading-6 text-navy outline-none placeholder:text-navy/30 focus:border-cyan" />
+                    <textarea id={`note-${item.id}`} value={note} onChange={(event) => {setNote(event.target.value); setSaved(false);}} placeholder={t('notesPlaceholder')} className="mt-6 min-h-64 w-full resize-y rounded-2xl border border-navy/10 bg-[#f7f8fb] p-4 text-base leading-7 text-navy outline-none placeholder:text-navy/30 focus:border-cyan" />
                     <div className="mt-4 flex items-center justify-between gap-3"><p className="text-[10px] text-navy/35">{t('savedInBrowser')}</p><button type="button" onClick={() => {saveTrainingNote(item.id, note); setSaved(true);}} className="inline-flex items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white"><Save size={15} /> {saved ? t('saved') : t('saveNote')}</button></div>
                   </section>
                 )}
@@ -459,7 +495,7 @@ export function TrainingPlayer({
           <aside className="flex h-full w-[min(88vw,360px)] flex-col overflow-hidden bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-navy/10 px-5 py-4"><span className="text-sm font-semibold text-navy">{track.shortTitle}</span><button type="button" onClick={() => setCurriculumOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-navy/[.05] text-navy" aria-label={t('closeCurriculum')}><X size={18} /></button></div>
             <div className="min-h-0 flex-1">
-              <Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} onNavigate={() => setCurriculumOpen(false)} />
+              <Curriculum track={track} activeItem={item} completedItems={state.completedTrainingItems} migratedTitles={migratedTitles} migratedModuleTitles={migratedModuleTitles} onNavigate={() => setCurriculumOpen(false)} />
             </div>
           </aside>
         </div>
