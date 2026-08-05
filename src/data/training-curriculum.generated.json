@@ -1,0 +1,1212 @@
+{
+  "schemaVersion": 1,
+  "source": "https://cityzens.urbanbetter.science",
+  "tracks": [
+    {
+      "id": "run-tracker",
+      "legacyCourseId": 3372,
+      "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/",
+      "modules": [
+        {
+          "id": "tracker-01",
+          "legacyTopicId": 3565,
+          "title": "Module 1: Recapping Runners Course",
+          "description": "Who is UrbanBetter and what is UrbanBetter Cityzens? Why we need you to help us achieve cleaner, healthier cities What role do you, as a Runner, play in the #Cityzens4CleanAir initiative",
+          "items": [
+            {
+              "currentItemId": "tracker-01-01",
+              "legacyId": 3672,
+              "kind": "lesson",
+              "title": "Recapping Runner Course",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/recapping-runner-course/"
+            }
+          ]
+        },
+        {
+          "id": "tracker-02",
+          "legacyTopicId": 3373,
+          "title": "Module 2: Physical activity, health, walkability, and public space",
+          "description": "Know the domains of physical activity, especially for exercise and as part of mobility (active travel) Understand how physical activity impacts physical and mental health Understand how public spaces influence and can support physical activity behaviours Understand the importance of public space interventions to make physical activity more conducive (i.e. beyond individual awareness to environmental intervention) Be able to identify features of public space that support or hinder physical activity",
+          "items": [
+            {
+              "currentItemId": "tracker-02-01",
+              "legacyId": 3374,
+              "kind": "lesson",
+              "title": "Welcome to Module 2: Physical activity, health, walkability and public space",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/welcome-to-module-2-physical-activity-health-walkability-and-public-space/"
+            },
+            {
+              "currentItemId": "tracker-02-02",
+              "legacyId": 3559,
+              "kind": "lesson",
+              "title": "What are the domains of physical activity?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/what-are-the-domains-of-physical-activity/"
+            },
+            {
+              "currentItemId": "tracker-02-03",
+              "legacyId": 3564,
+              "kind": "lesson",
+              "title": "How does physical activity impact health?",
+              "duration": "00:51",
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/how-does-physical-activity-impact-health/"
+            },
+            {
+              "currentItemId": "tracker-02-04",
+              "legacyId": 3568,
+              "kind": "lesson",
+              "title": "Why do we need to champion this?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/why-do-we-need-to-champion-this/"
+            },
+            {
+              "currentItemId": "tracker-02-05",
+              "legacyId": 3580,
+              "kind": "lesson",
+              "title": "What do environments that support physical activity look like?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/what-do-environments-that-support-physical-activity-look-like/"
+            },
+            {
+              "currentItemId": "tracker-02-06",
+              "legacyId": 3581,
+              "kind": "lesson",
+              "title": "Why are active cities good for health and environmental sustainability?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/why-are-active-cities-good-for-health-and-environmental-sustainability/"
+            },
+            {
+              "currentItemId": "tracker-02-07",
+              "legacyId": 3600,
+              "kind": "lesson",
+              "title": "What supports or hinders physical activity?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/what-supports-or-hinders-physical-activity/"
+            },
+            {
+              "currentItemId": "tracker-02-08",
+              "legacyId": 3375,
+              "kind": "quiz",
+              "title": "Quiz: Physical activity, health, walkability, and public space",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/quizzes/physical-activity-health-walkability-and-public-space/"
+            }
+          ]
+        },
+        {
+          "id": "tracker-03",
+          "legacyTopicId": 3601,
+          "title": "Module 3: Air pollution: Health, monitoring it and climate change",
+          "description": "Know and describe the main types of air pollution Know common sources of the different types of pollutants Understand the impacts of air pollution on health Understand the links between air pollution and climate change Understand the importance of monitoring air quality Understand how action on air pollution impacts climate and health Be able to identify features in public spaces that are sources of air pollution or better air quality",
+          "items": [
+            {
+              "currentItemId": "tracker-03-01",
+              "legacyId": 3602,
+              "kind": "lesson",
+              "title": "Welcome to Module 3: Air pollution: Health, monitoring it and climate change",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/welcome-to-module-3-air-pollution-health-monitoring-it-and-climate-change/"
+            },
+            {
+              "currentItemId": "tracker-03-02",
+              "legacyId": 3603,
+              "kind": "lesson",
+              "title": "What is air pollution?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/what-is-air-pollution/"
+            },
+            {
+              "currentItemId": "tracker-03-03",
+              "legacyId": 3605,
+              "kind": "lesson",
+              "title": "Where does air pollution come from?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/where-does-air-pollution-come-from/"
+            },
+            {
+              "currentItemId": "tracker-03-04",
+              "legacyId": 3607,
+              "kind": "lesson",
+              "title": "How does air pollution impact human health?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/how-does-air-pollution-impact-human-health/"
+            },
+            {
+              "currentItemId": "tracker-03-05",
+              "legacyId": 3619,
+              "kind": "lesson",
+              "title": "How does air pollution affect climate change?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/how-does-air-pollution-affect-climate-change/"
+            },
+            {
+              "currentItemId": "tracker-03-06",
+              "legacyId": 3621,
+              "kind": "lesson",
+              "title": "Why do we measure air pollution?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/why-do-we-measure-air-pollution/"
+            },
+            {
+              "currentItemId": "tracker-03-07",
+              "legacyId": 3629,
+              "kind": "lesson",
+              "title": "How does action on air pollution impact climate and health?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/how-does-action-on-air-pollution-impact-climate-and-health-2/"
+            },
+            {
+              "currentItemId": "tracker-03-08",
+              "legacyId": 3634,
+              "kind": "lesson",
+              "title": "What promotes or decreases air quality?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/what-promotes-or-decreases-air-quality/"
+            },
+            {
+              "currentItemId": "tracker-03-09",
+              "legacyId": 3640,
+              "kind": "quiz",
+              "title": "Quiz: Air pollution: Health, monitoring it and climate change",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/quizzes/quiz-air-pollution-health-monitoring-it-and-climate-change/"
+            }
+          ]
+        },
+        {
+          "id": "tracker-04",
+          "legacyTopicId": 3641,
+          "title": "Module 4: Leveraging social media for effective advocacy",
+          "description": "Understand the key components of a successful social media campaign Be able to use hashtags and engage stakeholders effectively Master the art of creating engaging and impactful social media content",
+          "items": [
+            {
+              "currentItemId": "tracker-04-01",
+              "legacyId": 3643,
+              "kind": "lesson",
+              "title": "Introduction to social media advocacy",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/introduction-to-social-media-advocacy/"
+            },
+            {
+              "currentItemId": "tracker-04-02",
+              "legacyId": 3645,
+              "kind": "lesson",
+              "title": "Key components of a social media campaign",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/key-components-of-a-social-media-campaign/"
+            },
+            {
+              "currentItemId": "tracker-04-03",
+              "legacyId": 3647,
+              "kind": "lesson",
+              "title": "Story",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/story/"
+            },
+            {
+              "currentItemId": "tracker-04-04",
+              "legacyId": 3649,
+              "kind": "lesson",
+              "title": "Using Hashtags Effectively",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/using-hashtags-effectively/"
+            },
+            {
+              "currentItemId": "tracker-04-05",
+              "legacyId": 3651,
+              "kind": "lesson",
+              "title": "Creating Engaging Content",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/creating-engaging-content/"
+            },
+            {
+              "currentItemId": "tracker-04-06",
+              "legacyId": 3653,
+              "kind": "lesson",
+              "title": "People",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/people/"
+            },
+            {
+              "currentItemId": "tracker-04-07",
+              "legacyId": 3654,
+              "kind": "lesson",
+              "title": "Action",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/action/"
+            },
+            {
+              "currentItemId": "tracker-04-08",
+              "legacyId": 3663,
+              "kind": "lesson",
+              "title": "Elements of an evidence-based campaign",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/elements-of-an-evidence-based-campaign/"
+            },
+            {
+              "currentItemId": "tracker-04-09",
+              "legacyId": 3670,
+              "kind": "lesson",
+              "title": "Time to lace up your thoughts",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/lesson/time-to-lace-up-your-thoughts/"
+            },
+            {
+              "currentItemId": "tracker-04-10",
+              "legacyId": 3671,
+              "kind": "quiz",
+              "title": "Quiz: Leveraging social media for effective advocacy",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/201-run-trackers-contributing-to-data-collection/quizzes/quiz-leveraging-social-media-for-effective-advocacy/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-leader",
+      "legacyCourseId": 2999,
+      "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/",
+      "modules": [
+        {
+          "id": "leader-01",
+          "legacyTopicId": 3001,
+          "title": "Module 1: Recap and introduction to roles and responsibilities of a Run Leader",
+          "description": "Recap of 101 and 201 and setting up what your responsibilities will be as a Run Leader. Understand who UrbanBetter is. Learn why your help is crucial. Recognise the role Runners and Run Trackers play in the #Cityzens4CleanAir initiative.",
+          "items": [
+            {
+              "currentItemId": "leader-01-01",
+              "legacyId": 3255,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives-8/"
+            },
+            {
+              "currentItemId": "leader-01-02",
+              "legacyId": 3002,
+              "kind": "lesson",
+              "title": "Introduction to UrbanBetter",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/introduction-to-urbanbetter/"
+            },
+            {
+              "currentItemId": "leader-01-03",
+              "legacyId": 3003,
+              "kind": "lesson",
+              "title": "Who is UrbanBetter?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/who-is-urbanbetter/"
+            },
+            {
+              "currentItemId": "leader-01-04",
+              "legacyId": 3004,
+              "kind": "lesson",
+              "title": "Your role in our work towards better cities",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/your-role-in-our-work-towards-better-cities/"
+            },
+            {
+              "currentItemId": "leader-01-05",
+              "legacyId": 3005,
+              "kind": "lesson",
+              "title": "Introduction: Roles and responsibilities of a Run Leader",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/introduction-roles-and-responsibilities-of-a-run-leader/"
+            },
+            {
+              "currentItemId": "leader-01-06",
+              "legacyId": 3006,
+              "kind": "lesson",
+              "title": "Physical activity, health, walkability, and public space",
+              "duration": "00:00",
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/physical-activity-health-walkability-and-public-space/"
+            },
+            {
+              "currentItemId": "leader-01-07",
+              "legacyId": 3007,
+              "kind": "lesson",
+              "title": "Air pollution and health",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/air-pollution-and-health/"
+            },
+            {
+              "currentItemId": "leader-01-08",
+              "legacyId": 3008,
+              "kind": "lesson",
+              "title": "Observations by Run Leaders",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/observations-by-run-leaders/"
+            },
+            {
+              "currentItemId": "leader-01-09",
+              "legacyId": 3009,
+              "kind": "lesson",
+              "title": "Technical training on the information hub and wearable sensors",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/technical-training-on-the-information-hub-and-wearable-sensors/"
+            },
+            {
+              "currentItemId": "leader-01-10",
+              "legacyId": 3010,
+              "kind": "lesson",
+              "title": "Leveraging social media for effective advocacy",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/leveraging-social-media-for-effective-advocacy/"
+            },
+            {
+              "currentItemId": "leader-01-11",
+              "legacyId": 3011,
+              "kind": "lesson",
+              "title": "Using the UrbanBetter Cityzens website",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/using-the-urbanbetter-cityzens-website/"
+            },
+            {
+              "currentItemId": "leader-01-12",
+              "legacyId": 3012,
+              "kind": "lesson",
+              "title": "End of module 1",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/end-of-module-1/"
+            }
+          ]
+        },
+        {
+          "id": "leader-02",
+          "legacyTopicId": 3021,
+          "title": "Module 2: A deeper dive into air pollution: Health, monitoring it and climate change",
+          "description": "Know and describe the main types of air pollution. Know common sources of the different types of pollutants. Understand the impacts of air pollution on health. Understand the links between air pollution and climate change. Understand the importance of monitoring air quality. Understand how action on air pollution impacts climate and health. Identify features in public spaces that are sources of air pollution or better air quality.",
+          "items": [
+            {
+              "currentItemId": "leader-02-01",
+              "legacyId": 3022,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives/"
+            },
+            {
+              "currentItemId": "leader-02-02",
+              "legacyId": 3023,
+              "kind": "lesson",
+              "title": "Introduction",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/introduction/"
+            },
+            {
+              "currentItemId": "leader-02-03",
+              "legacyId": 3024,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-4/"
+            },
+            {
+              "currentItemId": "leader-02-04",
+              "legacyId": 3025,
+              "kind": "lesson",
+              "title": "What are the common types of air pollutants?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/what-are-the-common-types-of-air-pollutants/"
+            },
+            {
+              "currentItemId": "leader-02-05",
+              "legacyId": 3026,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-5/"
+            },
+            {
+              "currentItemId": "leader-02-06",
+              "legacyId": 3027,
+              "kind": "lesson",
+              "title": "What are the common types of air pollutants? (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/what-are-the-common-types-of-air-pollutants-cont/"
+            },
+            {
+              "currentItemId": "leader-02-07",
+              "legacyId": 3028,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight/"
+            },
+            {
+              "currentItemId": "leader-02-08",
+              "legacyId": 3029,
+              "kind": "lesson",
+              "title": "How does action on air pollution impact climate and health?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/how-does-action-on-air-pollution-impact-climate-and-health/"
+            },
+            {
+              "currentItemId": "leader-02-09",
+              "legacyId": 3030,
+              "kind": "lesson",
+              "title": "What features promote or decrease air quality?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/what-features-promote-or-decrease-air-quality/"
+            },
+            {
+              "currentItemId": "leader-02-10",
+              "legacyId": 3031,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-2/"
+            },
+            {
+              "currentItemId": "leader-02-11",
+              "legacyId": 3032,
+              "kind": "lesson",
+              "title": "How does air quality affect athletes?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/how-does-air-quality-affect-athletes/"
+            },
+            {
+              "currentItemId": "leader-02-12",
+              "legacyId": 3033,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-3/"
+            },
+            {
+              "currentItemId": "leader-02-13",
+              "legacyId": 3047,
+              "kind": "quiz",
+              "title": "Quiz: A deeper dive into air pollution: Health, monitoring it and climate change",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/quizzes/a-deeper-dive-into-air-pollution-health-monitoring-it-and-climate-change/"
+            }
+          ]
+        },
+        {
+          "id": "leader-03",
+          "legacyTopicId": 3048,
+          "title": "Module 3: Organising a running activation",
+          "description": "Know the steps required to plan and execute a successful data-gathering activation. Know the roles and responsibilities of Run Leaders and Run Trackers. Understand the importance of each step in the 10-step canvas for organising a running activation. Be able to assign and rotate roles effectively among fellow Run Leaders. Be able to use the Cityzens website to upload and manage runs.",
+          "items": [
+            {
+              "currentItemId": "leader-03-01",
+              "legacyId": 3049,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives-2/"
+            },
+            {
+              "currentItemId": "leader-03-02",
+              "legacyId": 3050,
+              "kind": "lesson",
+              "title": "Designing and organising a running activation in your city",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/designing-and-organising-a-running-activation-in-your-city/"
+            },
+            {
+              "currentItemId": "leader-03-03",
+              "legacyId": 3051,
+              "kind": "lesson",
+              "title": "Assigning roles and responsibilities",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/assigning-roles-and-responsibilities/"
+            },
+            {
+              "currentItemId": "leader-03-04",
+              "legacyId": 3052,
+              "kind": "lesson",
+              "title": "Data and hypothesis",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/data-and-hypothesis/"
+            },
+            {
+              "currentItemId": "leader-03-05",
+              "legacyId": 3053,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-6/"
+            },
+            {
+              "currentItemId": "leader-03-06",
+              "legacyId": 3054,
+              "kind": "lesson",
+              "title": "Data and hypothesis (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/data-and-hypothesis-cont/"
+            },
+            {
+              "currentItemId": "leader-03-07",
+              "legacyId": 3055,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-7/"
+            },
+            {
+              "currentItemId": "leader-03-08",
+              "legacyId": 3056,
+              "kind": "lesson",
+              "title": "Data and hypothesis (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/data-and-hypothesis-cont-2/"
+            },
+            {
+              "currentItemId": "leader-03-09",
+              "legacyId": 3057,
+              "kind": "lesson",
+              "title": "Diverge, converge, and park",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/diverge-converge-and-park/"
+            },
+            {
+              "currentItemId": "leader-03-10",
+              "legacyId": 3058,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-8/"
+            },
+            {
+              "currentItemId": "leader-03-11",
+              "legacyId": 3059,
+              "kind": "lesson",
+              "title": "Diverge, converge, and park (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/diverge-converge-and-park-cont/"
+            },
+            {
+              "currentItemId": "leader-03-12",
+              "legacyId": 3060,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-9/"
+            },
+            {
+              "currentItemId": "leader-03-13",
+              "legacyId": 3061,
+              "kind": "lesson",
+              "title": "Assigning roles and logistics",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/assigning-roles-and-logistics/"
+            },
+            {
+              "currentItemId": "leader-03-14",
+              "legacyId": 3062,
+              "kind": "lesson",
+              "title": "Summary",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/summary/"
+            },
+            {
+              "currentItemId": "leader-03-15",
+              "legacyId": 3063,
+              "kind": "quiz",
+              "title": "Quiz: Organising a running activation",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/quizzes/quiz-organising-a-running-activation/"
+            }
+          ]
+        },
+        {
+          "id": "leader-04",
+          "legacyTopicId": 3064,
+          "title": "Module 4: Preparing for your upcoming running activation",
+          "description": "Know the necessary preparations and logistics required before the run. Understand how to communicate effectively with fellow Run Leaders about run details and changes. Know the importance of checking and preparing equipment before the run. Know the steps involved in collecting data and ensuring participant safety during the run. Be able to inform group members and manage logistics for a successful run. Be able to assign and rotate roles effectively among Run Leaders. Be able to submit data accurately and follow up with participants post-run.",
+          "items": [
+            {
+              "currentItemId": "leader-04-01",
+              "legacyId": 3065,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives-3/"
+            },
+            {
+              "currentItemId": "leader-04-02",
+              "legacyId": 3066,
+              "kind": "lesson",
+              "title": "Preparing for your upcoming running activation for #Cityzens4CleanAir",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/preparing-for-your-upcoming-running-activation-for-cityzens4cleanair/"
+            },
+            {
+              "currentItemId": "leader-04-03",
+              "legacyId": 3067,
+              "kind": "lesson",
+              "title": "Pre-run planning",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/pre-run-planning/"
+            },
+            {
+              "currentItemId": "leader-04-04",
+              "legacyId": 3068,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-10/"
+            },
+            {
+              "currentItemId": "leader-04-05",
+              "legacyId": 3069,
+              "kind": "lesson",
+              "title": "Pre-run planning (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/pre-run-planning-cont-2/"
+            },
+            {
+              "currentItemId": "leader-04-06",
+              "legacyId": 3070,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-11/"
+            },
+            {
+              "currentItemId": "leader-04-07",
+              "legacyId": 3071,
+              "kind": "lesson",
+              "title": "Pre-run planning (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/pre-run-planning-cont/"
+            },
+            {
+              "currentItemId": "leader-04-08",
+              "legacyId": 3072,
+              "kind": "lesson",
+              "title": "During the run",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/during-the-run/"
+            },
+            {
+              "currentItemId": "leader-04-09",
+              "legacyId": 3073,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-12/"
+            },
+            {
+              "currentItemId": "leader-04-10",
+              "legacyId": 3074,
+              "kind": "lesson",
+              "title": "During the run (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/during-the-run-cont/"
+            },
+            {
+              "currentItemId": "leader-04-11",
+              "legacyId": 3075,
+              "kind": "lesson",
+              "title": "Post-run activities",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/post-run-activities/"
+            },
+            {
+              "currentItemId": "leader-04-12",
+              "legacyId": 3076,
+              "kind": "lesson",
+              "title": "Tips for your day in the field",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/tips-for-your-day-in-the-field/"
+            },
+            {
+              "currentItemId": "leader-04-13",
+              "legacyId": 3077,
+              "kind": "quiz",
+              "title": "Quiz: Preparing for your upcoming running activation",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/quizzes/quiz-preparing-for-your-upcoming-running-activation/"
+            }
+          ]
+        },
+        {
+          "id": "leader-05",
+          "legacyTopicId": 3078,
+          "title": "Module 5: Analysing activation data",
+          "description": "Know the steps involved in using the step-by-step canvas for data analysis. Know the roles and responsibilities of each Run Leader within the data analysis session. Understand how to facilitate discussions and reflections on data collected during the run. Understand the importance of deriving key insights and formulating policy recommendations. Be able to assign roles and manage the data analysis process effectively. Be able to identify key insights, develop key messages, and plan social media campaigns using the two frameworks introduced in this module. Be able to formulate actionable outputs such as policy prescriptions and awareness campaigns.",
+          "items": [
+            {
+              "currentItemId": "leader-05-01",
+              "legacyId": 3079,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives-4/"
+            },
+            {
+              "currentItemId": "leader-05-02",
+              "legacyId": 3080,
+              "kind": "lesson",
+              "title": "Analysing activation data",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/analysing-activation-data/"
+            },
+            {
+              "currentItemId": "leader-05-03",
+              "legacyId": 3081,
+              "kind": "lesson",
+              "title": "Step-by-step canvas guide for data analysis session",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/step-by-step-canvas-guide-for-data-analysis-session/"
+            },
+            {
+              "currentItemId": "leader-05-04",
+              "legacyId": 3082,
+              "kind": "lesson",
+              "title": "What did you see?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/what-did-you-see/"
+            },
+            {
+              "currentItemId": "leader-05-05",
+              "legacyId": 3083,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-13/"
+            },
+            {
+              "currentItemId": "leader-05-06",
+              "legacyId": 3084,
+              "kind": "lesson",
+              "title": "What’s happening?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/whats-happening/"
+            },
+            {
+              "currentItemId": "leader-05-07",
+              "legacyId": 3085,
+              "kind": "lesson",
+              "title": "How does it affect our lives?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/how-does-it-affect-our-lives/"
+            },
+            {
+              "currentItemId": "leader-05-08",
+              "legacyId": 3086,
+              "kind": "lesson",
+              "title": "Why do these issues exist?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/why-do-these-issues-exist/"
+            },
+            {
+              "currentItemId": "leader-05-09",
+              "legacyId": 3087,
+              "kind": "lesson",
+              "title": "What can we do about these?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/what-can-we-do-about-these/"
+            },
+            {
+              "currentItemId": "leader-05-10",
+              "legacyId": 3088,
+              "kind": "lesson",
+              "title": "What would you do differently?",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/what-would-you-do-differently/"
+            },
+            {
+              "currentItemId": "leader-05-11",
+              "legacyId": 3089,
+              "kind": "lesson",
+              "title": "PLUS",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/plus/"
+            },
+            {
+              "currentItemId": "leader-05-12",
+              "legacyId": 3090,
+              "kind": "lesson",
+              "title": "Step-by-step canvas guide for data analysis session (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/step-by-step-canvas-guide-for-data-analysis-session-cont/"
+            },
+            {
+              "currentItemId": "leader-05-13",
+              "legacyId": 3091,
+              "kind": "lesson",
+              "title": "Highight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highight/"
+            },
+            {
+              "currentItemId": "leader-05-14",
+              "legacyId": 3092,
+              "kind": "lesson",
+              "title": "Step-by-step canvas guide for data analysis session (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/step-by-step-canvas-guide-for-data-analysis-session-cont-2/"
+            },
+            {
+              "currentItemId": "leader-05-15",
+              "legacyId": 3093,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-14/"
+            },
+            {
+              "currentItemId": "leader-05-16",
+              "legacyId": 3094,
+              "kind": "lesson",
+              "title": "Step-by-step canvas guide for data analysis session (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/step-by-step-canvas-guide-for-data-analysis-session-cont-3/"
+            },
+            {
+              "currentItemId": "leader-05-17",
+              "legacyId": 3095,
+              "kind": "quiz",
+              "title": "Quiz: Analysing activation data",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/quizzes/quiz-analysing-activation-data/"
+            }
+          ]
+        },
+        {
+          "id": "leader-06",
+          "legacyTopicId": 3096,
+          "title": "Module 6: Storytelling: Crafting effective stories for #Cityzens4CleanAir",
+          "description": "Learning objectives Know the components needed to develop a clear and engaging story: conversion, concept, community and content. Understand the steps involved in crafting a compelling narrative and the strategies for creating impactful content and planning its distribution. Understand the significance of engaging your audience and keeping your message consistent and clear. Be able to set clear goals and measure the success of your storytelling efforts. Develop a clear, engaging story concept with a central message and relevant hashtags. Be able to create and plan the distribution of engaging content across various channels.",
+          "items": [
+            {
+              "currentItemId": "leader-06-01",
+              "legacyId": 3097,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives-5/"
+            },
+            {
+              "currentItemId": "leader-06-02",
+              "legacyId": 3098,
+              "kind": "lesson",
+              "title": "Introduction",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/introduction-2/"
+            },
+            {
+              "currentItemId": "leader-06-03",
+              "legacyId": 3099,
+              "kind": "lesson",
+              "title": "Conversion",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/conversion/"
+            },
+            {
+              "currentItemId": "leader-06-04",
+              "legacyId": 3100,
+              "kind": "lesson",
+              "title": "Concept",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/concept/"
+            },
+            {
+              "currentItemId": "leader-06-05",
+              "legacyId": 3101,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-15/"
+            },
+            {
+              "currentItemId": "leader-06-06",
+              "legacyId": 3102,
+              "kind": "lesson",
+              "title": "Concept (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/concept-cont/"
+            },
+            {
+              "currentItemId": "leader-06-07",
+              "legacyId": 3103,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-16/"
+            },
+            {
+              "currentItemId": "leader-06-08",
+              "legacyId": 3104,
+              "kind": "lesson",
+              "title": "Concept (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/concept-cont-2/"
+            },
+            {
+              "currentItemId": "leader-06-09",
+              "legacyId": 3105,
+              "kind": "lesson",
+              "title": "Community",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/community/"
+            },
+            {
+              "currentItemId": "leader-06-10",
+              "legacyId": 3106,
+              "kind": "lesson",
+              "title": "Content",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/content/"
+            },
+            {
+              "currentItemId": "leader-06-11",
+              "legacyId": 3107,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-17/"
+            },
+            {
+              "currentItemId": "leader-06-12",
+              "legacyId": 3108,
+              "kind": "lesson",
+              "title": "Content (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/content-cont/"
+            },
+            {
+              "currentItemId": "leader-06-13",
+              "legacyId": 3109,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-18/"
+            },
+            {
+              "currentItemId": "leader-06-14",
+              "legacyId": 3110,
+              "kind": "lesson",
+              "title": "Content (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/content-cont-2/"
+            },
+            {
+              "currentItemId": "leader-06-15",
+              "legacyId": 3111,
+              "kind": "quiz",
+              "title": "Quiz: Storytelling: Crafting effective stories for #Cityzens4CleanAir",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/quizzes/quiz-storytelling-crafting-effective-stories-for-cityzens4cleanair/"
+            }
+          ]
+        },
+        {
+          "id": "leader-07",
+          "legacyTopicId": 3112,
+          "title": "Module 7: Precision advocacy and public engagement strategies",
+          "description": "Know the key stakeholders involved in air quality advocacy. Know the different engagement characteristics and strategies for building an engaged community. Understand when and how to engage with various stakeholder groups. Understand the importance of tailoring communication strategies for different stakeholders. Understand the techniques for amplifying advocacy efforts through public engagement. Be able to identify and categorise key stakeholders for effective advocacy. Be able to develop and implement communication strategies tailored to different stakeholder groups. Be able to utilise public engagement techniques, such as the Bonfires, Fireworks, and Wildfires frameworks, to amplify advocacy efforts.",
+          "items": [
+            {
+              "currentItemId": "leader-07-01",
+              "legacyId": 3113,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives-6/"
+            },
+            {
+              "currentItemId": "leader-07-02",
+              "legacyId": 3114,
+              "kind": "lesson",
+              "title": "Introduction",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/introduction-3/"
+            },
+            {
+              "currentItemId": "leader-07-03",
+              "legacyId": 3115,
+              "kind": "lesson",
+              "title": "Plan before you create",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/plan-before-you-create/"
+            },
+            {
+              "currentItemId": "leader-07-04",
+              "legacyId": 3116,
+              "kind": "lesson",
+              "title": "Decentralise and engage",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/decentralise-and-engage/"
+            },
+            {
+              "currentItemId": "leader-07-05",
+              "legacyId": 3117,
+              "kind": "lesson",
+              "title": "Know your stakeholders",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/know-your-stakeholders/"
+            },
+            {
+              "currentItemId": "leader-07-06",
+              "legacyId": 3118,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-19/"
+            },
+            {
+              "currentItemId": "leader-07-07",
+              "legacyId": 3119,
+              "kind": "lesson",
+              "title": "Know your stakeholders (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/know-your-stakeholders-cont/"
+            },
+            {
+              "currentItemId": "leader-07-08",
+              "legacyId": 3120,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-20/"
+            },
+            {
+              "currentItemId": "leader-07-09",
+              "legacyId": 3121,
+              "kind": "lesson",
+              "title": "Know your stakeholders (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/know-your-stakeholders-cont-2/"
+            },
+            {
+              "currentItemId": "leader-07-10",
+              "legacyId": 3122,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-21/"
+            },
+            {
+              "currentItemId": "leader-07-11",
+              "legacyId": 3123,
+              "kind": "lesson",
+              "title": "Know your stakeholders (cont)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/know-your-stakeholders-cont-3/"
+            },
+            {
+              "currentItemId": "leader-07-12",
+              "legacyId": 3124,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-22/"
+            },
+            {
+              "currentItemId": "leader-07-13",
+              "legacyId": 3125,
+              "kind": "lesson",
+              "title": "Be entertaining: Engage and captivate your audience",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/be-entertaining-engage-and-captivate-your-audience/"
+            },
+            {
+              "currentItemId": "leader-07-14",
+              "legacyId": 3126,
+              "kind": "lesson",
+              "title": "Be on message: Consistency and clarity in your communication",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/be-on-message-consistency-and-clarity-in-your-communication/"
+            },
+            {
+              "currentItemId": "leader-07-15",
+              "legacyId": 3127,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-23/"
+            },
+            {
+              "currentItemId": "leader-07-16",
+              "legacyId": 3128,
+              "kind": "lesson",
+              "title": "Summary",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/summary-2/"
+            },
+            {
+              "currentItemId": "leader-07-17",
+              "legacyId": 3130,
+              "kind": "lesson",
+              "title": "Highlight",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/highlight-24/"
+            },
+            {
+              "currentItemId": "leader-07-18",
+              "legacyId": 3129,
+              "kind": "quiz",
+              "title": "Quiz: Storytelling: Crafting effective stories for #Cityzens4CleanAir",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/quizzes/quiz-storytelling-crafting-effective-stories-for-cityzens4cleanair-2/"
+            }
+          ]
+        },
+        {
+          "id": "leader-08",
+          "legacyTopicId": 3131,
+          "title": "Module 8: Using the Cityzens website for Run Leaders",
+          "description": "Learn how to add new runs and join existing runs. Master the use of the visualisation map to access Citizen Science data.",
+          "items": [
+            {
+              "currentItemId": "leader-08-01",
+              "legacyId": 3132,
+              "kind": "lesson",
+              "title": "Learning objectives",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/learning-objectives-7/"
+            },
+            {
+              "currentItemId": "leader-08-02",
+              "legacyId": 3133,
+              "kind": "lesson",
+              "title": "Adding new runs (for Run Leaders)",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/adding-new-runs-for-run-leaders/"
+            },
+            {
+              "currentItemId": "leader-08-03",
+              "legacyId": 3134,
+              "kind": "lesson",
+              "title": "Joining a run",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/joining-a-run/"
+            },
+            {
+              "currentItemId": "leader-08-04",
+              "legacyId": 3135,
+              "kind": "lesson",
+              "title": "Using the visualisation map",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/using-the-visualisation-map/"
+            },
+            {
+              "currentItemId": "leader-08-05",
+              "legacyId": 3136,
+              "kind": "lesson",
+              "title": "Best practices and tips",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/best-practices-and-tips/"
+            },
+            {
+              "currentItemId": "leader-08-06",
+              "legacyId": 3137,
+              "kind": "lesson",
+              "title": "Summary and next steps",
+              "duration": null,
+              "sourceUrl": "https://cityzens.urbanbetter.science/courses/301-run-leaders-course-framework-organising-campaigns-and-mobilising-other-cityzens-to-join-cityzens4cleanair/lesson/summary-and-next-steps/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
