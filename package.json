@@ -7,11 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
-    "migrate:training-content": "node scripts/migrate-legacy-training.mjs",
-    "migrate:training-cache": "node scripts/migrate-legacy-training.mjs --cache-dir",
-    "migrate:training-assets": "node scripts/migrate-legacy-training-assets.mjs",
-    "audit:training-content": "node scripts/audit-training-migration.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "chart.js": "^4.5.1",
