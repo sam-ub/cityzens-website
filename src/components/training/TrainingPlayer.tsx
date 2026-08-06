@@ -416,6 +416,11 @@ export function TrainingPlayer({
   const previousHref = adjacent.previous ? `/dashboard/training/${track.slug}/${adjacent.previous.slug}` : null;
   const nextHref = adjacent.next ? `/dashboard/training/${track.slug}/${adjacent.next.slug}` : null;
 
+  // Quizzes only count once passed, so advancing past one must not complete it.
+  const completeOnAdvance = () => {
+    if (item.kind === 'lesson' && !completed) completeTrainingItem(item.id);
+  };
+
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1450px] pb-8 lg:h-[calc(100dvh-137px)] lg:pb-0">
       <section className="rounded-3xl border border-navy/10 bg-white shadow-sm lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden">
@@ -482,7 +487,7 @@ export function TrainingPlayer({
               <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
                   {previousHref ? <Link href={previousHref} className="inline-flex items-center gap-2 rounded-full border border-navy/10 px-4 py-2.5 text-xs font-semibold text-navy hover:border-cyan"><ArrowLeft size={14} /> {t('previous')}</Link> : <Link href={`/dashboard/training/${track.slug}`} className="inline-flex items-center gap-2 rounded-full border border-navy/10 px-4 py-2.5 text-xs font-semibold text-navy"><List size={14} /> {t('courseContent')}</Link>}
-                  {nextHref ? <Link href={nextHref} className="inline-flex items-center gap-2 rounded-full border border-navy/10 px-4 py-2.5 text-xs font-semibold text-navy hover:border-cyan">{t('next')} <ArrowRight size={14} /></Link> : null}
+                  {nextHref ? <Link href={nextHref} onClick={completeOnAdvance} className="inline-flex items-center gap-2 rounded-full border border-navy/10 px-4 py-2.5 text-xs font-semibold text-navy hover:border-cyan">{t('next')} <ArrowRight size={14} /></Link> : null}
                 </div>
                 {item.kind === 'lesson' ? (
                   <button type="button" disabled={completed} onClick={() => completeTrainingItem(item.id)} className={cn('inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition', completed ? 'bg-cyan-50 text-cyan-600' : 'bg-orange text-white hover:bg-orange-600')}>
