@@ -18,7 +18,7 @@ import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
 import type {TrainingItem, TrainingTrack} from '@/data/training';
-import {getTrackItems, getTrainingTrack} from '@/data/training';
+import {getTrackItems} from '@/data/training';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {getFirstIncompleteItem, getTrackProgress, isTrackUnlocked} from '@/lib/training';
 import {cn} from '@/lib/utils';
@@ -33,11 +33,13 @@ function ItemIcon({item, completed, locked}: {item: TrainingItem; completed: boo
 export function TrainingCourse({
   track,
   user,
+  prerequisite = null,
   migratedTitles = {},
   migratedModuleTitles = {},
 }: {
   track: TrainingTrack;
   user: SessionUser;
+  prerequisite?: {slug: string; shortTitle: string} | null;
   migratedTitles?: Record<string, string>;
   migratedModuleTitles?: Record<string, string>;
 }) {
@@ -48,7 +50,6 @@ export function TrainingCourse({
   const progress = getTrackProgress(track, completed);
   const items = getTrackItems(track);
   const nextItem = getFirstIncompleteItem(track, completed);
-  const prerequisite = track.prerequisiteTrackId ? getTrainingTrack(track.prerequisiteTrackId) : null;
 
   return (
     <div className="mx-auto max-w-7xl space-y-7 pb-10">

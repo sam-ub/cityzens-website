@@ -16,8 +16,9 @@
   font-family: 'Inter', sans-serif;
   color: var(--ink);
   background: var(--line);
-  min-height: 100vh;
-  height: 100vh;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -754,7 +755,8 @@
 @media (max-width: 1000px) {
   .data-portal {
     height: auto;
-    min-height: 100vh;
+    min-height: 100%;
+    overflow-y: auto;
   }
 
   .data-portal .dash {
@@ -762,7 +764,7 @@
     grid-template-rows: none;
     grid-auto-rows: auto;
     height: auto;
-    min-height: 100vh;
+    min-height: 100%;
   }
 
   .data-portal .kpi {

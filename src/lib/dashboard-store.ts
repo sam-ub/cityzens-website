@@ -9,6 +9,20 @@ export type QuizAttempt = {
   completedAt: string;
 };
 
+export type InviteRecord = {
+  id: string;
+  email: string;
+  createdAt: string;
+};
+
+export type RegisteredParticipant = {
+  id: string;
+  runId: string;
+  name: string;
+  email: string;
+  createdAt: string;
+};
+
 type PrototypeState = {
   /** Legacy prototype ids kept so existing local sessions do not break. */
   completedModules: string[];
@@ -17,6 +31,10 @@ type PrototypeState = {
   quizAttempts: Record<string, QuizAttempt>;
   joinedRuns: string[];
   readNotifications: string[];
+  invites: InviteRecord[];
+  registeredParticipants: RegisteredParticipant[];
+  blogsCreated: number;
+  runsCreated: number;
 };
 
 const KEY = 'cityzens.dashboard.prototype';
@@ -27,6 +45,10 @@ const DEFAULT_STATE: PrototypeState = {
   quizAttempts: {},
   joinedRuns: [],
   readNotifications: [],
+  invites: [],
+  registeredParticipants: [],
+  blogsCreated: 0,
+  runsCreated: 0,
 };
 
 let state = DEFAULT_STATE;
@@ -41,6 +63,10 @@ function normalize(value: Partial<PrototypeState> | null): PrototypeState {
     quizAttempts: value?.quizAttempts && typeof value.quizAttempts === 'object' ? value.quizAttempts : {},
     joinedRuns: Array.isArray(value?.joinedRuns) ? value.joinedRuns : [],
     readNotifications: Array.isArray(value?.readNotifications) ? value.readNotifications : [],
+    invites: Array.isArray(value?.invites) ? value.invites : [],
+    registeredParticipants: Array.isArray(value?.registeredParticipants) ? value.registeredParticipants : [],
+    blogsCreated: typeof value?.blogsCreated === 'number' ? value.blogsCreated : 0,
+    runsCreated: typeof value?.runsCreated === 'number' ? value.runsCreated : 0,
   };
 }
 
@@ -125,6 +151,33 @@ export function useDashboardStore() {
       if (!state.readNotifications.includes(id)) {
         update({...state, readNotifications: [...state.readNotifications, id]});
       }
+    },
+    addInvite(email: string) {
+      const invite: InviteRecord = {
+        id: `invite-${Date.now()}`,
+        email: email.trim().toLowerCase(),
+        createdAt: new Date().toISOString(),
+      };
+      update({...state, invites: [invite, ...state.invites]});
+    },
+    registerParticipant(input: {runId: string; name: string; email: string}) {
+      const record: RegisteredParticipant = {
+        id: `reg-${Date.now()}`,
+        runId: input.runId,
+        name: input.name.trim(),
+        email: input.email.trim().toLowerCase(),
+        createdAt: new Date().toISOString(),
+      };
+      update({
+        ...state,
+        registeredParticipants: [record, ...state.registeredParticipants],
+      });
+    },
+    incrementBlogs() {
+      update({...state, blogsCreated: state.blogsCreated + 1});
+    },
+    incrementRunsCreated() {
+      update({...state, runsCreated: state.runsCreated + 1});
     },
   };
 }

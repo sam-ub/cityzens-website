@@ -1,0 +1,584 @@
+{
+  "track": "run-leader",
+  "tracks": {
+    "run-leader": {
+      "title": "Run Leaders: organizar campañas y movilizar a los Cityzens",
+      "shortTitle": "Run Leader",
+      "description": "Planifica activaciones seguras, lidera equipos y convierte la evidencia en historias, participación e incidencia."
+    }
+  },
+  "modules": {
+    "leader-01": {
+      "title": "Módulo 1: Repaso e introducción a las funciones y responsabilidades de un Run Leader",
+      "description": "Conecta el aprendizaje previo con las responsabilidades prácticas de liderar activaciones de Cityzens.",
+      "outcomes": [
+        "Clarificar las responsabilidades de un Run Leader.",
+        "Conectar el aprendizaje sobre actividad física, calidad del aire e incidencia.",
+        "Usar de forma responsable las herramientas, los sensores y el centro de información de Cityzens."
+      ],
+      "practicePrompt": "Escribe las tres responsabilidades que priorizarías al dar la bienvenida a un nuevo equipo de activación.",
+      "items": {
+        "leader-01-01": {"title": "Objetivos de aprendizaje"},
+        "leader-01-02": {"title": "Introducción a UrbanBetter"},
+        "leader-01-03": {"title": "¿Qué es UrbanBetter?"},
+        "leader-01-04": {"title": "Tu papel en nuestro trabajo por mejores ciudades"},
+        "leader-01-05": {"title": "Introducción: funciones y responsabilidades de un Run Leader"},
+        "leader-01-06": {"title": "Actividad física, salud, caminabilidad y espacio público"},
+        "leader-01-07": {"title": "Contaminación del aire y salud"},
+        "leader-01-08": {"title": "Observaciones de los Run Leaders"},
+        "leader-01-09": {"title": "Formación técnica sobre el centro de información y los sensores portátiles"},
+        "leader-01-10": {"title": "Aprovechar las redes sociales para una incidencia eficaz"},
+        "leader-01-11": {"title": "Usar el sitio web de UrbanBetter Cityzens"},
+        "leader-01-12": {"title": "Fin del módulo 1"}
+      }
+    },
+    "leader-02": {
+      "title": "Módulo 2: Análisis en profundidad de la contaminación del aire: salud, monitoreo y cambio climático",
+      "description": "Adquiere los conocimientos necesarios para interpretar las observaciones de calidad del aire y comunicarlas de forma responsable.",
+      "outcomes": [
+        "Distinguir los contaminantes más comunes y sus fuentes.",
+        "Conectar los impactos de la contaminación, el clima y la salud.",
+        "Explicar por qué la calidad del aire importa para quienes practican actividad física."
+      ],
+      "practicePrompt": "Prepara una explicación de dos frases sobre la calidad del aire local para las personas participantes antes de una carrera.",
+      "items": {
+        "leader-02-01": {"title": "Objetivos de aprendizaje"},
+        "leader-02-02": {"title": "Introducción"},
+        "leader-02-03": {"title": "Punto clave"},
+        "leader-02-04": {"title": "¿Cuáles son los tipos más comunes de contaminantes del aire?"},
+        "leader-02-05": {"title": "Punto clave"},
+        "leader-02-06": {"title": "¿Cuáles son los tipos más comunes de contaminantes del aire? (cont.)"},
+        "leader-02-07": {"title": "Punto clave"},
+        "leader-02-08": {"title": "¿Cómo influye actuar contra la contaminación del aire en el clima y la salud?"},
+        "leader-02-09": {"title": "¿Qué características mejoran o reducen la calidad del aire?"},
+        "leader-02-10": {"title": "Punto clave"},
+        "leader-02-11": {"title": "¿Cómo afecta la calidad del aire a los deportistas?"},
+        "leader-02-12": {"title": "Punto clave"},
+        "leader-02-13": {
+          "title": "Evaluación: Análisis en profundidad de la contaminación del aire: salud, monitoreo y cambio climático",
+          "questions": [
+            {
+              "id": "leader-02-13-q1",
+              "prompt": "Eres deportista y corres por una zona donde no hay aceras claramente delimitadas. Por eso tienes que correr entre los coches en la calzada. Notas que las emisiones de los coches a veces son negras y que su olor es muy intenso. ¿Por qué a veces la mala calidad del aire afecta más a los deportistas que a la población general?",
+              "options": [
+                "A. Durante la actividad física intensa aumenta la cantidad de aire que respiras, lo que expone a los deportistas a más contaminantes.",
+                "B. Los estadios suelen construirse cerca de vías principales para facilitar el acceso.",
+                "C. Durante los entrenamientos, quienes corren suelen hacerlo entre los coches cuando no hay aceras transitables, lo que los expone a una amplia variedad de contaminantes potencialmente dañinos procedentes de las emisiones.",
+                "D. Todas las anteriores",
+                "E. A & C"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-02-13-q2",
+              "prompt": "¿Cómo abordamos de forma eficaz los contaminantes del aire más comunes?",
+              "options": [
+                "A. Medirlos y monitorearlos",
+                "B. Identificar y comprender las fuentes de contaminación",
+                "C. Hacer que los datos sean accesibles al público",
+                "D. Todas las anteriores",
+                "E. A & C"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-02-13-q3",
+              "prompt": "Existen 6 tipos de contaminantes atmosféricos comunes. ¿Qué tipo de contaminante común miden la mayoría de los sensores portátiles?",
+              "options": [
+                "A. Material particulado 10 (PM10)",
+                "B. Dióxido de azufre (SO2)",
+                "C. Material particulado 2.5 (PM2.5)",
+                "D. Dióxido de nitrógeno (NO2)"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-02-13-q4",
+              "prompt": "¿Cuáles son las fuentes comunes del contaminante atmosférico material particulado (PM)? Elige la respuesta más precisa.",
+              "options": [
+                "A. Tráfico rodado, procesos industriales, calefacción residencial, actividades agrícolas y fuentes naturales como el polvo y los incendios forestales.",
+                "B. Emisiones de vehículos de motor, centrales eléctricas, instalaciones industriales y calefacción residencial o comercial.",
+                "C. Combustión de combustibles fósiles en centrales eléctricas, calderas industriales y vehículos de motor.",
+                "D. Actividades agrícolas y plantas de tratamiento de agua."
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-02-13-q5",
+              "prompt": "En relación con la cocina y la calefacción, ¿qué acciones puedes promover que tengan impacto en la salud y el clima?",
+              "options": [
+                "A. Usar combustibles renovables, métodos de producción más limpios y filtros en las fábricas para eliminar partículas de las emisiones antes de liberarlas al aire.",
+                "B. Promover soluciones limpias de cocina y calefacción, incluidas cocinas y calderas limpias.",
+                "C. Cambiar a fuentes de energía más limpias y renovables y dejar de apoyar las subvenciones a los combustibles contaminantes.",
+                "D. Fomentar un menor uso de fertilizantes nitrogenados, mejorar el aprovechamiento del nitrógeno por el suelo y gestionar mejor los fertilizantes y el estiércol."
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "leader-03": {
+      "title": "Módulo 3: Organizar una activación de carrera",
+      "description": "Usa un lienzo estructurado para planificar una activación de recopilación de datos segura, inclusiva y útil.",
+      "outcomes": [
+        "Aplicar el lienzo de planificación de activaciones.",
+        "Asignar y rotar los roles del equipo de forma eficaz.",
+        "Definir una pregunta de datos útil y gestionar la información de la carrera en línea."
+      ],
+      "practicePrompt": "Redacta una hipótesis sencilla de activación e identifica qué evidencia ayudaría a comprobarla.",
+      "items": {
+        "leader-03-01": {"title": "Objetivos de aprendizaje"},
+        "leader-03-02": {"title": "Diseñar y organizar una activación de carrera en tu ciudad"},
+        "leader-03-03": {"title": "Asignar funciones y responsabilidades"},
+        "leader-03-04": {"title": "Datos e hipótesis"},
+        "leader-03-05": {"title": "Punto clave"},
+        "leader-03-06": {"title": "Datos e hipótesis (cont.)"},
+        "leader-03-07": {"title": "Punto clave"},
+        "leader-03-08": {"title": "Datos e hipótesis (cont.)"},
+        "leader-03-09": {"title": "Divergir, converger y aparcar ideas"},
+        "leader-03-10": {"title": "Punto clave"},
+        "leader-03-11": {"title": "Divergir, converger y aparcar ideas (cont.)"},
+        "leader-03-12": {"title": "Punto clave"},
+        "leader-03-13": {"title": "Asignar funciones y logística"},
+        "leader-03-14": {"title": "Resumen"},
+        "leader-03-15": {
+          "title": "Evaluación: Organizar una activación de carrera",
+          "questions": [
+            {
+              "id": "leader-03-15-q1",
+              "prompt": "¿Por qué reflexionamos sobre los datos anteriores, los revisamos y generamos hipótesis sobre por qué ocurrieron?",
+              "options": [
+                "A. No es necesario, podemos simplemente hacer una carrera e invitar a la gente a unirse. Es divertido correr con mis amistades.",
+                "B. Los datos orientan las preguntas que hacemos sobre la calidad del aire en una zona concreta (a partir del contexto local, como los datos de sensores fijos, las experiencias vividas u otra información local) y, en última instancia, qué carreras haremos para investigar los hallazgos.",
+                "C. No podemos correr sin conocer la calidad del aire de una ruta.",
+                "D. Analizamos datos porque el equipo de UrbanBetter quiere que analicemos datos sobre la calidad del aire."
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-03-15-q2",
+              "prompt": "Revisas las ideas aparcadas mientras haces una lluvia de ideas para una próxima activación de carrera. Ves que la última vez querías hacer una carrera un miércoles a las 18:00 en un barrio concreto para investigar un pico que se produjo, pero quedó aparcada porque elegisteis otra idea. ¿Qué haces ahora?",
+              "options": [
+                "A. Es una gran idea: corramos el miércoles a las 18:00; es después del trabajo, así que todo el mundo puede unirse fácilmente.",
+                "B. Podría ser una buena idea, pero comprobemos los datos del último trimestre para asegurarnos de que sigue habiendo un pico de contaminación a esa hora en ese barrio.",
+                "C. No uses la idea, tenemos que proponer ideas nuevas cada vez: para eso nos reunimos y planificamos una carrera.",
+                "D. ¿Por qué quieres correr un miércoles? Las carreras del sábado son mucho más divertidas porque puedes pasar más rato con la gente."
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-03-15-q3",
+              "prompt": "¿Por qué es importante asignar funciones y responsabilidades a cada Run Leader durante una sesión de planificación?",
+              "options": [
+                "A. Para que cada persona tenga claro qué debe hacer y de qué es responsable, y pueda aportar su parte para que la carrera salga bien.",
+                "B. No es tan importante: todos somos Run Leaders y todos podemos hacer el trabajo.",
+                "C. Aunque todos seamos Run Leaders, el papel que desempeño en cada activación puede variar: a veces me tocará conseguir refrigerios y camisetas y otras veces seré responsable de llevar un sensor.",
+                "D. Todas las anteriores",
+                "E. A & C"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-03-15-q4",
+              "prompt": "¿Por qué creamos hipótesis para los datos de los sensores fijos que analizamos?",
+              "options": [
+                "A. Es algo que solo necesitan hacer los científicos; yo no estoy capacitado para formular una hipótesis.",
+                "B. Nos ayuda a formular enunciados que son posibles explicaciones de los datos que observamos.",
+                "C. Estas hipótesis pueden orientarnos sobre qué activación de carrera hacer a continuación para investigar esos enunciados y ver si acertamos o no en nuestras suposiciones sobre por qué hay picos de contaminación del aire.",
+                "D. B & C",
+                "E. A & B"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-03-15-q5",
+              "prompt": "¿Por qué divergimos (proponer muchas ideas posibles de carreras) antes de converger (elaborar una lista corta de carreras posibles)?",
+              "options": [
+                "A. Si primero miramos todos los aspectos prácticos, se pueden descartar ideas que podrían encajar muy bien en una próxima carrera.",
+                "B. Es importante usar los datos y recoger ideas de todas las personas presentes, incluso de quienes no suelen hablar o no son las más ruidosas de la sala.",
+                "C. No tiene sentido: vayamos al grano y elijamos la primera buena idea. ¡Así ahorramos muchísimo tiempo!",
+                "D. A & B"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "leader-04": {
+      "title": "Módulo 4: Prepararte para tu próxima activación de carrera",
+      "description": "Coordina personas, equipamiento, comunicación, seguridad y seguimiento antes de empezar el trabajo de campo.",
+      "outcomes": [
+        "Preparar al equipo y el equipamiento antes de una carrera.",
+        "Gestionar la seguridad de las personas participantes y la recopilación de datos durante la activación.",
+        "Enviar los datos y cerrar el ciclo después del evento."
+      ],
+      "practicePrompt": "Crea una lista de comprobación breve para antes de la carrera que cubra personas, lugar, equipamiento, comunicación y seguridad.",
+      "items": {
+        "leader-04-01": {"title": "Objetivos de aprendizaje"},
+        "leader-04-02": {"title": "Prepararte para tu próxima activación de carrera para #Cityzens4CleanAir"},
+        "leader-04-03": {"title": "Planificación previa a la carrera"},
+        "leader-04-04": {"title": "Punto clave"},
+        "leader-04-05": {"title": "Planificación previa a la carrera (cont.)"},
+        "leader-04-06": {"title": "Punto clave"},
+        "leader-04-07": {"title": "Planificación previa a la carrera (cont.)"},
+        "leader-04-08": {"title": "Durante la carrera"},
+        "leader-04-09": {"title": "Punto clave"},
+        "leader-04-10": {"title": "Durante la carrera (cont.)"},
+        "leader-04-11": {"title": "Actividades posteriores a la carrera"},
+        "leader-04-12": {"title": "Consejos para tu jornada de campo"},
+        "leader-04-13": {
+          "title": "Evaluación: Prepararte para tu próxima activación de carrera",
+          "questions": [
+            {
+              "id": "leader-04-13-q1",
+              "prompt": "¿Por qué es importante llegar temprano a tu activación de carrera?",
+              "options": [
+                "A. Para conseguir el mejor sitio para aparcar",
+                "B. Para preparar e iniciar a tiempo la sesión de grabación del sensor portátil móvil",
+                "C. Para desayunar en grupo",
+                "D. Para motivar a las personas que corren, repasar los aspectos importantes que deben observar durante la carrera y hacer una charla de seguridad",
+                "E. A & C",
+                "F. B & D"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-04-13-q2",
+              "prompt": "¿Cómo debes llevar el sensor portátil durante la carrera?",
+              "options": [
+                "A. En la mochila",
+                "B. En la mano, colgado del cuello con un cordón, o sujeto a la ropa o a la mochila (y nunca por debajo de la cintura)",
+                "C. En el bolsillo",
+                "D. En una bolsa aparte"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-04-13-q3",
+              "prompt": "¿Cuál es un paso fundamental antes de comenzar la recopilación de datos con la aplicación del sensor portátil?",
+              "options": [
+                "A. Calibrar el sensor manualmente",
+                "B. Asegurarte de que la entrada y la salida de aire del sensor portátil no estén tapadas",
+                "C. Consultar la previsión meteorológica",
+                "D. Hacer una foto de grupo"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-04-13-q4",
+              "prompt": "¿Por qué es importante nombrar y etiquetar tu sesión en la aplicación Cityzens?",
+              "options": [
+                "A. Para impresionar a los demás con tu creatividad",
+                "B. Para garantizar que todos los datos de Cityzens recopilados queden vinculados al evento correcto y sean fáciles de combinar y visualizar junto con los datos del sensor portátil",
+                "C. Para seguir un protocolo obligatorio",
+                "D. Para recibir recompensas de la organización"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-04-13-q5",
+              "prompt": "¿Por qué tú y los demás Run Leaders deberíais llevar vuestras camisetas de Cityzens el día de la activación de carrera?",
+              "options": [
+                "A. Para destacar y ser fácilmente reconocibles para quienes corren y para el público.",
+                "B. No es importante: es solo algo que hacemos porque queda bien.",
+                "C. Para ayudar a las personas que corren a identificar a quién pueden preguntar si quieren saber algo sobre el movimiento Cityzens, la calidad del aire o la carrera.",
+                "D. B & C",
+                "E. A & C"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "leader-05": {
+      "title": "Módulo 5: Analizar los datos de la activación",
+      "description": "Facilita un proceso de equipo que convierta las observaciones en hallazgos, mensajes y recomendaciones.",
+      "outcomes": [
+        "Dirigir una sesión estructurada de reflexión sobre los datos.",
+        "Pasar de las observaciones a las causas, los impactos y las posibles respuestas.",
+        "Desarrollar hallazgos, mensajes y recomendaciones accionables."
+      ],
+      "practicePrompt": "Elige una observación y recórrela paso a paso: qué ocurrió, por qué importa, por qué existe y qué podría cambiar.",
+      "items": {
+        "leader-05-01": {"title": "Objetivos de aprendizaje"},
+        "leader-05-02": {"title": "Analizar los datos de la activación"},
+        "leader-05-03": {"title": "Guía paso a paso del lienzo para la sesión de análisis de datos"},
+        "leader-05-04": {"title": "¿Qué viste?"},
+        "leader-05-05": {"title": "Punto clave"},
+        "leader-05-06": {"title": "¿Qué está pasando?"},
+        "leader-05-07": {"title": "¿Cómo afecta a nuestras vidas?"},
+        "leader-05-08": {"title": "¿Por qué existen estos problemas?"},
+        "leader-05-09": {"title": "¿Qué podemos hacer al respecto?"},
+        "leader-05-10": {"title": "¿Qué harías de otra manera?"},
+        "leader-05-11": {"title": "PLUS"},
+        "leader-05-12": {"title": "Guía paso a paso del lienzo para la sesión de análisis de datos (cont.)"},
+        "leader-05-13": {"title": "Punto clave"},
+        "leader-05-14": {"title": "Guía paso a paso del lienzo para la sesión de análisis de datos (cont.)"},
+        "leader-05-15": {"title": "Punto clave"},
+        "leader-05-16": {"title": "Guía paso a paso del lienzo para la sesión de análisis de datos (cont.)"},
+        "leader-05-17": {
+          "title": "Evaluación: Analizar los datos de la activación",
+          "questions": [
+            {
+              "id": "leader-05-17-q1",
+              "prompt": "¿En qué consiste el paso «SHOWED+» de la guía paso a paso del lienzo para la sesión de análisis de datos?",
+              "options": [
+                "A. Revisar los datos de los sensores fijos del último trimestre",
+                "B. Elaborar una lista larga de carreras posibles",
+                "C. Debatir qué se vio, qué ocurrió y qué se puede hacer de otra manera",
+                "D. Subir información sobre nuevas carreras al sitio web"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-05-17-q2",
+              "prompt": "¿Cuál es la función principal de la persona que facilita durante la sesión de análisis de datos?",
+              "options": [
+                "A. Proporcionar refrigerios",
+                "B. Asegurar que el grupo se mantenga centrado y no se pierda en los detalles",
+                "C. Documentar los puntos clave",
+                "D. Trazar la ruta de la próxima carrera"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-05-17-q3",
+              "prompt": "¿Por qué es importante identificar mensajes clave durante la sesión de análisis de datos?",
+              "options": [
+                "A. Para crear contenido atractivo para redes sociales",
+                "B. Para trazar la siguiente ruta de carrera",
+                "C. Para decidir los refrigerios de la próxima carrera",
+                "D. Para informar a las partes interesadas y respaldar recomendaciones de política pública"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-05-17-q4",
+              "prompt": "Durante las activaciones de carrera, ¿qué método utilizas para recopilar datos?",
+              "options": [
+                "A. Sensores portátiles",
+                "B. Sensores fijos",
+                "C. La aplicación Cityzens en el móvil, que captura datos multimedia como fotos, vídeos, notas de voz, etc.",
+                "D. A & B",
+                "E. A & C"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-05-17-q5",
+              "prompt": "¿Qué valor tiene capturar datos de los sensores portátiles y de la aplicación Cityzens y combinar los hallazgos?",
+              "options": [
+                "A. Me encanta hacer fotos de lo que veo cuando corro. Es simplemente parte de mi rutina diaria.",
+                "B. No tiene valor: usa los sensores fijos que hay por la ciudad para obtener toda la información que necesitas sobre la calidad del aire.",
+                "C. Permite contextualizar los datos de los sensores portátiles con datos del entorno vivido para comprender mejor los riesgos y los recursos relacionados con la contaminación y la caminabilidad, y así orientar soluciones.",
+                "D. Ayuda a que parezcas moderno paseando con un sensor y un móvil: ¡todo un experto en tecnología!"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "leader-06": {
+      "title": "Módulo 6: Narrativa: crear historias eficaces para #Cityzens4CleanAir",
+      "description": "Crea historias claras usando conversión, concepto, comunidad y contenido.",
+      "outcomes": [
+        "Definir un objetivo claro para la historia y un mensaje central.",
+        "Desarrollar contenido creíble y significativo para una comunidad.",
+        "Planificar la difusión y medir si la historia movió a la gente a actuar."
+      ],
+      "practicePrompt": "Escribe un concepto de historia en una frase que conecte a una persona, un lugar, la evidencia y un cambio deseado.",
+      "items": {
+        "leader-06-01": {"title": "Objetivos de aprendizaje"},
+        "leader-06-02": {"title": "Introducción"},
+        "leader-06-03": {"title": "Conversión"},
+        "leader-06-04": {"title": "Concepto"},
+        "leader-06-05": {"title": "Punto clave"},
+        "leader-06-06": {"title": "Concepto (cont.)"},
+        "leader-06-07": {"title": "Punto clave"},
+        "leader-06-08": {"title": "Concepto (cont.)"},
+        "leader-06-09": {"title": "Comunidad"},
+        "leader-06-10": {"title": "Contenido"},
+        "leader-06-11": {"title": "Punto clave"},
+        "leader-06-12": {"title": "Contenido (cont.)"},
+        "leader-06-13": {"title": "Punto clave"},
+        "leader-06-14": {"title": "Contenido (cont.)"},
+        "leader-06-15": {
+          "title": "Evaluación: Narrativa: crear historias eficaces para #Cityzens4CleanAir",
+          "questions": [
+            {
+              "id": "leader-06-15-q1",
+              "prompt": "Se acerca una fecha importante relacionada con la calidad del aire, pero no vas a poder hacer una carrera antes de entonces para tomar una foto y compartir algo interesante en línea. ¿Qué haces?",
+              "options": [
+                "A. Nada, ya publicaré algo la próxima vez.",
+                "B. Tengo que organizar una carrera rápidamente: necesito llamar a todas mis amistades para posar en la foto perfecta.",
+                "C. Cuando planifico, puedo asegurarme de hacer suficientes fotos para tener contenido para mis redes sociales entre carreras de UrbanBetter Cityzens. Puedo compartir algunas imágenes ese día y guardar otras para fechas importantes futuras.",
+                "D. Compartir el mismo contenido que publico en cada fecha importante."
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-06-15-q2",
+              "prompt": "Quieres animar a la gente a unirse a una próxima carrera. ¿Cuál es la mejor manera de movilizar a las personas?",
+              "options": [
+                "A. Compartir el enlace de la carrera del sitio web de Cityzens directamente con la persona por WhatsApp.",
+                "B. Hacer una captura de pantalla del cartel y reenviarla a personas que conoces.",
+                "C. Compartir el cartel en tu perfil de redes sociales y etiquetar a quienes ya participaron en carreras y a quienes quieres animar a unirse.",
+                "D. Solo comparto las carreras si soy el Run Leader de esa carrera concreta. Si no puedo asistir, no me corresponde conseguir participantes.",
+                "E. B & C",
+                "F. A, B & C"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-06-15-q3",
+              "prompt": "¿Por qué necesitamos tener clara la historia que queremos contar con nuestras publicaciones?",
+              "options": [
+                "A. En realidad no importa: ya lo haré bien la próxima vez; son redes sociales… no van a desaparecer.",
+                "B. Cuando tengo claro lo que quiero transmitir, me resulta más fácil centrarme en comunicar ese mensaje de forma eficaz.",
+                "C. Se trata de calidad del aire: ¿cómo voy a hacer contenido distinto si todos los Run Leaders hablan del mismo tema?",
+                "D. Me gusta ser creativo: planificar apaga mi espíritu creativo. Prefiero decidir qué publicar en el momento."
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-06-15-q4",
+              "prompt": "¿Qué hashtag debes usar siempre al publicar sobre la iniciativa Cityzens 4 Clean Air?",
+              "options": [
+                "A. #CleanAir",
+                "B. #citizens4cleanair",
+                "C. #Cityzens4CleanAir",
+                "D. #AirPollutionYourCity"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-06-15-q5",
+              "prompt": "¿Cuáles son los cuatro componentes necesarios para desarrollar una historia clara y atractiva?",
+              "options": [
+                "A. Evidencia, narrativa, historia e incidencia.",
+                "B. Conversión, concepto, comunidad y contenido.",
+                "C. Fotos, vídeos, texto y emojis.",
+                "D. Me gusta, compartidos, comentarios y seguidores."
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "leader-07": {
+      "title": "Módulo 7: Incidencia de precisión y estrategias de participación pública",
+      "description": "Identifica a las partes interesadas y usa estrategias de participación enfocadas para amplificar una incidencia basada en evidencia.",
+      "outcomes": [
+        "Mapear y priorizar a las partes interesadas relevantes.",
+        "Adaptar la comunicación a distintas audiencias.",
+        "Usar marcos de participación pública para ampliar alcance, participación e influencia."
+      ],
+      "practicePrompt": "Mapea a una persona con capacidad de decisión, un grupo comunitario y un amplificador para un problema de tu ciudad.",
+      "items": {
+        "leader-07-01": {"title": "Objetivos de aprendizaje"},
+        "leader-07-02": {"title": "Introducción"},
+        "leader-07-03": {"title": "Planifica antes de crear"},
+        "leader-07-04": {"title": "Descentraliza y genera participación"},
+        "leader-07-05": {"title": "Conoce a tus partes interesadas"},
+        "leader-07-06": {"title": "Punto clave"},
+        "leader-07-07": {"title": "Conoce a tus partes interesadas (cont.)"},
+        "leader-07-08": {"title": "Punto clave"},
+        "leader-07-09": {"title": "Conoce a tus partes interesadas (cont.)"},
+        "leader-07-10": {"title": "Punto clave"},
+        "leader-07-11": {"title": "Conoce a tus partes interesadas (cont.)"},
+        "leader-07-12": {"title": "Punto clave"},
+        "leader-07-13": {"title": "Sé entretenido: capta y cautiva a tu audiencia"},
+        "leader-07-14": {"title": "Mantén el mensaje: coherencia y claridad en tu comunicación"},
+        "leader-07-15": {"title": "Punto clave"},
+        "leader-07-16": {"title": "Resumen"},
+        "leader-07-17": {"title": "Punto clave"},
+        "leader-07-18": {
+          "title": "Evaluación: Narrativa: crear historias eficaces para #Cityzens4CleanAir",
+          "questions": [
+            {
+              "id": "leader-07-18-q1",
+              "prompt": "¿Qué crees que les resultará más interesante a las autoridades locales de tu ciudad sobre la iniciativa Cityzens 4 Clean Air?",
+              "options": [
+                "A. Que tú y tus amistades corréis por distintos barrios",
+                "B. Que ciertos elementos de tu entorno influyen en la calidad del aire y que algunos pueden mejorarse con su ayuda.",
+                "C. Que quienes se suman a la iniciativa #Cityzens4CleanAir se divierten mientras corren.",
+                "D. Que la calidad del aire afecta a la comunidad y que hay personas implicándose para medirla y dar a conocer lo que ocurre en la ciudad.",
+                "E. B & C",
+                "F. B & D"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-07-18-q2",
+              "prompt": "¿Por qué es importante empezar con el final en mente al crear tu historia?",
+              "options": [
+                "A. Para asegurarte de que tienes suficiente contenido",
+                "B. Para saber qué quieres lograr y cómo medir el éxito",
+                "C. Para alargar la historia",
+                "D. Para evitar el uso de elementos visuales"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-07-18-q3",
+              "prompt": "¿Por qué deberías etiquetar siempre las páginas de redes sociales de UrbanBetter en tu contenido relacionado con la calidad del aire?",
+              "options": [
+                "A. Quieren controlar el contenido y comprobar que siempre compartes la información correcta.",
+                "B. Quieren interactuar con tu contenido y ayudar a amplificar tu mensaje ante una audiencia mayor.",
+                "C. Esto ayuda a descentralizar el mensaje sobre la calidad del aire cuando varias personas y organizaciones comparten información desde perspectivas distintas.",
+                "D. B & C",
+                "E. A & B"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-07-18-q4",
+              "prompt": "¿Cómo amplificas tu mensaje sobre la calidad del aire en línea?",
+              "options": [
+                "A. Etiquetando a las partes interesadas relevantes en tu contenido.",
+                "B. Usando hashtags relevantes para la campaña y para fechas señaladas.",
+                "C. Pidiendo a otros Run Leaders, Community Sensors y Cityzens que den me gusta, comenten y compartan tu contenido.",
+                "D. Todas las anteriores"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "leader-07-18-q5",
+              "prompt": "¿Qué significa la incidencia de precisión?",
+              "options": [
+                "A. Incidencia dirigida a audiencias amplias y generales con mensajes genéricos.",
+                "B. Incidencia centrada únicamente en campañas de redes sociales.",
+                "C. Incidencia que i) usa datos para generar hallazgos y desarrollar mensajes clave y ii) emplea estrategias de comunicación específicas y dirigidas para involucrar a determinadas partes interesadas e influencers con mensajes adaptados.",
+                "D. Incidencia que no tiene en cuenta la relación con las partes interesadas ni la comunicación adaptada."
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "leader-08": {
+      "title": "Módulo 8: Usar el sitio web de Cityzens para Run Leaders",
+      "description": "Usa la plataforma para publicar carreras, unirte a actividades y trabajar con el mapa de visualización.",
+      "outcomes": [
+        "Añadir y gestionar una nueva carrera.",
+        "Unirte a una activación existente.",
+        "Usar el mapa de visualización para acceder a datos de ciencia ciudadana."
+      ],
+      "practicePrompt": "Describe la información que necesita una persona participante para poder unirse con confianza a tu carrera.",
+      "items": {
+        "leader-08-01": {"title": "Objetivos de aprendizaje"},
+        "leader-08-02": {"title": "Añadir nuevas carreras (para Run Leaders)"},
+        "leader-08-03": {"title": "Unirse a una carrera"},
+        "leader-08-04": {"title": "Usar el mapa de visualización"},
+        "leader-08-05": {"title": "Buenas prácticas y consejos"},
+        "leader-08-06": {"title": "Resumen y próximos pasos"}
+      }
+    }
+  }
+}

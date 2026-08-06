@@ -161,6 +161,9 @@
       "hubs": "Hubs & network",
       "media": "Media",
       "people": "People & roles",
+      "report": "Generate report",
+      "resources": "Resources",
+      "invite": "Invite people",
       "data": "Data portal",
       "notifications": "Notifications",
       "settings": "Settings"
@@ -193,7 +196,17 @@
       "upcomingRuns": "Upcoming runs",
       "mediaTasks": "Media tasks",
       "hubs": "Live hubs",
-      "coordinators": "Coordinators"
+      "coordinators": "Coordinators",
+      "runsCreated": "Runs created",
+      "awaitingApproval": "Awaiting approval",
+      "resourcesAvailable": "Resources available",
+      "blogPosts": "Blog posts created"
+    },
+    "sections": {
+      "activity": "Your activity",
+      "leadership": "Leading runs",
+      "overview": "Hub overview",
+      "network": "Network overview"
     },
     "upcoming": "Upcoming",
     "home": {
@@ -224,6 +237,7 @@
       "createHub": "Create hub",
       "save": "Save changes",
       "addEvent": "Add event",
+      "addBlog": "Log a blog post",
       "upload": "Upload media",
       "manage": "Manage"
     },
@@ -240,8 +254,16 @@
       "hubsBody": "Oversee every active hub and grow the Cityzens network.",
       "mediaTitle": "Media workspace",
       "mediaBody": "Add event media, galleries and publishing assets.",
-      "peopleTitle": "People and roles",
-      "peopleBody": "Assign coordinators and manage network access.",
+      "peopleTitle": "People across the network",
+      "peopleBody": "See members in every hub, their earned levels and staff roles.",
+      "hubPeopleTitle": "People in your hub",
+      "hubPeopleBody": "See members of your hub and their earned levels.",
+      "reportTitle": "Generate report",
+      "reportBody": "Create a simple activity report for your runs, training or impact.",
+      "resourcesTitle": "Resources",
+      "resourcesBody": "Templates, checklists and guides for leading runs and hubs.",
+      "inviteTitle": "Invite people",
+      "inviteBody": "Send an email invitation to join Cityzens.",
       "notificationsTitle": "Notifications",
       "notificationsBody": "Updates from your runs, training, hub and staff work.",
       "settingsTitle": "Settings",
@@ -366,7 +388,89 @@
       "myRuns": "My runs"
     },
     "hubs": {"city": "City", "country": "Country", "major": "Major hub", "local": "Local hub"},
-    "people": {"name": "Name", "level": "Earned level", "staffRole": "Staff role", "hub": "Hub"},
+    "people": {
+      "name": "Name",
+      "level": "Earned level",
+      "staffRole": "Staff role",
+      "hub": "Hub",
+      "members": "members",
+      "total": "People"
+    },
+    "invite": {
+      "email": "Email address",
+      "placeholder": "name@email.com",
+      "send": "Send invite",
+      "success": "Invite recorded for this prototype.",
+      "recent": "Recent invites"
+    },
+    "register": {
+      "title": "Register someone for a run",
+      "body": "Add a participant by name and email to an upcoming run.",
+      "selectRun": "Select run",
+      "submit": "Register participant",
+      "success": "Participant registered for this prototype.",
+      "recent": "Recently registered"
+    },
+    "report": {
+      "filters": "Filter panel",
+      "selectRuns": "Select one or more runs to include.",
+      "selectAll": "Select all",
+      "clearAll": "Clear all",
+      "timeseries": "Include timeseries",
+      "timeseriesHint": "Add time-based charts when available.",
+      "timeseriesOn": "On",
+      "timeseriesOff": "Off",
+      "generate": "Generate report",
+      "emptyTitle": "Choose runs to generate a report",
+      "emptyBody": "Use the filter panel to select runs, optionally enable timeseries, then generate.",
+      "ready": "Report ready",
+      "previewTitle": "Report preview",
+      "previewBody": "{count} runs selected · timeseries {timeseries}",
+      "selectedRuns": "Selected runs",
+      "hubsCovered": "Hubs covered",
+      "mode": "Timeseries",
+      "download": "Download PDF"
+    },
+    "resources": {
+      "open": "Open resource"
+    },
+    "badges": {
+      "title": "Badge score",
+      "score": "{points} points",
+      "badge": "Badge",
+      "points": "Points",
+      "next": "{points} points to {tier}",
+      "max": "Highest badge unlocked",
+      "tutorials": "Tutorials",
+      "runs": "Runs attended",
+      "blogs": "Blogs",
+      "invites": "Invites",
+      "created": "Runs created",
+      "for": "Score for {name}",
+      "breakdown": "Points per action",
+      "tiers": {
+        "starter": "Starter",
+        "explorer": "Explorer",
+        "advocate": "Advocate",
+        "champion": "Champion",
+        "legend": "Legend"
+      }
+    },
+    "summaries": {
+      "leaderTitle": "Run leader summary",
+      "leaderBody": "A quick view of the work you can lead right now.",
+      "leaderRuns": "{count} active or submitted runs",
+      "leaderPending": "{count} awaiting approval",
+      "leaderResources": "{count} leadership resources available",
+      "hubTitle": "Hub summary",
+      "hubBody": "Snapshot of people, upcoming runs and approvals in your hub.",
+      "networkTitle": "Network summary",
+      "networkBody": "Cross-hub view of people, coordinators and live hubs.",
+      "commsTitle": "Comms summary",
+      "commsBody": "Media tasks and publish-ready events across the network.",
+      "commsMedia": "{count} media tasks open",
+      "commsEvents": "{count} approved events ready for coverage"
+    },
     "settings": {
       "profile": "Profile",
       "access": "Access and roles",

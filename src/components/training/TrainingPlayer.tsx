@@ -28,7 +28,7 @@ import {Link} from '@/i18n/navigation';
 import type {MigratedTrainingItem} from '@/data/training-content';
 import type {SessionUser} from '@/data/types';
 import type {TrainingItem, TrainingModule, TrainingTrack} from '@/data/training';
-import {getAdjacentTrainingItems, getTrackItems, getTrainingTrack} from '@/data/training';
+import {getAdjacentTrainingItems, getTrackItems} from '@/data/training';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {getTrackProgress, isTrackUnlocked} from '@/lib/training';
 import {cn} from '@/lib/utils';
@@ -353,6 +353,7 @@ export function TrainingPlayer({
   module,
   item,
   user,
+  prerequisite = null,
   migratedContent,
   migratedTitles = {},
   migratedModuleTitles = {},
@@ -361,6 +362,7 @@ export function TrainingPlayer({
   module: TrainingModule;
   item: TrainingItem;
   user: SessionUser;
+  prerequisite?: {slug: string; shortTitle: string} | null;
   migratedContent: MigratedTrainingItem | null;
   migratedTitles?: Record<string, string>;
   migratedModuleTitles?: Record<string, string>;
@@ -376,7 +378,6 @@ export function TrainingPlayer({
   const progress = getTrackProgress(track, state.completedTrainingItems);
   const completed = state.completedTrainingItems.includes(item.id);
   const unlocked = isTrackUnlocked(track, user, state.completedTrainingItems);
-  const prerequisite = track.prerequisiteTrackId ? getTrainingTrack(track.prerequisiteTrackId) : null;
   const displayTitle = migratedTitles[item.id] ?? migratedContent?.title ?? item.title;
   const quizItem = migratedContent?.questions?.length ? {...item, questions: migratedContent.questions} : item;
 

@@ -1,18 +1,20 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useTransition} from 'react';
 import Image from 'next/image';
 import {
-  Bell, CalendarDays, CheckSquare, Database, Flag, GraduationCap,
-  Home, ImageIcon, Menu, Network, PanelLeftClose, PanelLeftOpen, Settings, Users, X
+  Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, Flag, GraduationCap,
+  Home, ImageIcon, MailPlus, Menu, Network, PanelLeftClose, PanelLeftOpen, Settings, Users, X
 } from 'lucide-react';
 import {useTranslations} from 'next-intl';
-import {Link, usePathname, useRouter} from '@/i18n/navigation';
+import {Link, usePathname} from '@/i18n/navigation';
 import {DEMO_PERSONAS, NOTIFICATIONS} from '@/data/dashboard';
 import type {SessionUser} from '@/data/types';
 import type {NavKey} from '@/lib/permissions';
 import {cn} from '@/lib/utils';
 import {useDashboardStore} from '@/lib/dashboard-store';
+import {switchPersona} from '@/lib/session-actions';
+import {BadgeScoreButton} from './BadgeScoreButton';
 
 const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
   dashboard: {href: '/dashboard', icon: Home},
@@ -23,6 +25,9 @@ const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
   hubs: {href: '/dashboard/hubs', icon: Network},
   media: {href: '/dashboard/media', icon: ImageIcon},
   people: {href: '/dashboard/people', icon: Users},
+  report: {href: '/dashboard/report', icon: FileBarChart},
+  resources: {href: '/dashboard/resources', icon: BookOpen},
+  invite: {href: '/dashboard/invite', icon: MailPlus},
   data: {href: '/data', icon: Database},
   notifications: {href: '/dashboard/notifications', icon: Bell},
   settings: {href: '/dashboard/settings', icon: Settings},
@@ -47,8 +52,8 @@ export function DashboardShell({
 }) {
   const t = useTranslations('Dashboard');
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [switchingPersona, startPersonaSwitch] = useTransition();
   const trainingRoute = pathname.startsWith('/dashboard/training');
   const [collapsed, setCollapsed] = useState(trainingRoute);
   const {state} = useDashboardStore();
@@ -163,12 +168,16 @@ export function DashboardShell({
               </label>
               <select
                 id="persona-desktop"
-                value={user.id}
+                key={user.id}
+                defaultValue={user.id}
+                disabled={switchingPersona}
                 onChange={(event) => {
-                  document.cookie = `cityzens-persona=${event.target.value}; path=/; max-age=31536000; samesite=lax`;
-                  router.refresh();
+                  const personaId = event.target.value;
+                  startPersonaSwitch(() => {
+                    void switchPersona(personaId);
+                  });
                 }}
-                className="mt-2 w-full rounded-lg border border-white/15 bg-navy-800 px-2 py-2 text-xs"
+                className="mt-2 w-full rounded-lg border border-white/15 bg-navy-800 px-2 py-2 text-xs disabled:opacity-60"
               >
                 {DEMO_PERSONAS.map((persona) => (
                   <option key={persona.id} value={persona.id}>{persona.name} — {t(`roles.${persona.staffRoles[0] ?? persona.earnedLevel}`)}</option>
@@ -201,6 +210,7 @@ export function DashboardShell({
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <BadgeScoreButton />
             <Link href="/dashboard/notifications" className="relative rounded-full border border-navy/10 p-2 text-navy" aria-label={t('nav.notifications')}>
               <Bell size={18} />
               {unread > 0 ? <span className="absolute -right-1 -top-1 rounded-full bg-orange px-1.5 text-[9px] text-white">{unread}</span> : null}

@@ -1,0 +1,270 @@
+{
+  "track": "run-tracker",
+  "tracks": {
+    "run-tracker": {
+      "title": "Run Trackers : contribuer à la collecte de données",
+      "shortTitle": "Run Tracker",
+      "description": "Apprenez à observer l'espace public, à recueillir des preuves crédibles au niveau de la rue et à en communiquer le sens."
+    }
+  },
+  "modules": {
+    "tracker-01": {
+      "title": "Module 1 : Récapitulatif du cours Runners",
+      "description": "Renouez avec UrbanBetter, le mouvement Cityzens et le rôle de Run Tracker.",
+      "outcomes": [
+        "Expliquer ce qu'est UrbanBetter Cityzens et pourquoi des villes plus saines ont besoin de la participation citoyenne.",
+        "Décrire comment les Runners, Run Trackers et Run Leaders contribuent à l'action collective.",
+        "Reconnaître le cheminement qui va de la collecte de preuves au plaidoyer."
+      ],
+      "practicePrompt": "Pensez à un enjeu de santé ou de climat que vous avez remarqué sur un parcours de votre ville.",
+      "items": {
+        "tracker-01-01": {"title": "Récapitulatif du cours Runners"}
+      }
+    },
+    "tracker-02": {
+      "title": "Module 2 : Activité physique, santé, marchabilité et espace public",
+      "description": "Comprenez comment l'espace public façonne le mouvement, la santé et la durabilité environnementale.",
+      "outcomes": [
+        "Reconnaître les différents domaines de l'activité physique.",
+        "Expliquer comment l'activité physique soutient la santé physique et mentale.",
+        "Identifier les caractéristiques de l'espace public qui favorisent ou entravent la mobilité active."
+      ],
+      "practicePrompt": "Observez une rue que vous connaissez bien et relevez deux éléments qui facilitent le mouvement et deux qui le rendent plus difficile.",
+      "items": {
+        "tracker-02-01": {"title": "Bienvenue dans le Module 2 : Activité physique, santé, marchabilité et espace public"},
+        "tracker-02-02": {"title": "Quels sont les domaines de l'activité physique ?"},
+        "tracker-02-03": {"title": "Quel est l'impact de l'activité physique sur la santé ?"},
+        "tracker-02-04": {"title": "Pourquoi devons-nous défendre cette cause ?"},
+        "tracker-02-05": {"title": "À quoi ressemblent les environnements qui favorisent l'activité physique ?"},
+        "tracker-02-06": {"title": "Pourquoi les villes actives sont-elles bénéfiques pour la santé et la durabilité environnementale ?"},
+        "tracker-02-07": {"title": "Qu'est-ce qui favorise ou entrave l'activité physique ?"},
+        "tracker-02-08": {
+          "title": "Évaluation : Activité physique, santé, marchabilité et espace public",
+          "questions": [
+            {
+              "id": "tracker-02-08-q1",
+              "prompt": "Quels sont les 4 domaines de l'activité physique ?",
+              "options": [
+                "Domestique, professionnel, loisirs et déplacements",
+                "Course à pied, vélo, natation et marche",
+                "Athlétisme, sports nautiques, mobilité active et boxe",
+                "Loisirs, trajets domicile-travail, transports publics et santé"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q2",
+              "prompt": "Quels sont les bénéfices d'intégrer l'activité physique à votre vie quotidienne ?",
+              "options": [
+                "Renforcer la santé cardiaque, soutenir la santé osseuse et maintenir un poids sain",
+                "Améliorer le bien-être mental",
+                "Améliorer la fonction immunitaire et la qualité du sommeil",
+                "Toutes les réponses ci-dessus"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q3",
+              "prompt": "Qui a un rôle important à jouer pour être plus actif physiquement et encourager les membres de la communauté à faire de même ?",
+              "options": [
+                "L'individu : levez-vous et bougez !",
+                "Les pouvoirs publics : il faut un urbanisme qui favorise l'activité physique",
+                "A et B",
+                "Ni A ni B"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q4",
+              "prompt": "Vous partez courir ou marcher et cherchez des éléments qui facilitent l'activité physique. Lequel de ces éléments ne favorise PAS l'activité physique ?",
+              "options": [
+                "Des trottoirs praticables",
+                "Des séparations entre les voitures et les piétons",
+                "L'absence de passages piétons ou de pistes cyclables",
+                "Des arbres et des espaces verts"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q5",
+              "prompt": "Vous marchez vers l'arrêt de bus pour aller travailler et vous remarquez des trottoirs dégradés ainsi que des personnes qui marchent et roulent à vélo entre les voitures, faute de passages piétons ou de pistes cyclables. De quoi s'agit-il ?",
+              "options": [
+                "Des éléments qui rendent l'activité physique plus difficile",
+                "Des éléments qui favorisent l'activité physique",
+                "Des aménagements pour les personnes en situation de handicap",
+                "Des liens communautaires"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "tracker-03": {
+      "title": "Module 3 : Pollution de l'air : santé, surveillance et changement climatique",
+      "description": "Découvrez ce qu'est la pollution de l'air, d'où elle vient et pourquoi la surveillance au niveau de la rue est importante.",
+      "outcomes": [
+        "Décrire les polluants atmosphériques courants et leurs sources urbaines.",
+        "Expliquer les liens entre pollution de l'air, santé et changement climatique.",
+        "Identifier les éléments locaux susceptibles d'améliorer ou de dégrader la qualité de l'air."
+      ],
+      "practicePrompt": "Lors de votre prochain parcours, notez les sources de pollution possibles et les endroits où l'exposition pourrait être plus faible.",
+      "items": {
+        "tracker-03-01": {"title": "Bienvenue dans le Module 3 : Pollution de l'air : santé, surveillance et changement climatique"},
+        "tracker-03-02": {"title": "Qu'est-ce que la pollution de l'air ?"},
+        "tracker-03-03": {"title": "D'où vient la pollution de l'air ?"},
+        "tracker-03-04": {"title": "Quel est l'impact de la pollution de l'air sur la santé humaine ?"},
+        "tracker-03-05": {"title": "Comment la pollution de l'air influe-t-elle sur le changement climatique ?"},
+        "tracker-03-06": {"title": "Pourquoi mesurons-nous la pollution de l'air ?"},
+        "tracker-03-07": {"title": "Quel est l'effet de l'action contre la pollution de l'air sur le climat et la santé ?"},
+        "tracker-03-08": {"title": "Qu'est-ce qui améliore ou dégrade la qualité de l'air ?"},
+        "tracker-03-09": {
+          "title": "Évaluation : Pollution de l'air : santé, surveillance et changement climatique",
+          "questions": [
+            {
+              "id": "tracker-03-09-q1",
+              "prompt": "Il existe six types de polluants atmosphériques courants. Quel type de polluant les capteurs portatifs mesurent-ils généralement ?",
+              "options": [
+                "Particules fines 10 (PM10)",
+                "Dioxyde de soufre (SO2)",
+                "Particules fines 2.5 (PM2.5)",
+                "Dioxyde d'azote (NO2)"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q2",
+              "prompt": "Quelles sont les sources courantes des particules fines (PM) ? Choisissez la réponse la plus exacte.",
+              "options": [
+                "Trafic routier, procédés industriels, chauffage résidentiel, activités agricoles et sources naturelles comme la poussière et les incendies de forêt",
+                "Émissions des véhicules, centrales électriques, installations industrielles et chauffage résidentiel ou commercial",
+                "Combustion d'énergies fossiles dans les centrales électriques, les chaudières industrielles et les véhicules à moteur",
+                "Activités agricoles et stations de traitement des eaux"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q3",
+              "prompt": "Pourquoi mesurons-nous la qualité de l'air ?",
+              "options": [
+                "Pour identifier les sources et les points noirs de pollution et suivre l'évolution de la qualité de l'air dans le temps",
+                "Pour informer les responsables et les décideurs et évaluer l'impact des mesures visant à améliorer la qualité de l'air",
+                "Pour permettre à chacun de prendre des décisions éclairées concernant sa santé",
+                "Pour aider les communautés à mener des actions ciblées afin de réduire la pollution et de protéger la santé publique",
+                "Toutes les réponses ci-dessus"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q4",
+              "prompt": "Vous partez courir ou marcher et cherchez des éléments susceptibles d'améliorer la qualité de l'air. Quelles caractéristiques recherchez-vous ?",
+              "options": [
+                "A: Une bonne gestion des déchets",
+                "B: La cuisson au feu ouvert",
+                "C: Des arbres et des espaces verts",
+                "D: Les émissions du trafic",
+                "A & C",
+                "B & D"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q5",
+              "prompt": "Vous partez courir ou marcher et cherchez des éléments susceptibles de contribuer à la pollution de l'air. Quelles caractéristiques recherchez-vous ?",
+              "options": [
+                "A: Des fontaines et plans d'eau",
+                "B: Des aménagements piétons et cyclables",
+                "C: La poussière des chantiers et des routes",
+                "D: Le brûlage des déchets",
+                "A & B",
+                "C & D"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "tracker-04": {
+      "title": "Module 4 : Utiliser les réseaux sociaux pour un plaidoyer efficace",
+      "description": "Transformez les preuves et l'expérience vécue en récits publics ciblés, responsables et engageants.",
+      "outcomes": [
+        "Reconnaître les composantes d'une campagne sociale efficace.",
+        "Utiliser les hashtags et mobiliser les parties prenantes avec une intention claire.",
+        "Créer un contenu crédible avec un appel à l'action clair et fondé sur des preuves."
+      ],
+      "practicePrompt": "Rédigez une publication qui relie une observation, son importance et une action que votre audience peut entreprendre.",
+      "items": {
+        "tracker-04-01": {"title": "Introduction au plaidoyer sur les réseaux sociaux"},
+        "tracker-04-02": {"title": "Composantes clés d'une campagne sur les réseaux sociaux"},
+        "tracker-04-03": {"title": "Récit"},
+        "tracker-04-04": {"title": "Utiliser efficacement les hashtags"},
+        "tracker-04-05": {"title": "Créer un contenu engageant"},
+        "tracker-04-06": {"title": "Personnes"},
+        "tracker-04-07": {"title": "Action"},
+        "tracker-04-08": {"title": "Éléments d'une campagne fondée sur des preuves"},
+        "tracker-04-09": {"title": "Il est temps de mettre vos idées en mouvement"},
+        "tracker-04-10": {
+          "title": "Évaluation : Utiliser les réseaux sociaux pour un plaidoyer efficace",
+          "questions": [
+            {
+              "id": "tracker-04-10-q1",
+              "prompt": "Quelles sont les composantes clés d'une campagne réussie sur les réseaux sociaux ?",
+              "options": [
+                "Récit, personnes, action",
+                "Images, mentions J'aime, partages",
+                "Vidéos, commentaires, mentions",
+                "Abonnés, mentions, hashtags"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q2",
+              "prompt": "Pourquoi les hashtags sont-ils importants dans le plaidoyer sur les réseaux sociaux ?",
+              "options": [
+                "Ils rendent les publications plus colorées",
+                "Ils aident à organiser le contenu et facilitent l'engagement autour de sujets précis",
+                "Ils augmentent le nombre de caractères des publications",
+                "Ils servent à écrire des messages secrets"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q3",
+              "prompt": "Quel hashtag devez-vous utiliser lorsque vous publiez au sujet de l'initiative Cityzens 4 Clean Air ?",
+              "options": [
+                "#CleanAir",
+                "#citizens4cleanair",
+                "#Cityzens4CleanAir",
+                "#AirPollutionYourCity"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q4",
+              "prompt": "Qui devez-vous identifier dans vos publications pour accroître l'engagement et la visibilité ?",
+              "options": [
+                "Des inconnus au hasard",
+                "Les parties prenantes concernées, les comptes UrbanBetter et les responsables municipaux",
+                "Uniquement des célébrités",
+                "Uniquement vos amis"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q5",
+              "prompt": "Quels sont les cinq éléments à prendre en compte lorsque vous publiez un contenu fondé sur des preuves sur les réseaux sociaux ?",
+              "options": [
+                "Mentions J'aime, partages, commentaires, abonnés, identifications",
+                "Preuves, narration, récit, plaidoyer, militantisme",
+                "Photos, vidéos, texte, émojis, GIF",
+                "Profils, mots de passe, URL, liens, descriptions"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    }
+  }
+}

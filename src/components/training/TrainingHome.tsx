@@ -12,7 +12,8 @@ import {
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
-import {getTrackItems, TRAINING_TRACKS} from '@/data/training';
+import type {TrainingTrack} from '@/data/training';
+import {getTrackItems} from '@/data/training';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {getFirstIncompleteItem, getTrackProgress, isTrackUnlocked} from '@/lib/training';
 import {cn} from '@/lib/utils';
@@ -46,20 +47,20 @@ function ProgressRing({value, label}: {value: number; label: string}) {
   );
 }
 
-export function TrainingHome({user}: {user: SessionUser}) {
+export function TrainingHome({user, tracks}: {user: SessionUser; tracks: TrainingTrack[]}) {
   const t = useTranslations('Dashboard.training');
   const {state} = useDashboardStore();
   const completed = state.completedTrainingItems;
-  const trackerProgress = getTrackProgress(TRAINING_TRACKS[0], completed);
-  const leaderProgress = getTrackProgress(TRAINING_TRACKS[1], completed);
+  const trackerProgress = getTrackProgress(tracks[0], completed);
+  const leaderProgress = getTrackProgress(tracks[1], completed);
   const completedTotal = trackerProgress.completed + leaderProgress.completed;
   const itemTotal = trackerProgress.total + leaderProgress.total;
   const overallPercent = itemTotal ? Math.round((completedTotal / itemTotal) * 100) : 0;
 
-  const activeTrack = TRAINING_TRACKS.find((track) => {
+  const activeTrack = tracks.find((track) => {
     const unlocked = isTrackUnlocked(track, user, completed);
     return unlocked && !getTrackProgress(track, completed).complete;
-  }) ?? TRAINING_TRACKS[0];
+  }) ?? tracks[0];
   const nextItem = getFirstIncompleteItem(activeTrack, completed);
 
   return (
@@ -104,7 +105,7 @@ export function TrainingHome({user}: {user: SessionUser}) {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        {TRAINING_TRACKS.map((track, trackIndex) => {
+        {tracks.map((track, trackIndex) => {
           const unlocked = isTrackUnlocked(track, user, completed);
           const progress = getTrackProgress(track, completed);
           const items = getTrackItems(track);

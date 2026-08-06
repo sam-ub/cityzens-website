@@ -6,6 +6,9 @@ import {PeopleView} from '@/components/dashboard/DashboardViews';
 export default async function Page({params}: {params: Promise<{locale: string}>}) {
   const locale = (await params).locale as Locale;
   const user = await getSession();
-  if (!user || !can(user, 'manage-people')) redirect({href: '/dashboard', locale});
-  return <PeopleView />;
+  if (!user || !(can(user, 'view-hub-people') || can(user, 'manage-people'))) {
+    redirect({href: '/dashboard', locale});
+    return null;
+  }
+  return <PeopleView user={user} />;
 }

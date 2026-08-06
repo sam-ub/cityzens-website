@@ -274,10 +274,26 @@ function showLoadError(
     </div>`;
 }
 
-export async function initDataPortal(root: HTMLElement): Promise<() => void> {
+function resetMapContainer(el: HTMLElement) {
+  // React Strict Mode can remount before the prior async init returns its
+  // cleanup. Leaflet leaves `_leaflet_id` on the DOM node — clear it so a
+  // fresh map can bind to the same container.
+  const node = el as HTMLElement & {_leaflet_id?: number};
+  if (node._leaflet_id != null) {
+    delete node._leaflet_id;
+    node.replaceChildren();
+  }
+}
+
+export async function initDataPortal(
+  root: HTMLElement,
+  signal?: AbortSignal
+): Promise<() => void> {
   const L = (await import('leaflet')).default;
   await import('leaflet.markercluster');
   const {Chart} = await import('chart.js/auto');
+
+  if (signal?.aborted) return () => {};
 
   const $ = <T extends HTMLElement>(id: string) =>
     root.querySelector<T>(`#${id}`);
@@ -298,12 +314,33 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
   const mapEl = $('map');
   if (!mapEl) return () => {};
 
+  resetMapContainer(mapEl);
+  if (signal?.aborted) return () => {};
+
   const map: LeafletMap = L.map(mapEl, {zoomControl: true, scrollWheelZoom: true});
   L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
     maxZoom: 20,
     attribution: '&copy; OpenStreetMap &copy; CARTO',
   }).addTo(map);
   map.setView([-25.7513, 28.2591], 17);
+
+  let mapRemoved = false;
+  const removeMap = () => {
+    if (mapRemoved) return;
+    mapRemoved = true;
+    map.remove();
+  };
+
+  // Tear down as soon as React unmounts / Strict Mode remounts — don't wait
+  // for CSV fetches to finish, or the next init will hit this container.
+  const onAbort = () => removeMap();
+  signal?.addEventListener('abort', onAbort);
+
+  if (signal?.aborted) {
+    signal.removeEventListener('abort', onAbort);
+    removeMap();
+    return () => {};
+  }
 
   const sensorPingIcon = L.divIcon({
     className: '',
@@ -313,7 +350,8 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
   let denseTrack: Array<[number, number] | null> = [];
   let sensorMarker: Marker | null = null;
   let chartPointCount = 0;
-  let pmChart: ChartType | null = null;
+  // Object holder so TS tracks mutations from nested async loaders.
+  const chartRef: {current: ChartType | null} = {current: null};
   let allSpots: Spot[] = [];
   let spotClusterGroup: MarkerClusterGroup | null = null;
   let activeCategories = new Set<string>();
@@ -915,7 +953,7 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    if (pmChart) pmChart.destroy();
+    chartRef.current?.destroy();
 
     const config: ChartConfiguration = {
       type: 'line',
@@ -971,7 +1009,7 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
       },
     };
 
-    pmChart = new Chart(ctx, config);
+    chartRef.current = new Chart(ctx, config);
     canvas.addEventListener('mouseleave', hideSensorMarker);
 
     const kAvg = $('kAvg');
@@ -1053,7 +1091,7 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
       stage = 'fetch CSV files';
       const results = await Promise.all(
         AIRBEAM_FILES.map(async (path) => {
-          const res = await fetch(path);
+          const res = await fetch(path, {signal});
           if (!res.ok) throw new Error(`${path} returned HTTP ${res.status}`);
           return {path, text: await res.text()};
         })
@@ -1091,10 +1129,13 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
         );
       }
 
+      if (signal?.aborted || mapRemoved) return;
+
       stage = 'render chart';
       const primary = sessions.reduce((a, b) => (b.count > a.count ? b : a));
       renderFromProfiles(sessions, primary);
     } catch (err) {
+      if (signal?.aborted || mapRemoved) return;
       console.error(`AirBeam load failed (${stage}):`, err);
       showLoadError(root, 'chartWrap', {
         title: 'AirBeam sensor data could not be loaded',
@@ -1109,7 +1150,7 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
     let stage = 'startup';
     try {
       stage = 'fetch spots CSV';
-      const res = await fetch(SPOTS_FILE);
+      const res = await fetch(SPOTS_FILE, {signal});
       if (!res.ok) throw new Error(`${SPOTS_FILE} returned HTTP ${res.status}`);
 
       stage = 'parse observations';
@@ -1123,9 +1164,12 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
         );
       }
 
+      if (signal?.aborted || mapRemoved) return;
+
       stage = 'render map markers';
       renderSpots(spots);
     } catch (err) {
+      if (signal?.aborted || mapRemoved) return;
       console.error(`Spots load failed (${stage}):`, err);
       showLoadError(root, 'issueBars', {
         title: 'Observation data could not be loaded',
@@ -1142,22 +1186,34 @@ export async function initDataPortal(root: HTMLElement): Promise<() => void> {
 
   await Promise.all([loadAirbeam(), loadSpots()]);
 
+  if (signal?.aborted) {
+    signal.removeEventListener('abort', onAbort);
+    chartRef.current?.destroy();
+    chartRef.current = null;
+    removeMap();
+    return () => {};
+  }
+
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
   const onResize = () => {
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      map.invalidateSize();
+      if (!mapRemoved) map.invalidateSize();
     }, 150);
   };
   window.addEventListener('resize', onResize);
 
   // Leaflet needs a tick after layout to size correctly in Next.js.
-  requestAnimationFrame(() => map.invalidateSize());
+  requestAnimationFrame(() => {
+    if (!mapRemoved) map.invalidateSize();
+  });
 
   return () => {
+    signal?.removeEventListener('abort', onAbort);
     window.removeEventListener('resize', onResize);
     if (resizeTimer) clearTimeout(resizeTimer);
-    if (pmChart) pmChart.destroy();
-    map.remove();
+    chartRef.current?.destroy();
+    chartRef.current = null;
+    removeMap();
   };
 }

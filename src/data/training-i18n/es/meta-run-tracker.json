@@ -1,0 +1,270 @@
+{
+  "track": "run-tracker",
+  "tracks": {
+    "run-tracker": {
+      "title": "Run Trackers: contribuir a la recopilación de datos",
+      "shortTitle": "Run Tracker",
+      "description": "Aprende a observar el espacio público, reunir evidencia creíble a pie de calle y comunicar lo que significa."
+    }
+  },
+  "modules": {
+    "tracker-01": {
+      "title": "Módulo 1: Repaso del curso de Runners",
+      "description": "Reconecta con UrbanBetter, el movimiento Cityzens y el papel de un Run Tracker.",
+      "outcomes": [
+        "Explicar qué es UrbanBetter Cityzens y por qué las ciudades más saludables necesitan la participación ciudadana.",
+        "Describir cómo los Runners, Run Trackers y Run Leaders contribuyen a la acción colectiva.",
+        "Reconocer el recorrido que va de reunir evidencia a la incidencia."
+      ],
+      "practicePrompt": "Piensa en un reto de salud o clima que hayas notado en alguna ruta de tu ciudad.",
+      "items": {
+        "tracker-01-01": {"title": "Repaso del curso de Runners"}
+      }
+    },
+    "tracker-02": {
+      "title": "Módulo 2: Actividad física, salud, caminabilidad y espacio público",
+      "description": "Comprende cómo el espacio público moldea el movimiento, la salud y la sostenibilidad ambiental.",
+      "outcomes": [
+        "Reconocer los distintos dominios de la actividad física.",
+        "Explicar cómo la actividad física favorece la salud física y mental.",
+        "Identificar características del espacio público que favorecen o dificultan la movilidad activa."
+      ],
+      "practicePrompt": "Observa una calle que conozcas bien y anota dos elementos que faciliten el movimiento y dos que lo dificulten.",
+      "items": {
+        "tracker-02-01": {"title": "Bienvenida al Módulo 2: Actividad física, salud, caminabilidad y espacio público"},
+        "tracker-02-02": {"title": "¿Cuáles son los dominios de la actividad física?"},
+        "tracker-02-03": {"title": "¿Cómo influye la actividad física en la salud?"},
+        "tracker-02-04": {"title": "¿Por qué necesitamos impulsar esto?"},
+        "tracker-02-05": {"title": "¿Cómo son los entornos que favorecen la actividad física?"},
+        "tracker-02-06": {"title": "¿Por qué las ciudades activas son buenas para la salud y la sostenibilidad ambiental?"},
+        "tracker-02-07": {"title": "¿Qué favorece o dificulta la actividad física?"},
+        "tracker-02-08": {
+          "title": "Evaluación: Actividad física, salud, caminabilidad y espacio público",
+          "questions": [
+            {
+              "id": "tracker-02-08-q1",
+              "prompt": "¿Cuáles son los 4 dominios de la actividad física?",
+              "options": [
+                "Doméstico, ocupacional, ocio y desplazamiento",
+                "Correr, ciclismo, natación y caminar",
+                "Atletismo, deportes acuáticos, movilidad activa y boxeo",
+                "Ocio, desplazamiento al trabajo, transporte público y salud"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q2",
+              "prompt": "¿Cuáles son los beneficios de incorporar la actividad física a tu vida diaria?",
+              "options": [
+                "Mejorar la salud cardíaca, favorecer la salud ósea y mantener un peso saludable",
+                "Mejorar el bienestar mental",
+                "Mejorar la función inmunitaria y la calidad del sueño",
+                "Todas las anteriores"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q3",
+              "prompt": "¿Quién tiene un papel importante a la hora de ser más activo físicamente y animar a la comunidad a hacer lo mismo?",
+              "options": [
+                "La persona: ¡levántate y muévete!",
+                "El gobierno: necesitamos una planificación urbana que favorezca la actividad física",
+                "A y B",
+                "Ni A ni B"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q4",
+              "prompt": "Sales a correr o a caminar y buscas elementos que faciliten la actividad física. ¿Cuál de estos elementos NO favorece la actividad física?",
+              "options": [
+                "Aceras transitables",
+                "Barreras entre coches y peatones",
+                "Ausencia de cruces o de carriles bici",
+                "Árboles y zonas verdes"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-02-08-q5",
+              "prompt": "Vas caminando hacia la parada del autobús para ir al trabajo y observas aceras rotas y personas que caminan y circulan en bicicleta entre los coches, porque no hay cruces ni carriles bici. ¿De qué son ejemplo estos elementos?",
+              "options": [
+                "Elementos que dificultan la actividad física",
+                "Elementos que favorecen la actividad física",
+                "Infraestructura para personas con discapacidad",
+                "Conexiones comunitarias"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "tracker-03": {
+      "title": "Módulo 3: Contaminación del aire: salud, monitoreo y cambio climático",
+      "description": "Aprende qué es la contaminación del aire, de dónde viene y por qué importa el monitoreo a pie de calle.",
+      "outcomes": [
+        "Describir los contaminantes del aire más comunes y sus fuentes urbanas.",
+        "Explicar las conexiones entre la contaminación del aire, la salud y el cambio climático.",
+        "Identificar elementos locales que pueden mejorar o empeorar la calidad del aire."
+      ],
+      "practicePrompt": "En tu próxima ruta, anota posibles fuentes de contaminación y lugares donde la exposición podría ser menor.",
+      "items": {
+        "tracker-03-01": {"title": "Bienvenida al Módulo 3: Contaminación del aire: salud, monitoreo y cambio climático"},
+        "tracker-03-02": {"title": "¿Qué es la contaminación del aire?"},
+        "tracker-03-03": {"title": "¿De dónde viene la contaminación del aire?"},
+        "tracker-03-04": {"title": "¿Cómo afecta la contaminación del aire a la salud humana?"},
+        "tracker-03-05": {"title": "¿Cómo afecta la contaminación del aire al cambio climático?"},
+        "tracker-03-06": {"title": "¿Por qué medimos la contaminación del aire?"},
+        "tracker-03-07": {"title": "¿Cómo influye actuar contra la contaminación del aire en el clima y la salud?"},
+        "tracker-03-08": {"title": "¿Qué mejora o reduce la calidad del aire?"},
+        "tracker-03-09": {
+          "title": "Evaluación: Contaminación del aire: salud, monitoreo y cambio climático",
+          "questions": [
+            {
+              "id": "tracker-03-09-q1",
+              "prompt": "Existen seis tipos de contaminantes atmosféricos comunes. ¿Qué tipo de contaminante común suelen medir los sensores portátiles?",
+              "options": [
+                "Material particulado 10 (PM10)",
+                "Dióxido de azufre (SO2)",
+                "Material particulado 2.5 (PM2.5)",
+                "Dióxido de nitrógeno (NO2)"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q2",
+              "prompt": "¿Cuáles son las fuentes habituales del material particulado (PM)? Elige la respuesta más precisa.",
+              "options": [
+                "Tráfico rodado, procesos industriales, calefacción residencial, actividades agrícolas y fuentes naturales como el polvo y los incendios forestales",
+                "Emisiones de vehículos, centrales eléctricas, instalaciones industriales y calefacción residencial o comercial",
+                "Combustión de combustibles fósiles en centrales eléctricas, calderas industriales y vehículos de motor",
+                "Actividades agrícolas y plantas de tratamiento de agua"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q3",
+              "prompt": "¿Por qué medimos la calidad del aire?",
+              "options": [
+                "Para identificar fuentes y puntos críticos de contaminación y seguir la evolución de la calidad del aire a lo largo del tiempo",
+                "Para informar a autoridades y responsables políticos y evaluar el impacto de las intervenciones que mejoran la calidad del aire",
+                "Para que las personas puedan tomar decisiones informadas sobre su salud",
+                "Para ayudar a las comunidades a emprender acciones específicas que reduzcan la contaminación y protejan la salud pública",
+                "Todas las anteriores"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q4",
+              "prompt": "Sales a correr o a caminar y buscas elementos que puedan mejorar la calidad del aire. ¿Qué características buscas?",
+              "options": [
+                "A: Buena gestión de residuos",
+                "B: Cocinar con fuego abierto",
+                "C: Árboles y zonas verdes",
+                "D: Emisiones del tráfico",
+                "A & C",
+                "B & D"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-03-09-q5",
+              "prompt": "Sales a correr o a caminar y buscas elementos que puedan contribuir a la contaminación del aire. ¿Qué características buscas?",
+              "options": [
+                "A: Fuentes y láminas de agua",
+                "B: Infraestructura peatonal y ciclista",
+                "C: Polvo de obras y de las carreteras",
+                "D: Quema de residuos",
+                "A & B",
+                "C & D"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    },
+    "tracker-04": {
+      "title": "Módulo 4: Aprovechar las redes sociales para una incidencia eficaz",
+      "description": "Convierte la evidencia y la experiencia vivida en historias públicas enfocadas, responsables y atractivas.",
+      "outcomes": [
+        "Reconocer los componentes de una campaña social eficaz.",
+        "Usar hashtags y la relación con partes interesadas con un propósito claro.",
+        "Crear contenido creíble con una llamada a la acción clara y basada en evidencia."
+      ],
+      "practicePrompt": "Redacta una publicación que conecte una observación, por qué importa y una acción que tu audiencia pueda realizar.",
+      "items": {
+        "tracker-04-01": {"title": "Introducción a la incidencia en redes sociales"},
+        "tracker-04-02": {"title": "Componentes clave de una campaña en redes sociales"},
+        "tracker-04-03": {"title": "Historia"},
+        "tracker-04-04": {"title": "Usar los hashtags de forma eficaz"},
+        "tracker-04-05": {"title": "Crear contenido atractivo"},
+        "tracker-04-06": {"title": "Personas"},
+        "tracker-04-07": {"title": "Acción"},
+        "tracker-04-08": {"title": "Elementos de una campaña basada en evidencia"},
+        "tracker-04-09": {"title": "Es hora de poner en marcha tus ideas"},
+        "tracker-04-10": {
+          "title": "Evaluación: Aprovechar las redes sociales para una incidencia eficaz",
+          "questions": [
+            {
+              "id": "tracker-04-10-q1",
+              "prompt": "¿Cuáles son los componentes clave de una campaña exitosa en redes sociales?",
+              "options": [
+                "Historia, personas, acción",
+                "Imágenes, me gusta, compartidos",
+                "Vídeos, comentarios, etiquetas",
+                "Seguidores, menciones, hashtags"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q2",
+              "prompt": "¿Por qué son importantes los hashtags en la incidencia en redes sociales?",
+              "options": [
+                "Hacen que las publicaciones se vean más coloridas",
+                "Ayudan a organizar el contenido y facilitan la participación en torno a temas concretos",
+                "Aumentan el número de caracteres de las publicaciones",
+                "Se usan para escribir mensajes secretos"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q3",
+              "prompt": "¿Qué hashtag debes usar al publicar sobre la iniciativa Cityzens 4 Clean Air?",
+              "options": [
+                "#CleanAir",
+                "#citizens4cleanair",
+                "#Cityzens4CleanAir",
+                "#AirPollutionYourCity"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q4",
+              "prompt": "¿A quién deberías etiquetar en tus publicaciones para aumentar la participación y la visibilidad?",
+              "options": [
+                "Personas desconocidas al azar",
+                "Partes interesadas relevantes, cuentas de UrbanBetter y autoridades locales",
+                "Solo a celebridades",
+                "Solo a tus amistades"
+              ],
+              "explanation": ""
+            },
+            {
+              "id": "tracker-04-10-q5",
+              "prompt": "¿Cuáles son los cinco elementos que hay que tener en cuenta al publicar contenido basado en evidencia en redes sociales?",
+              "options": [
+                "Me gusta, compartidos, comentarios, seguidores, etiquetas",
+                "Evidencia, narrativa, historia, incidencia, activismo",
+                "Fotos, vídeos, texto, emojis, GIF",
+                "Perfiles, contraseñas, URL, enlaces, descripciones"
+              ],
+              "explanation": ""
+            }
+          ]
+        }
+      }
+    }
+  }
+}

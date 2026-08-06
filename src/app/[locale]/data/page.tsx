@@ -1,6 +1,6 @@
 import {setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
-import {DataPortal} from '@/components/data-portal/DataPortal';
+import {DataPortalShell} from '@/components/data-portal/DataPortalShell';
 
 export default async function DataPortalPage({
   params,
@@ -10,5 +10,5 @@ export default async function DataPortalPage({
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
 
-  return <DataPortal />;
+  return <DataPortalShell />;
 }

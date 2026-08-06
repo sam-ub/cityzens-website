@@ -1,5 +1,7 @@
 import type {EarnedLevel, SessionUser, StaffRole} from './types';
 
+export const PERSONA_COOKIE = 'cityzens-persona';
+
 export const DEMO_PERSONAS: SessionUser[] = [
   {id: 'cityzen', name: 'Amara', initials: 'AM', earnedLevel: 'cityzen', staffRoles: [], hubId: 'lagos'},
   {id: 'tracker', name: 'Kwame', initials: 'KW', earnedLevel: 'run-tracker', staffRoles: [], hubId: 'accra'},
@@ -52,9 +54,79 @@ export const MEDIA_TASKS = [
   {id: 'm3', event: 'Nairobi Green Corridors', hub: 'Nairobi Hub', need: 'Social copy', due: 'Aug 12'},
 ];
 
-export const PEOPLE = [
-  {id: 'p1', name: 'Tomi Adeyemi', level: 'Run Leader', staff: '—', hub: 'Lagos Hub'},
-  {id: 'p2', name: 'Zuri Kamau', level: 'Run Leader', staff: 'Hub Coordinator', hub: 'Nairobi Hub'},
-  {id: 'p3', name: 'Kwame Mensah', level: 'Run Tracker', staff: '—', hub: 'Accra Hub'},
-  {id: 'p4', name: 'Amina Bello', level: 'Cityzen', staff: 'Comms', hub: 'Lagos Hub'},
+export type HubPerson = {
+  id: string;
+  name: string;
+  email: string;
+  earnedLevel: EarnedLevel;
+  staffRoles: StaffRole[];
+  hubId: string;
+  hubName: string;
+  points: number;
+  badge: string;
+};
+
+export const PEOPLE: HubPerson[] = [
+  {id: 'p1', name: 'Tomi Adeyemi', email: 'tomi@cityzens.demo', earnedLevel: 'run-leader', staffRoles: [], hubId: 'lagos', hubName: 'Lagos Hub', points: 420, badge: 'Advocate'},
+  {id: 'p2', name: 'Zuri Kamau', email: 'zuri@cityzens.demo', earnedLevel: 'run-leader', staffRoles: ['hub-coordinator'], hubId: 'nairobi', hubName: 'Nairobi Hub', points: 610, badge: 'Champion'},
+  {id: 'p3', name: 'Kwame Mensah', email: 'kwame@cityzens.demo', earnedLevel: 'run-tracker', staffRoles: [], hubId: 'accra', hubName: 'Accra Hub', points: 280, badge: 'Explorer'},
+  {id: 'p4', name: 'Amina Bello', email: 'amina@cityzens.demo', earnedLevel: 'cityzen', staffRoles: ['comms'], hubId: 'lagos', hubName: 'Lagos Hub', points: 190, badge: 'Starter'},
+  {id: 'p5', name: 'Amara Okonkwo', email: 'amara@cityzens.demo', earnedLevel: 'cityzen', staffRoles: [], hubId: 'lagos', hubName: 'Lagos Hub', points: 120, badge: 'Starter'},
+  {id: 'p6', name: 'Dammy Ade', email: 'dammy@cityzens.demo', earnedLevel: 'run-leader', staffRoles: ['hub-coordinator'], hubId: 'lagos', hubName: 'Lagos Hub', points: 540, badge: 'Champion'},
+  {id: 'p7', name: 'Lindiwe Moyo', email: 'lindiwe@cityzens.demo', earnedLevel: 'run-tracker', staffRoles: [], hubId: 'johannesburg', hubName: 'Johannesburg Hub', points: 310, badge: 'Explorer'},
+  {id: 'p8', name: 'Carlos Ruiz', email: 'carlos@cityzens.demo', earnedLevel: 'run-leader', staffRoles: [], hubId: 'bogota', hubName: 'Bogotá Hub', points: 390, badge: 'Advocate'},
 ];
+
+export const RESOURCES = [
+  {id: 'r1', title: 'Run safety briefing template', category: 'Safety', format: 'PDF'},
+  {id: 'r2', title: 'Sensor kit checklist', category: 'Fieldwork', format: 'Checklist'},
+  {id: 'r3', title: 'Hub media kit', category: 'Comms', format: 'ZIP'},
+  {id: 'r4', title: 'Evidence-to-advocacy guide', category: 'Advocacy', format: 'PDF'},
+  {id: 'r5', title: 'Participant consent form', category: 'Legal', format: 'DOC'},
+];
+
+/** Points awarded per activity type for the prototype badge score. */
+export const POINT_WEIGHTS = {
+  tutorial: 10,
+  runAttended: 25,
+  blog: 40,
+  invite: 15,
+  runCreated: 50,
+} as const;
+
+export type BadgeTier = {
+  id: string;
+  minPoints: number;
+};
+
+export const BADGE_TIERS: BadgeTier[] = [
+  {id: 'starter', minPoints: 0},
+  {id: 'explorer', minPoints: 150},
+  {id: 'advocate', minPoints: 350},
+  {id: 'champion', minPoints: 550},
+  {id: 'legend', minPoints: 800},
+];
+
+export function badgeForPoints(points: number): string {
+  let current = BADGE_TIERS[0].id;
+  for (const tier of BADGE_TIERS) {
+    if (points >= tier.minPoints) current = tier.id;
+  }
+  return current;
+}
+
+export function scorePoints(counts: {
+  tutorials: number;
+  runsAttended: number;
+  blogs: number;
+  invites: number;
+  runsCreated: number;
+}) {
+  return (
+    counts.tutorials * POINT_WEIGHTS.tutorial +
+    counts.runsAttended * POINT_WEIGHTS.runAttended +
+    counts.blogs * POINT_WEIGHTS.blog +
+    counts.invites * POINT_WEIGHTS.invite +
+    counts.runsCreated * POINT_WEIGHTS.runCreated
+  );
+}

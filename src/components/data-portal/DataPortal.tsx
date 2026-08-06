@@ -14,12 +14,12 @@ export function DataPortal() {
     const root = rootRef.current;
     if (!root) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
     let cleanup: (() => void) | undefined;
 
     void (async () => {
-      const destroy = await initDataPortal(root);
-      if (cancelled) {
+      const destroy = await initDataPortal(root, controller.signal);
+      if (controller.signal.aborted) {
         destroy();
         return;
       }
@@ -27,7 +27,7 @@ export function DataPortal() {
     })();
 
     return () => {
-      cancelled = true;
+      controller.abort();
       cleanup?.();
     };
   }, []);
