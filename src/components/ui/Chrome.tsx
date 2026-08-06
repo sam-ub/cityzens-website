@@ -20,7 +20,13 @@ const NAV_LINKS = [
   { href: '/register?intent=host', key: 'hostHub' },
 ] as const;
 
-export function LanguageSwitcher({compact = false}: {compact?: boolean}) {
+export function LanguageSwitcher({
+  compact = false,
+  tone = 'dark',
+}: {
+  compact?: boolean;
+  tone?: 'dark' | 'light';
+}) {
   const t = useTranslations('Nav');
   const locale = useLocale() as Locale;
   const pathname = usePathname();
@@ -36,7 +42,10 @@ export function LanguageSwitcher({compact = false}: {compact?: boolean}) {
         }
         aria-label={t('language')}
         className={cn(
-          'rounded-full border border-white/30 bg-navy px-3 py-2 text-sm text-white',
+          'rounded-full px-3 py-2 text-sm',
+          tone === 'dark'
+            ? 'border border-white/30 bg-navy text-white'
+            : 'border border-navy/10 bg-white text-navy',
           compact && 'w-full'
         )}
       >

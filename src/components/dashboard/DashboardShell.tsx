@@ -14,6 +14,7 @@ import type {NavKey} from '@/lib/permissions';
 import {cn} from '@/lib/utils';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {switchPersona} from '@/lib/session-actions';
+import {LanguageSwitcher} from '@/components/ui/Chrome';
 import {BadgeScoreButton} from './BadgeScoreButton';
 
 const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
@@ -209,7 +210,8 @@ export function DashboardShell({
               <p className="truncate text-xs text-navy/50">{labels.join(' · ')}{hubName ? ` · ${hubName}` : ''}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageSwitcher tone="light" />
             <BadgeScoreButton />
             <Link href="/dashboard/notifications" className="relative rounded-full border border-navy/10 p-2 text-navy" aria-label={t('nav.notifications')}>
               <Bell size={18} />
