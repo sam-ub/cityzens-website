@@ -11,6 +11,7 @@
  */
 
 import {hubs, hubStats} from '@/data/hubs';
+import {activations, projects} from '@/data/projects';
 import * as en from '@/data/content';
 import * as es from '@/data/content.es';
 import * as fr from '@/data/content.fr';
@@ -23,6 +24,8 @@ import type {
   ImpactStat,
   Testimonial,
   EventItem,
+  Activation,
+  Project,
   Person,
   Post,
 } from '@/data/types';
@@ -166,6 +169,24 @@ export async function getUpcomingEvents(
   limit = 8
 ): Promise<EventItem[]> {
   return getEvents(locale, limit);
+}
+
+export async function getProjects(limit?: number): Promise<Project[]> {
+  const sorted = [...projects].sort((a, b) => {
+    const statusOrder = {live: 0, upcoming: 1, completed: 2};
+    const statusDifference = statusOrder[a.status] - statusOrder[b.status];
+    return statusDifference || b.startDate.localeCompare(a.startDate);
+  });
+  return limit == null ? sorted : sorted.slice(0, limit);
+}
+
+export async function getProject(slug: string): Promise<Project | undefined> {
+  return projects.find((project) => project.slug === slug);
+}
+
+export async function getActivations(limit?: number): Promise<Activation[]> {
+  const sorted = [...activations].sort((a, b) => a.date.localeCompare(b.date));
+  return limit == null ? sorted : sorted.slice(0, limit);
 }
 
 export async function getPeople(locale: Locale = 'en'): Promise<Person[]> {

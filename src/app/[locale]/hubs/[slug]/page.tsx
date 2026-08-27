@@ -65,7 +65,7 @@ export default async function HubDetailPage({
               <Button href="/register" className="px-8 py-4 text-base">
                 {t('join')}
               </Button>
-              <Button href="/our_programs" variant="ghost-dark" className="px-8 py-4 text-base">
+              <Button href="/projects" variant="ghost-dark" className="px-8 py-4 text-base">
                 {t('programs')}
               </Button>
             </div>

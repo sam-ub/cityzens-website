@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui';
 
 const NAV_LINKS = [
-  { href: '/our_programs', key: 'programs' },
+  { href: '/projects', key: 'projects' },
   { href: '/#impact', key: 'impact' },
   { href: '/#about', key: 'about' },
   { href: '/data', key: 'dataPortal' },

@@ -4,6 +4,7 @@ node_modules/
 # next.js
 .next/
 out/
+*.tsbuildinfo
 
 # env / local
 .env*
@@ -27,6 +28,7 @@ scripts/.legacy-training-pages/
 *.legacy-training.html
 *.legacy-training.xml
 *.legacy-training.log
+_src_*.json
 
 # Legacy training extraction and migration utilities (kept outside this repo)
 scripts/audit-training-migration.mjs

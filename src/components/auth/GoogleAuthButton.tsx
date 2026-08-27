@@ -1,8 +1,3 @@
-'use client';
-
-import {useRouter} from '@/i18n/navigation';
-import {isProfileComplete} from '@/lib/profile';
-
 function GoogleMark({className}: {className?: string}) {
   return (
     <svg
@@ -36,24 +31,28 @@ type GoogleAuthButtonProps = {
 };
 
 /**
- * Dummy Google auth.
- * First-time users (no completed profile) go to /complete-profile;
- * returning users go to the dashboard.
+ * Full navigation (not a client fetch) to the proxy, which forwards to the
+ * backend's redirect-to-Google-consent-screen endpoint. This is a real link
+ * now, not a stub — but the backend's Google OAuth (app/modules/auth/oauth.py)
+ * is currently unimplemented (raises 501/NotImplementedError unconditionally,
+ * even once GOOGLE_CLIENT_ID is configured), so clicking it today surfaces
+ * that backend error rather than the Google consent screen. Nothing to fix
+ * on the frontend side until the backend finishes google_login_redirect /
+ * google_callback — this link will start working the moment it does, with
+ * no frontend change needed.
+ *
+ * Used identically for both login and register (Google's flow finds-or-
+ * creates the user either way) — only the label differs.
  */
 export function GoogleAuthButton({label}: GoogleAuthButtonProps) {
-  const router = useRouter();
-
   return (
-    <button
-      type="button"
-      onClick={() => {
-        router.push(isProfileComplete() ? '/dashboard' : '/complete-profile');
-      }}
+    <a
+      href="/api/auth/google/login"
       className="flex w-full items-center justify-center gap-3 rounded-full border border-navy-600 bg-white py-3 text-sm font-medium text-navy transition-colors hover:bg-ivory"
     >
       <GoogleMark className="h-5 w-5 shrink-0" />
       {label}
-    </button>
+    </a>
   );
 }
 

@@ -1,19 +1,20 @@
 'use client';
 
-import {useEffect, useState, useTransition} from 'react';
+import {useEffect, useState} from 'react';
 import Image from 'next/image';
 import {
   Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, Flag, GraduationCap,
-  Home, ImageIcon, MailPlus, Menu, Network, PanelLeftClose, PanelLeftOpen, Settings, Users, X
+  Home, ImageIcon, LogOut, MailPlus, Menu, Network, PanelLeftClose, PanelLeftOpen, Settings, Users, X
 } from 'lucide-react';
-import {useTranslations} from 'next-intl';
+import {useLocale, useTranslations} from 'next-intl';
 import {Link, usePathname} from '@/i18n/navigation';
-import {DEMO_PERSONAS, NOTIFICATIONS} from '@/data/dashboard';
+import {NOTIFICATIONS} from '@/data/dashboard';
 import type {SessionUser} from '@/data/types';
 import type {NavKey} from '@/lib/permissions';
+import type {Locale} from '@/i18n/routing';
 import {cn} from '@/lib/utils';
 import {useDashboardStore} from '@/lib/dashboard-store';
-import {switchPersona} from '@/lib/session-actions';
+import {logoutAction} from '@/lib/session-actions';
 import {LanguageSwitcher} from '@/components/ui/Chrome';
 import {BadgeScoreButton} from './BadgeScoreButton';
 
@@ -52,9 +53,9 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const t = useTranslations('Dashboard');
+  const locale = useLocale() as Locale;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [switchingPersona, startPersonaSwitch] = useTransition();
   const trainingRoute = pathname.startsWith('/dashboard/training');
   const [collapsed, setCollapsed] = useState(trainingRoute);
   const {state} = useDashboardStore();
@@ -159,32 +160,33 @@ export function DashboardShell({
         {renderNavigation(collapsed)}
         <div className={cn('mt-5 shrink-0 text-white', collapsed ? 'mx-2' : 'mx-4 rounded-xl bg-navy p-3')}>
           {collapsed ? (
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-xs font-semibold" title={user.name} aria-label={user.name}>
+            <button
+              type="button"
+              onClick={() => logoutAction(locale)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-xs font-semibold transition-colors hover:bg-navy-800"
+              title={t('signOut')}
+              aria-label={t('signOut')}
+            >
               {user.initials}
-            </div>
+            </button>
           ) : (
-            <>
-              <label htmlFor="persona-desktop" className="text-[10px] uppercase tracking-eyebrow text-ink-muted">
-                {t('demoPersona')}
-              </label>
-              <select
-                id="persona-desktop"
-                key={user.id}
-                defaultValue={user.id}
-                disabled={switchingPersona}
-                onChange={(event) => {
-                  const personaId = event.target.value;
-                  startPersonaSwitch(() => {
-                    void switchPersona(personaId);
-                  });
-                }}
-                className="mt-2 w-full rounded-lg border border-white/15 bg-navy-800 px-2 py-2 text-xs disabled:opacity-60"
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{user.name}</p>
+                <p className="truncate text-xs text-ink-muted">
+                  {t(`roles.${user.staffRoles[0] ?? user.earnedLevel}`)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => logoutAction(locale)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 text-ink-muted transition-colors hover:border-orange/40 hover:text-orange"
+                title={t('signOut')}
+                aria-label={t('signOut')}
               >
-                {DEMO_PERSONAS.map((persona) => (
-                  <option key={persona.id} value={persona.id}>{persona.name} — {t(`roles.${persona.staffRoles[0] ?? persona.earnedLevel}`)}</option>
-                ))}
-              </select>
-            </>
+                <LogOut size={16} />
+              </button>
+            </div>
           )}
         </div>
       </aside>

@@ -3,13 +3,16 @@ import {Nav, Footer} from '@/components/ui/Chrome';
 import {
   Hero,
   ImpactSection,
-  EventsSection,
   BlogSection,
   // PeopleSection,
   SponsorsSection,
   GoalSection,
   JoinSection
 } from '@/components/sections';
+import {
+  ActivationsSection,
+  ProjectsSection,
+} from '@/components/projects/ProjectCards';
 import {WhoWeAreSection} from '@/components/sections/WhoWeAreSection';
 import {CycleSection} from '@/components/sections/CycleSection';
 import {MapSection} from '@/components/sections/MapSection';
@@ -22,7 +25,8 @@ import {
   getHubStats,
   getImpactStats,
   getTestimonials,
-  getUpcomingEvents,
+  getProjects,
+  getActivations,
   // getPeople,
   getPosts
 } from '@/lib/content';
@@ -45,7 +49,8 @@ export default async function LandingPage({
     hubStats,
     impact,
     voices,
-    events,
+    projects,
+    activations,
     // people,
     posts
   ] = await Promise.all([
@@ -57,7 +62,8 @@ export default async function LandingPage({
     getHubStats(),
     getImpactStats(locale),
     getTestimonials(locale),
-    getUpcomingEvents(locale),
+    getProjects(4),
+    getActivations(4),
     // getPeople(locale),
     getPosts(locale)
   ]);
@@ -73,7 +79,8 @@ export default async function LandingPage({
         </div>
         <ImpactSection stats={impact} testimonials={voices} />
         <MapSection hubs={hubs} stats={hubStats} />
-        <EventsSection events={events} hubs={hubs} />
+        <ProjectsSection projects={projects} hubs={hubs} />
+        <ActivationsSection activations={activations} projects={projects} />
         <JoinSection />
         <SponsorsSection />
         <GoalSection live={hubStats.live} goal={hubStats.goal} />

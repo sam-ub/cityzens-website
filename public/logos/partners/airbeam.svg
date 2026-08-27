@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" width="240" height="64" role="img" aria-label="AirBeam">
+  <g fill="none" fill-rule="evenodd" stroke-linecap="round">
+    <path d="M16 40c6-14 14-20 26-20" stroke="#25A9E0" stroke-width="4"/>
+    <path d="M20 46c6-16 16-24 30-24" stroke="#25A9E0" stroke-width="3" opacity=".55"/>
+    <circle cx="44" cy="20" r="5" fill="#011343"/>
+  </g>
+  <text x="62" y="39" font-family="Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#011343">Air<tspan fill="#25A9E0">Beam</tspan></text>
+</svg>

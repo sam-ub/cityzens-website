@@ -74,6 +74,101 @@ export interface EventItem {
   kind: 'run' | 'data-walk' | 'training' | 'program';
 }
 
+export type ProjectStatus = 'upcoming' | 'live' | 'completed';
+export type ProjectStageStatus = 'done' | 'live' | 'upcoming';
+export type ProjectStageKind =
+  | 'start'
+  | 'media-training'
+  | 'scoping'
+  | 'activation'
+  | 'campaign'
+  | 'decision-makers';
+
+export interface ProjectStat {
+  value: string;
+  label: string;
+}
+
+export interface ProjectMedia {
+  id: string;
+  type: 'image' | 'video';
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface ProjectPartner {
+  name: string;
+  role: string;
+  logo?: string;
+}
+
+export interface Activation {
+  id: string;
+  projectSlug: string;
+  name: string;
+  date: string;
+  location: string;
+  hubId: string;
+  image: string;
+  summary: string;
+  participants?: number;
+  sensors?: string[];
+  distanceKm?: number;
+  pmAverage?: number;
+  portalRunId?: string;
+  registrationOpen?: boolean;
+}
+
+export interface ProjectStage {
+  id: string;
+  order: number;
+  kind: ProjectStageKind;
+  title: string;
+  dateLabel: string;
+  status: ProjectStageStatus;
+  summary: string;
+  body: string;
+  media: ProjectMedia[];
+  activationId?: string;
+  finding?: {
+    value: string;
+    label: string;
+    note?: string;
+  };
+  quote?: {
+    text: string;
+    name: string;
+    role: string;
+  };
+}
+
+export interface Project {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  body: string[];
+  status: ProjectStatus;
+  startDate: string;
+  endDate?: string;
+  location: string;
+  hubIds: string[];
+  hashtags: string[];
+  heroImage: string;
+  introImage: string;
+  sponsors: ProjectPartner[];
+  stats: ProjectStat[];
+  stages: ProjectStage[];
+  gallery: ProjectMedia[];
+  downloads: Array<{
+    label: string;
+    href?: string;
+    detail: string;
+  }>;
+}
+
 export interface Person {
   id: string;
   name: string;

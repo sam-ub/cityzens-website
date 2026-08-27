@@ -1,0 +1,147 @@
+import {cookies} from 'next/headers';
+import {NextRequest} from 'next/server';
+import {ACCESS_TOKEN_COOKIE, DEFAULT_TIMEOUT_MS, resolveApiBase} from '@/lib/api/config';
+import {PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
+import {ApiError} from '@/lib/api/errors';
+
+/**
+ * Same-origin proxy: the browser calls `/api/...`, this forwards to the
+ * FastAPI backend and back. Never runs on the Edge runtime — see the Node
+ * rationale below. `force-dynamic` guarantees `API_URL` is never evaluated
+ * at build time (it may legitimately be absent in CI).
+ */
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+// Hop-by-hop / re-computed headers that must never be forwarded verbatim in
+// either direction. content-encoding matters most on the response side:
+// undici has already decompressed the upstream body, so forwarding a stale
+// `content-encoding: gzip` makes the browser try to gunzip plaintext and the
+// response arrives as garbage (ERR_CONTENT_DECODING_FAILED).
+const HOP_BY_HOP_HEADERS = [
+  'content-length',
+  'content-encoding',
+  'transfer-encoding',
+  'connection',
+  'keep-alive',
+];
+
+function isAllowedPath(path: string): boolean {
+  return PROXY_ALLOWED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+function notFound(): Response {
+  return Response.json({detail: 'Not Found'}, {status: 404});
+}
+
+async function handler(
+  request: NextRequest,
+  // Next 15 route handler contract — params is a Promise. Kept on the
+  // signature to document that, even though the path is derived from the
+  // raw URL instead (see below), not from these (already URL-decoded)
+  // segments.
+  _context: {params: Promise<{path: string[]}>},
+): Promise<Response> {
+  const {pathname, search} = request.nextUrl;
+  // pathname is '/api/auth/login'. slice, not .replace('/api', '') — replace
+  // would also mangle a path that has 'api' as a literal segment further in
+  // (e.g. '/api/hubs/api-something').
+  const upstreamPath = pathname.slice('/api'.length) || '/';
+
+  if (!isAllowedPath(upstreamPath)) {
+    return notFound();
+  }
+
+  let apiBase: string;
+  try {
+    apiBase = resolveApiBase();
+  } catch (error) {
+    if (error instanceof ApiError) {
+      console.error('[api-proxy]', request.method, upstreamPath, error.message);
+      return Response.json({detail: error.message}, {status: 500});
+    }
+    throw error;
+  }
+
+  const target = `${apiBase}${upstreamPath}${search}`;
+
+  const headers = new Headers(request.headers);
+  headers.delete('host');
+  for (const name of HOP_BY_HOP_HEADERS) headers.delete(name);
+  // The backend is bearer-only. Strip whatever the client sent so it can't
+  // override the token we attach from the httpOnly cookie below, and so our
+  // own (non-backend) cookies never leak upstream.
+  headers.delete('cookie');
+  headers.delete('authorization');
+
+  // No-op today — nothing sets this cookie yet. This is the seam the next
+  // pass (real login) attaches to with zero changes to this file.
+  const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
+  if (token) headers.set('authorization', `Bearer ${token}`);
+
+  const hasBody = !['GET', 'HEAD'].includes(request.method);
+  // Buffer rather than stream the body. Streaming `request.body` through
+  // `fetch` requires `duplex: 'half'`, which isn't in TS's DOM RequestInit
+  // typings and is fragile with retries / next dev's request wrapping.
+  // Revisit only when a streaming upload (e.g. /media) needs it.
+  const body = hasBody ? await request.arrayBuffer() : undefined;
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body,
+      // Required: without this, a FastAPI trailing-slash 307 or the Google
+      // OAuth redirect gets followed server-side instead of reaching the
+      // browser, which breaks the redirect entirely.
+      redirect: 'manual',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+    });
+  } catch (error) {
+    // Never surface error.message/String(error) to the client — undici's
+    // "fetch failed" carries a `cause` chain whose text includes the
+    // upstream host and port. Log the full detail server-side only.
+    console.error('[api-proxy]', request.method, upstreamPath, error);
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      return Response.json({detail: 'Upstream request timed out'}, {status: 504});
+    }
+    return Response.json({detail: 'Upstream service unavailable'}, {status: 502});
+  }
+
+  const responseHeaders = new Headers(upstream.headers);
+  for (const name of HOP_BY_HOP_HEADERS) responseHeaders.delete(name);
+
+  // Never let a redirect hand the browser the backend's real origin.
+  const location = responseHeaders.get('location');
+  if (location?.startsWith(apiBase)) {
+    responseHeaders.set('location', `/api${location.slice(apiBase.length)}`);
+  }
+
+  // Constructing a Response with a non-null body on one of these statuses
+  // throws (`Response with null body status cannot have body`).
+  // /auth/reset-password returns 204 on its happy path, so this is a real
+  // case, not a hypothetical one.
+  const noBody =
+    upstream.status === 204 ||
+    upstream.status === 205 ||
+    upstream.status === 304 ||
+    request.method === 'HEAD';
+
+  return new Response(noBody ? null : upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders,
+  });
+}
+
+export {
+  handler as GET,
+  handler as POST,
+  handler as PUT,
+  handler as PATCH,
+  handler as DELETE,
+  handler as HEAD,
+  handler as OPTIONS,
+};

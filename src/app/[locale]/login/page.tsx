@@ -4,15 +4,21 @@ import {Link} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import {AuthSplitLayout} from '@/components/auth/AuthSplitLayout';
 import {AuthDivider, GoogleAuthButton} from '@/components/auth/GoogleAuthButton';
+import {LoginForm} from '@/components/auth/LoginForm';
 
 export default async function LoginPage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{locale: string}>;
+  searchParams: Promise<{reset?: string}>;
 }) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
-  const t = await getTranslations('Auth');
+  const [t, {reset}] = await Promise.all([
+    getTranslations('Auth'),
+    searchParams
+  ]);
 
   return (
     <AuthSplitLayout image="/hero/02-insight.jpg">
@@ -35,42 +41,18 @@ export default async function LoginPage({
         <h1 className="display text-3xl text-white">{t('loginTitle')}</h1>
         <p className="mt-2 text-sm text-ink-muted">{t('loginBody')}</p>
 
+        {reset === 'success' ? (
+          <p className="mt-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-200">
+            {t('resetPasswordSuccessBanner')}
+          </p>
+        ) : null}
+
         <div className="mt-8">
           <GoogleAuthButton label={t('continueWithGoogle')} />
           <AuthDivider label={t('orContinueWith')} />
         </div>
 
-        <form className="space-y-4" action={`/${locale}/dashboard`}>
-          <div>
-            <label htmlFor="email" className="block text-xs text-ink-soft">
-              {t('email')}
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              placeholder={t('emailPlaceholder')}
-              className="mt-1.5 w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 text-sm text-white placeholder:text-ink-dim"
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-xs text-ink-soft">
-              {t('password')}
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              className="mt-1.5 w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 text-sm text-white"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full rounded-full bg-orange py-3 text-sm font-medium text-white transition-colors hover:bg-orange-600"
-          >
-            {t('login')}
-          </button>
-        </form>
+        <LoginForm locale={locale} />
 
         <p className="mt-6 text-center text-sm text-ink-muted">
           {t('noAccount')}{' '}

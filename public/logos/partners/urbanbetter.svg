@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" width="240" height="64" role="img" aria-label="UrbanBetter">
+  <g fill="none" fill-rule="evenodd">
+    <circle cx="30" cy="32" r="18" fill="#011343"/>
+    <path d="M22 38c4-10 12-14 16-16" stroke="#F3722E" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="36" cy="24" r="4" fill="#25A9E0"/>
+  </g>
+  <text x="60" y="39" font-family="Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#011343">Urban<tspan fill="#F3722E">Better</tspan></text>
+</svg>
