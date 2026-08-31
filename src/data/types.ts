@@ -185,7 +185,7 @@ export interface Post {
   image: string;
 }
 
-export type EarnedLevel = 'cityzen' | 'run-tracker' | 'run-leader';
+export type EarnedLevel = 'runner' | 'run-tracker' | 'run-leader';
 
 export type StaffRole =
   | 'hub-coordinator'
@@ -196,6 +196,7 @@ export type StaffRole =
 export interface SessionUser {
   id: string;
   name: string;
+  email: string;
   initials: string;
   earnedLevel: EarnedLevel;
   staffRoles: StaffRole[];

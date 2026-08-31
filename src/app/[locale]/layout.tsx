@@ -4,6 +4,7 @@ import {hasLocale, NextIntlClientProvider} from 'next-intl';
 import {getMessages, getTranslations, setRequestLocale} from 'next-intl/server';
 import {notFound} from 'next/navigation';
 import {routing} from '@/i18n/routing';
+import {HelpWidget} from '@/components/help/HelpWidget';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '../globals.css';
 
@@ -58,6 +59,7 @@ export default async function LocaleLayout({children, params}: Props) {
       <body className={`${inter.variable} bg-white font-sans antialiased`}>
         <NextIntlClientProvider messages={messages}>
           {children}
+          <HelpWidget />
         </NextIntlClientProvider>
       </body>
     </html>

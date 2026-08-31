@@ -242,11 +242,124 @@
     "selectHub": "Selecciona el centro",
     "saveProfile": "Continuar al panel"
   },
+  "Help": {
+    "launch": "Preguntar a Cityzens",
+    "close": "Cerrar",
+    "title": "Pregunta a Cityzens",
+    "subtitle": "Participar, centros y cómo trabajamos",
+    "greeting": "¡Hola! Pregúntame cómo participar, qué es un centro o cómo funciona Cityzens. Si no lo sé, te paso con el equipo.",
+    "suggestions": "Prueba con una de estas",
+    "contactTeam": "Contactar al equipo",
+    "placeholder": "Escribe tu pregunta…",
+    "send": "Enviar",
+    "typing": "Escribiendo…",
+    "unanswered": "Todavía no tengo respuesta para eso, pero el equipo de Cityzens sí. Déjanos tus datos y te responderán por correo.",
+    "askTeam": "Preguntar al equipo",
+    "stillNeedHelp": "¿Necesitas más ayuda?",
+    "disclaimer": "Respuestas de nuestras FAQ. Del resto se encarga una persona.",
+    "form": {
+      "title": "Pregunta al equipo",
+      "body": "Te responderemos por correo, normalmente en unos días laborables.",
+      "name": "Tu nombre",
+      "namePlaceholder": "Nombre y apellido",
+      "email": "Correo electrónico",
+      "emailPlaceholder": "nombre@correo.com",
+      "city": "Ciudad (opcional)",
+      "cityPlaceholder": "¿Dónde vives?",
+      "question": "Tu pregunta",
+      "questionPlaceholder": "Cuéntanos en qué podemos ayudarte…",
+      "submit": "Enviar al equipo",
+      "submitting": "Enviando…",
+      "back": "Volver al chat",
+      "required": "Completa tu nombre, correo y pregunta.",
+      "invalidEmail": "Introduce un correo electrónico válido.",
+      "sentTitle": "¡Enviado. Gracias!",
+      "sentBody": "El equipo de Cityzens responderá a {email}."
+    },
+    "faqs": [
+      {
+        "id": "join",
+        "question": "¿Cómo me uno?",
+        "answer": "Cualquiera puede participar: no hace falta experiencia ni un ritmo determinado. Crea una cuenta gratuita, elige el centro más cercano y verás las carreras y activaciones a las que puedes apuntarte.",
+        "keywords": ["unirme", "unir", "apuntarme", "inscribirme", "registrarme", "participar", "cuenta", "join"],
+        "cta": {"label": "Crear una cuenta", "href": "/register"}
+      },
+      {
+        "id": "hub",
+        "question": "¿Qué es un centro (hub)?",
+        "answer": "Un centro (hub) es un equipo local de jóvenes Cityzens. Cada centro organiza sus propias carreras, recoge datos de calidad del aire y del entorno urbano, y lleva la evidencia a quienes deciden en la ciudad. Hoy hay trece ciudades activas.",
+        "keywords": ["centro", "hub", "equipo local"],
+        "cta": {"label": "Ver todos los centros", "href": "/hubs"}
+      },
+      {
+        "id": "host",
+        "question": "¿Cómo creo un centro en mi ciudad?",
+        "answer": "Si no hay un centro cerca de ti, puedes solicitar crear uno. Regístrate con la opción «Host a Hub» y el equipo te contactará sobre formación, equipos y próximos pasos.",
+        "keywords": ["crear centro", "abrir centro", "nuevo centro", "crear hub", "mi ciudad", "liderar", "host hub"],
+        "cta": {"label": "Crear un centro", "href": "/register?intent=host"}
+      },
+      {
+        "id": "cost",
+        "question": "¿Tiene algún costo?",
+        "answer": "No. Participar es gratuito. Los sensores y el equipo los proporciona el centro; solo necesitas ropa cómoda.",
+        "keywords": ["costo", "coste", "gratis", "gratuito", "pagar", "precio", "cuota", "dinero"]
+      },
+      {
+        "id": "run",
+        "question": "¿Qué pasa en una carrera?",
+        "answer": "Recorres una ruta planificada con tu centro, llevando sensores de calidad del aire y registrando lo que observas en la calle. Se puede ir caminando: es recogida de datos, no una competición.",
+        "keywords": ["carrera", "ruta", "ritmo", "distancia", "caminar", "correr", "rapido"]
+      },
+      {
+        "id": "data",
+        "question": "¿Dónde puedo ver los datos?",
+        "answer": "Cada activación alimenta nuestro portal de datos abierto: rutas, mediciones de calidad del aire y observaciones de calle recogidas por jóvenes sobre el terreno.",
+        "keywords": ["datos", "portal", "mediciones", "resultados", "lecturas", "calidad del aire"],
+        "cta": {"label": "Abrir el portal de datos", "href": "/data"}
+      },
+      {
+        "id": "training",
+        "question": "¿Hay formación?",
+        "answer": "Sí. Con una cuenta, tu panel incluye rutas de formación sobre actividad física, calidad del aire, incidencia y liderazgo de carreras. Completarlas desbloquea los roles de Run Tracker y Run Leader.",
+        "keywords": ["formacion", "capacitacion", "curso", "aprender", "certificado", "nivel", "run leader"],
+        "cta": {"label": "Crear una cuenta", "href": "/register"}
+      },
+      {
+        "id": "projects",
+        "question": "¿Qué son los proyectos y las activaciones?",
+        "answer": "Los proyectos siguen nuestro ciclo de incidencia de precisión: de una pregunta a activaciones en la calle, hallazgos, campañas y conversaciones con quienes toman decisiones.",
+        "keywords": ["proyecto", "activacion", "campana", "evidencia", "ciclo", "incidencia"],
+        "cta": {"label": "Ver proyectos", "href": "/projects"}
+      },
+      {
+        "id": "about",
+        "question": "¿Quién está detrás de Cityzens?",
+        "answer": "Cityzens es una iniciativa de UrbanBetter: un movimiento liderado desde África que usa la actividad física y la ciencia ciudadana para impulsar ciudades más saludables y resilientes al clima.",
+        "keywords": ["detras", "urbanbetter", "sobre", "organizacion", "mision", "quienes son"],
+        "cta": {"label": "Sobre nosotros", "href": "/#about"}
+      },
+      {
+        "id": "partner",
+        "question": "¿Mi organización puede colaborar?",
+        "answer": "Trabajamos con escuelas, universidades, departamentos municipales, financiadores y medios. Cuéntanos sobre tu organización y el equipo te responderá.",
+        "keywords": ["colaborar", "alianza", "socio", "patrocinio", "financiacion", "universidad", "escuela", "prensa", "medios"],
+        "handoff": true
+      },
+      {
+        "id": "contact",
+        "question": "¿Cómo contacto al equipo?",
+        "answer": "Déjanos tu nombre, correo y pregunta, y el equipo de Cityzens te responderá por correo electrónico.",
+        "keywords": ["contacto", "contactar", "correo", "email", "hablar", "persona", "equipo", "soporte", "telefono"],
+        "handoff": true
+      }
+    ]
+  },
   "Dashboard": {
     "nav": {
       "dashboard": "Panel",
       "runs": "Carreras y eventos",
       "training": "Formación",
+      "blog": "Blog",
       "host": "Crear una carrera",
       "approvals": "Aprobaciones",
       "hubs": "Centros y red",
@@ -257,10 +370,11 @@
       "invite": "Invitar personas",
       "data": "Portal de datos",
       "notifications": "Notificaciones",
+      "profile": "Mi perfil",
       "settings": "Configuración"
     },
     "roles": {
-      "cityzen": "Cityzen",
+      "runner": "Runner",
       "run-tracker": "Rastreador de carrera",
       "run-leader": "Líder de carrera",
       "hub-coordinator": "Coordinador de centro",
@@ -278,6 +392,9 @@
     "participants": "participantes",
     "stats": {
       "runsJoined": "Carreras realizadas",
+      "totalKilometres": "KM recopilados",
+      "observationPoints": "Puntos recopilados",
+      "collected": "De las carreras realizadas",
       "training": "Formaciones completadas",
       "thisYear": "Este año",
       "level": "Nivel actual",
@@ -316,7 +433,7 @@
       "runsTitle": "Únete a una carrera",
       "runsBody": "Descubre carreras cercanas y gestiona tus inscripciones.",
       "trainingTitle": "Formación",
-      "trainingBody": "Avanza de Cityzen a rastreador y líder de carrera.",
+      "trainingBody": "Avanza de Runner a rastreador y líder de carrera.",
       "hostTitle": "Crear una carrera", "hostBody": "Planifica una carrera segura y envíala para aprobación.",
       "approvalsTitle": "Aprobaciones de carreras", "approvalsBody": "Revisa los detalles, aprueba o solicita cambios.",
       "hubsTitle": "Centros y red", "hubsBody": "Supervisa los centros activos y amplía la red.",
@@ -326,6 +443,8 @@
       "reportTitle": "Generar informe", "reportBody": "Crea un informe sencillo de actividad sobre carreras, formación o impacto.",
       "resourcesTitle": "Recursos", "resourcesBody": "Plantillas, listas y guías para liderar carreras y centros.",
       "inviteTitle": "Invitar personas", "inviteBody": "Envía una invitación por correo para unirse a Cityzens.",
+      "blogTitle": "Blog", "blogBody": "Historias, notas de campo y evidencia de la red Cityzens.",
+      "profileTitle": "Mi perfil", "profileBody": "Consulta tu cuenta y mantén actualizados tus datos de contacto y centro.",
       "notificationsTitle": "Notificaciones", "notificationsBody": "Actualizaciones de carreras, formación y trabajo.",
       "settingsTitle": "Configuración",
       "settingsBody": "Perfil, centro y notificaciones."
@@ -472,6 +591,11 @@
     "settings": {
       "profile": "Perfil", "access": "Acceso y roles", "allHubs": "Todos los centros", "saved": "Guardado",
       "earnedLevel": "Nivel obtenido", "staffRoles": "Roles de personal", "none": "Ninguno", "emailNotifications": "Notificaciones por correo"
+    },
+    "profile": {
+      "email": "Correo electrónico", "phone": "Número de teléfono", "gender": "Género", "country": "País",
+      "selectGender": "Selecciona género", "selectCountry": "Selecciona país", "selectHub": "Selecciona centro", "other": "Otro",
+      "genders": {"woman": "Mujer", "man": "Hombre", "nonBinary": "No binario", "preferNot": "Prefiero no decirlo"}
     }
   }
 }

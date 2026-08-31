@@ -37,7 +37,7 @@ export type {Capability, NavKey} from './permissions';
  * so `hubId` below is always null for a real session until that lands.
  */
 const ROLE_MAP: Record<string, {earnedLevel: EarnedLevel; staffRoles: StaffRole[]}> = {
-  runner: {earnedLevel: 'cityzen', staffRoles: []},
+  runner: {earnedLevel: 'runner', staffRoles: []},
   run_tracker: {earnedLevel: 'run-tracker', staffRoles: []},
   run_leader: {earnedLevel: 'run-leader', staffRoles: []},
   hub_coordinator: {earnedLevel: 'run-leader', staffRoles: ['hub-coordinator']},
@@ -47,13 +47,14 @@ const ROLE_MAP: Record<string, {earnedLevel: EarnedLevel; staffRoles: StaffRole[
 };
 
 function mapUserOutToSessionUser(user: UserOut): SessionUser {
-  const mapping = ROLE_MAP[user.role] ?? {earnedLevel: 'cityzen' as const, staffRoles: [] as StaffRole[]};
+  const mapping = ROLE_MAP[user.role] ?? {earnedLevel: 'runner' as const, staffRoles: [] as StaffRole[]};
   const initials =
     `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase() || '?';
 
   return {
     id: String(user.id),
     name: `${user.first_name} ${user.last_name}`.trim(),
+    email: user.email,
     initials,
     earnedLevel: mapping.earnedLevel,
     staffRoles: mapping.staffRoles,

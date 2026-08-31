@@ -17,6 +17,7 @@ export type NavKey =
   | 'dashboard'
   | 'runs'
   | 'training'
+  | 'blog'
   | 'host'
   | 'approvals'
   | 'hubs'
@@ -27,9 +28,10 @@ export type NavKey =
   | 'invite'
   | 'data'
   | 'notifications'
+  | 'profile'
   | 'settings';
 
-const LEVEL_ORDER: EarnedLevel[] = ['cityzen', 'run-tracker', 'run-leader'];
+const LEVEL_ORDER: EarnedLevel[] = ['runner', 'run-tracker', 'run-leader'];
 
 function hasStaffRole(user: SessionUser, ...roles: StaffRole[]) {
   return user.staffRoles.some((role) => roles.includes(role));
@@ -68,7 +70,7 @@ export function can(user: SessionUser, capability: Capability): boolean {
 }
 
 export function navFor(user: SessionUser): NavKey[] {
-  const keys: NavKey[] = ['dashboard', 'runs', 'training'];
+  const keys: NavKey[] = ['dashboard', 'runs', 'training', 'blog'];
   if (can(user, 'create-run')) keys.push('host');
   if (can(user, 'approve-run')) keys.push('approvals');
   if (can(user, 'manage-hubs')) keys.push('hubs');
@@ -78,7 +80,7 @@ export function navFor(user: SessionUser): NavKey[] {
   if (can(user, 'view-resources')) keys.push('resources');
   if (can(user, 'invite-people')) keys.push('invite');
   if (can(user, 'view-data')) keys.push('data');
-  keys.push('notifications', 'settings');
+  keys.push('notifications', 'profile', 'settings');
   return keys;
 }
 

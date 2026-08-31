@@ -7,10 +7,11 @@ import {
   Check,
   FileText,
   Flag,
-  Footprints,
   GraduationCap,
   ImageIcon,
+  MapPinned,
   Network,
+  Route,
   ShieldCheck,
   Trophy,
   Users,
@@ -20,13 +21,22 @@ import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
 import {DASHBOARD_RUNS, MEDIA_TASKS, PEOPLE, RESOURCES} from '@/data/dashboard';
 import {TOTAL_TRAINING_ITEMS} from '@/data/training';
+import type {UserStats} from '@/lib/api';
 import {can, hasLevel} from '@/lib/permissions';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {Card, PageHeader, SectionHeading, StatCard, StatusBadge} from './DashboardUI';
 
-const LEVELS = ['cityzen', 'run-tracker', 'run-leader'] as const;
+const LEVELS = ['runner', 'run-tracker', 'run-leader'] as const;
 
-export function DashboardHome({user, hubName}: {user: SessionUser; hubName: string | null}) {
+export function DashboardHome({
+  user,
+  hubName,
+  stats,
+}: {
+  user: SessionUser;
+  hubName: string | null;
+  stats?: UserStats | null;
+}) {
   const t = useTranslations('Dashboard');
   const locale = useLocale();
   const {state} = useDashboardStore();
@@ -42,10 +52,13 @@ export function DashboardHome({user, hubName}: {user: SessionUser; hubName: stri
     ? DASHBOARD_RUNS
     : DASHBOARD_RUNS.filter((run) => !user.hubId || run.hubId === user.hubId);
   const hubPeople = PEOPLE.filter((person) => person.hubId === user.hubId);
-  const awaitingApproval = relevantRuns.filter((run) => run.status === 'pending' || run.status === 'changes').length;
-  const runsCreated = Math.max(state.runsCreated, relevantRuns.filter((run) => run.status !== 'draft').length);
+  const awaitingApproval = stats?.leadership?.awaiting_approval ?? relevantRuns.filter((run) => run.status === 'pending' || run.status === 'changes').length;
+  const runsCreated = stats?.leadership?.runs_created ?? Math.max(state.runsCreated, relevantRuns.filter((run) => run.status !== 'draft').length);
   const trainingDone = state.completedTrainingItems.length;
   const trainingPercent = Math.round((trainingDone / TOTAL_TRAINING_ITEMS) * 100);
+  const joinedRunData = DASHBOARD_RUNS.filter((run) => state.joinedRuns.includes(run.id));
+  const totalKilometres = stats?.km_collected ?? joinedRunData.reduce((total, run) => total + run.distanceKm, 0);
+  const totalObservationPoints = stats?.points_collected ?? joinedRunData.reduce((total, run) => total + run.observationPoints, 0);
 
   const nextAction = !tracker
     ? {title: t('home.startTracker'), body: t('home.startTrackerBody'), href: '/dashboard/training'}
@@ -102,8 +115,9 @@ export function DashboardHome({user, hubName}: {user: SessionUser; hubName: stri
 
       <section className="space-y-3">
         <SectionHeading title={t('sections.activity')} />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={Footprints} label={t('stats.runsJoined')} value={String(2 + state.joinedRuns.length)} note={t('stats.thisYear')} />
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <StatCard icon={Route} label={t('stats.totalKilometres')} value={`${totalKilometres.toFixed(1)} km`} note={t('stats.collected')} />
+          <StatCard icon={MapPinned} label={t('stats.observationPoints')} value={String(totalObservationPoints)} note={t('stats.collected')} tone="cyan" />
           <StatCard icon={GraduationCap} label={t('stats.training')} value={`${trainingDone}/${TOTAL_TRAINING_ITEMS}`} tone="cyan" />
           {can(user, 'approve-run') ? (
             <StatCard icon={ShieldCheck} label={t('stats.pendingApprovals')} value={String(relevantRuns.filter((run) => run.status === 'pending').length)} tone="navy" />

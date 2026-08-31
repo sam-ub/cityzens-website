@@ -242,11 +242,124 @@
     "selectHub": "Select hub",
     "saveProfile": "Continue to dashboard"
   },
+  "Help": {
+    "launch": "Ask Cityzens",
+    "close": "Close",
+    "title": "Ask Cityzens",
+    "subtitle": "Joining, hubs and how we work",
+    "greeting": "Hi! Ask me about joining a run, what a hub is, or how Cityzens works. If I don’t know, I’ll pass you to the team.",
+    "suggestions": "Try one of these",
+    "contactTeam": "Contact the team",
+    "placeholder": "Ask a question…",
+    "send": "Send",
+    "typing": "Typing…",
+    "unanswered": "I don’t have an answer for that one yet — but the Cityzens team does. Leave your details and they’ll email you back.",
+    "askTeam": "Ask the team",
+    "stillNeedHelp": "Still need help?",
+    "disclaimer": "Answers from our FAQ. A person handles the rest.",
+    "form": {
+      "title": "Ask the team",
+      "body": "We’ll email you a reply, usually within a few working days.",
+      "name": "Your name",
+      "namePlaceholder": "First and last name",
+      "email": "Email",
+      "emailPlaceholder": "name@email.com",
+      "city": "City (optional)",
+      "cityPlaceholder": "Where are you based?",
+      "question": "Your question",
+      "questionPlaceholder": "Tell us what you need help with…",
+      "submit": "Send to the team",
+      "submitting": "Sending…",
+      "back": "Back to chat",
+      "required": "Please fill in your name, email and question.",
+      "invalidEmail": "Enter a valid email address.",
+      "sentTitle": "Sent. Thank you!",
+      "sentBody": "The Cityzens team will reply to {email}."
+    },
+    "faqs": [
+      {
+        "id": "join",
+        "question": "How do I join?",
+        "answer": "Anyone can join — no experience or pace required. Create a free account, choose the hub nearest you, and you’ll see the runs and activations you can sign up for.",
+        "keywords": ["join", "sign up", "signup", "register", "participate", "take part", "become cityzen", "account"],
+        "cta": {"label": "Create an account", "href": "/register"}
+      },
+      {
+        "id": "hub",
+        "question": "What is a hub?",
+        "answer": "A hub is a city team of young Cityzens. Each hub plans its own runs, collects air-quality and street-level data, and takes the evidence to local decision-makers. Thirteen cities are live today.",
+        "keywords": ["hub", "city team", "chapter"],
+        "cta": {"label": "See all hubs", "href": "/hubs"}
+      },
+      {
+        "id": "host",
+        "question": "How do I start a hub in my city?",
+        "answer": "If there’s no hub near you, you can apply to host one. Register with “Host a Hub” and the team will get in touch about training, equipment and next steps.",
+        "keywords": ["start hub", "host hub", "create hub", "open hub", "new hub", "no hub", "my city", "host"],
+        "cta": {"label": "Host a hub", "href": "/register?intent=host"}
+      },
+      {
+        "id": "cost",
+        "question": "Does it cost anything?",
+        "answer": "No. Taking part is free. Sensors and equipment are provided by the hub, and you don’t need anything beyond comfortable shoes.",
+        "keywords": ["cost", "free", "pay", "price", "fee", "money", "expensive"]
+      },
+      {
+        "id": "run",
+        "question": "What happens on a run?",
+        "answer": "You move through a planned route with your hub, carrying air-quality sensors and logging what you see on the street. Walking pace is welcome — it’s data collection, not a race.",
+        "keywords": ["run", "route", "pace", "distance", "walk", "fast", "training run"]
+      },
+      {
+        "id": "data",
+        "question": "Where can I see the data?",
+        "answer": "Every activation feeds our open data portal — routes, air-quality readings and street observations collected by young people on the ground.",
+        "keywords": ["data", "data portal", "readings", "results", "measurements", "portal", "air quality"],
+        "cta": {"label": "Open the data portal", "href": "/data"}
+      },
+      {
+        "id": "training",
+        "question": "Is there training?",
+        "answer": "Yes. Once you have an account, your dashboard has training tracks on physical activity, air quality, advocacy and run leadership. Completing them unlocks the Run Tracker and Run Leader roles.",
+        "keywords": ["training", "learn", "course", "certificate", "run leader", "level", "badge"],
+        "cta": {"label": "Create an account", "href": "/register"}
+      },
+      {
+        "id": "projects",
+        "question": "What are projects and activations?",
+        "answer": "Projects follow our precision advocacy cycle — from a question, through street activations and findings, into campaigns and conversations with decision-makers.",
+        "keywords": ["project", "activation", "campaign", "evidence", "advocacy", "cycle"],
+        "cta": {"label": "See projects", "href": "/projects"}
+      },
+      {
+        "id": "about",
+        "question": "Who is behind Cityzens?",
+        "answer": "Cityzens is an UrbanBetter initiative: an Africa-led movement using physical activity and citizen science to push for healthier, climate-resilient cities.",
+        "keywords": ["behind", "urbanbetter", "about", "organisation", "organization", "mission", "founded"],
+        "cta": {"label": "About us", "href": "/#about"}
+      },
+      {
+        "id": "partner",
+        "question": "Can my organisation partner with you?",
+        "answer": "We work with schools, universities, city departments, funders and media partners. Tell us about your organisation and the team will come back to you.",
+        "keywords": ["partner", "partnership", "sponsor", "collaborate", "funding", "school", "university", "press", "media"],
+        "handoff": true
+      },
+      {
+        "id": "contact",
+        "question": "How do I contact the team?",
+        "answer": "Leave your name, email and question and the Cityzens team will reply by email.",
+        "keywords": ["contact", "email", "speak", "talk", "human", "staff", "someone", "support", "phone"],
+        "handoff": true
+      }
+    ]
+  },
   "Dashboard": {
     "nav": {
       "dashboard": "Dashboard",
       "runs": "Runs & events",
       "training": "Training",
+      "blog": "Blog",
       "host": "Create a run",
       "approvals": "Approvals",
       "hubs": "Hubs & network",
@@ -257,10 +370,11 @@
       "invite": "Invite people",
       "data": "Data portal",
       "notifications": "Notifications",
+      "profile": "My profile",
       "settings": "Settings"
     },
     "roles": {
-      "cityzen": "Cityzen",
+      "runner": "Runner",
       "run-tracker": "Run Tracker",
       "run-leader": "Run Leader",
       "hub-coordinator": "Hub Coordinator",
@@ -281,6 +395,9 @@
     "participants": "participants",
     "stats": {
       "runsJoined": "Runs joined",
+      "totalKilometres": "KM collected",
+      "observationPoints": "Points collected",
+      "collected": "From joined runs",
       "training": "Trainings done",
       "thisYear": "This year",
       "level": "Current level",
@@ -337,7 +454,7 @@
       "runsTitle": "Join a run",
       "runsBody": "Discover nearby runs, manage your RSVPs and follow hosted runs.",
       "trainingTitle": "Training",
-      "trainingBody": "Follow the path from Cityzen to Run Tracker and Run Leader.",
+      "trainingBody": "Follow the path from Runner to Run Tracker and Run Leader.",
       "hostTitle": "Create a run",
       "hostBody": "Plan a safe run and submit it to your coordinator for approval.",
       "approvalsTitle": "Run approvals",
@@ -356,6 +473,10 @@
       "resourcesBody": "Templates, checklists and guides for leading runs and hubs.",
       "inviteTitle": "Invite people",
       "inviteBody": "Send an email invitation to join Cityzens.",
+      "blogTitle": "Blog",
+      "blogBody": "Stories, field notes and evidence from the Cityzens network.",
+      "profileTitle": "My profile",
+      "profileBody": "View your account and keep your contact and hub details up to date.",
       "notificationsTitle": "Notifications",
       "notificationsBody": "Updates from your runs, training, hub and staff work.",
       "settingsTitle": "Settings",
@@ -572,6 +693,22 @@
       "staffRoles": "Staff roles",
       "none": "None",
       "emailNotifications": "Email notifications"
+    },
+    "profile": {
+      "email": "Email",
+      "phone": "Phone number",
+      "gender": "Gender",
+      "country": "Country",
+      "selectGender": "Select gender",
+      "selectCountry": "Select country",
+      "selectHub": "Select hub",
+      "other": "Other",
+      "genders": {
+        "woman": "Woman",
+        "man": "Man",
+        "nonBinary": "Non-binary",
+        "preferNot": "Prefer not to say"
+      }
     }
   }
 }

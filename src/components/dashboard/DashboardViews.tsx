@@ -1,12 +1,13 @@
 'use client';
 
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
+import Image from 'next/image';
 import {
   Bell, Check, Download, MapPin, Network,
   ShieldCheck, Trophy, Upload, Users, UserRound,
 } from 'lucide-react';
 import {useTranslations} from 'next-intl';
-import type {Hub, SessionUser} from '@/data/types';
+import type {Hub, Post, SessionUser} from '@/data/types';
 import {
   DASHBOARD_RUNS,
   DEMO_PERSONAS,
@@ -16,6 +17,7 @@ import {
   RESOURCES,
 } from '@/data/dashboard';
 import {can} from '@/lib/permissions';
+import {readProfile, saveProfile, type Gender} from '@/lib/profile';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {Card, PageHeader, PrimaryButton, StatCard, StatusBadge} from './DashboardUI';
 
@@ -264,7 +266,7 @@ export function PeopleView({user}: {user: SessionUser}) {
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={Users} label={t('people.total')} value={String(people.length)} />
         <StatCard icon={Trophy} label={t('roles.run-leader')} value={String(people.filter((p) => p.earnedLevel === 'run-leader').length)} tone="cyan" />
-        <StatCard icon={UserRound} label={t('roles.cityzen')} value={String(people.filter((p) => p.earnedLevel === 'cityzen').length)} tone="navy" />
+        <StatCard icon={UserRound} label={t('roles.runner')} value={String(people.filter((p) => p.earnedLevel === 'runner').length)} tone="navy" />
       </div>
       <Card className="overflow-x-auto p-0">
         <table className="w-full min-w-[720px] text-left text-sm">
@@ -581,6 +583,118 @@ export function SettingsView({user, hubs}: {user: SessionUser; hubs: Hub[]}) {
               <input type="checkbox" defaultChecked />
             </label>
           </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function BlogView({posts}: {posts: Post[]}) {
+  const t = useTranslations('Dashboard');
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-7">
+      <PageHeader title={t('pages.blogTitle')} body={t('pages.blogBody')} />
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <article key={post.id} className="overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
+            <div className="relative aspect-[16/10] overflow-hidden bg-navy/5">
+              <Image src={post.image} alt="" fill className="object-cover transition duration-300 hover:scale-[1.02]" />
+            </div>
+            <div className="p-5">
+              <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{post.category}</p>
+              <h2 className="mt-2 text-lg font-semibold leading-snug text-navy">{post.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-navy/55">{post.excerpt}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PROFILE_GENDERS: Gender[] = ['woman', 'man', 'nonBinary', 'preferNot'];
+
+export function ProfileView({user, hubs}: {user: SessionUser; hubs: Hub[]}) {
+  const t = useTranslations('Dashboard');
+  const [phone, setPhone] = useState('');
+  const [gender, setGender] = useState<Gender | ''>('');
+  const [country, setCountry] = useState('');
+  const [hubId, setHubId] = useState(user.hubId ?? '');
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const profile = readProfile();
+    if (!profile) return;
+    setPhone(profile.phone);
+    setGender(profile.gender);
+    setCountry(profile.country);
+    setHubId(profile.hubId);
+  }, []);
+
+  const countries = useMemo(
+    () => [...new Set(hubs.map((hub) => hub.country))].sort((a, b) => a.localeCompare(b)),
+    [hubs],
+  );
+  const availableHubs = country ? hubs.filter((hub) => hub.country === country) : hubs;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-7">
+      <PageHeader title={t('pages.profileTitle')} body={t('pages.profileBody')} />
+      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+        <Card>
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange text-xl font-semibold text-white">
+            {user.initials}
+          </div>
+          <h2 className="mt-4 text-lg font-semibold text-navy">{user.name}</h2>
+          <p className="mt-1 text-sm text-navy/50">{user.email}</p>
+          <div className="mt-5 border-t border-navy/10 pt-5">
+            <p className="text-xs text-navy/45">{t('settings.earnedLevel')}</p>
+            <p className="mt-1 text-sm font-semibold text-navy">{t(`roles.${user.earnedLevel}`)}</p>
+          </div>
+        </Card>
+
+        <Card>
+          <form
+            className="space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!gender || !country || !hubId) return;
+              saveProfile({phone, gender, country, hubId});
+              setSaved(true);
+            }}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t('people.name')}><input className="input bg-navy/[0.03]" value={user.name} readOnly /></Field>
+              <Field label={t('profile.email')}><input className="input bg-navy/[0.03]" value={user.email} readOnly /></Field>
+            </div>
+            <Field label={t('profile.phone')}>
+              <input type="tel" className="input" value={phone} onChange={(event) => { setPhone(event.target.value); setSaved(false); }} required />
+            </Field>
+            <Field label={t('profile.gender')}>
+              <select className="input" value={gender} onChange={(event) => { setGender(event.target.value as Gender); setSaved(false); }} required>
+                <option value="" disabled>{t('profile.selectGender')}</option>
+                {PROFILE_GENDERS.map((value) => <option key={value} value={value}>{t(`profile.genders.${value}`)}</option>)}
+              </select>
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t('profile.country')}>
+                <select className="input" value={country} onChange={(event) => { setCountry(event.target.value); setHubId(''); setSaved(false); }} required>
+                  <option value="" disabled>{t('profile.selectCountry')}</option>
+                  {countries.map((value) => <option key={value} value={value}>{value}</option>)}
+                  <option value="other">{t('profile.other')}</option>
+                </select>
+              </Field>
+              <Field label={t('people.hub')}>
+                <select className="input" value={hubId} onChange={(event) => { setHubId(event.target.value); setSaved(false); }} required>
+                  <option value="" disabled>{t('profile.selectHub')}</option>
+                  {availableHubs.map((hub) => <option key={hub.id} value={hub.id}>{hub.name}</option>)}
+                  <option value="other">{t('profile.other')}</option>
+                </select>
+              </Field>
+            </div>
+            <PrimaryButton type="submit">{saved ? t('settings.saved') : t('actions.save')}</PrimaryButton>
+          </form>
         </Card>
       </div>
     </div>

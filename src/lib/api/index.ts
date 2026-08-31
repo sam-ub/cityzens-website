@@ -41,4 +41,8 @@ export type {
   ForgotPasswordRequest,
   ResetPasswordRequest,
   DetailResponse,
+  LeadershipStats,
+  HubOverviewStats,
+  NetworkOverviewStats,
+  UserStats,
 } from './types';

@@ -67,3 +67,32 @@ export type ResetPasswordRequest = {
 export type DetailResponse = {
   detail: string;
 };
+
+export type LeadershipStats = {
+  runs_created: number;
+  awaiting_approval: number;
+};
+
+export type HubOverviewStats = {
+  members: number;
+  pending_approvals: number;
+  upcoming_runs: number;
+};
+
+export type NetworkOverviewStats = {
+  people: number;
+  live_hubs: number;
+  coordinators: number;
+  media_tasks: number;
+};
+
+export type UserStats = {
+  role: string;
+  km_collected: number;
+  points_collected: number;
+  runs_joined: number;
+  training_completed: number | null;
+  leadership: LeadershipStats | null;
+  hub: HubOverviewStats | null;
+  network: NetworkOverviewStats | null;
+};

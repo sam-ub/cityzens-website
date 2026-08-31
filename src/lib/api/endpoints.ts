@@ -4,15 +4,13 @@
  * `config.ts`). Import these constants instead of writing path strings in
  * components.
  *
- * Status as of this writing: only `/health` and `/auth/*` are implemented.
- * `USERS`, `HUBS`, `RUNS`, `COMMS`, `MEDIA`, `AI` are routers mounted on the
- * backend with these prefixes but currently declare ZERO routes — every
- * path below those banners is a placeholder shape, calling any of them
- * returns 404 today. Do not wire them into UI yet.
+ * Status as of this writing: `/health`, `/auth/*`, `GET /users/me/stats`,
+ * `GET /runs`, and `GET /runs/{id}/readings` are implemented. `HUBS`,
+ * `COMMS`, `MEDIA`, `AI` still declare zero routes — calling them returns 404.
  *
- * There is no `/auth/me`, no `/users/me`, and no `/auth/logout` endpoint.
- * Logout will be a purely client-side token/cookie clear until the backend
- * adds token revocation.
+ * There is no `/auth/me`, no `/users/me` profile, and no `/auth/logout`
+ * endpoint. Logout is a client-side cookie clear until the backend adds
+ * token revocation.
  */
 
 export const HEALTH = '/health' as const;
@@ -27,15 +25,11 @@ export const AUTH = {
   googleCallback: '/auth/google/callback', // UNIMPLEMENTED — currently raises 501/500
 } as const;
 
-/**
- * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
- * but declares zero routes. Every path below is a placeholder shape; calling
- * one today returns 404.
- */
 export const USERS = {
-  me: '/users/me',
-  list: '/users',
-  role: (userId: number) => `/users/${userId}/role` as const,
+  me: '/users/me', // UNIMPLEMENTED
+  meStats: '/users/me/stats',
+  list: '/users', // UNIMPLEMENTED
+  role: (userId: number) => `/users/${userId}/role` as const, // UNIMPLEMENTED
 } as const;
 
 /**
@@ -49,16 +43,12 @@ export const HUBS = {
   members: (hubId: string) => `/hubs/${hubId}/members` as const,
 } as const;
 
-/**
- * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
- * but declares zero routes. Every path below is a placeholder shape; calling
- * one today returns 404.
- */
 export const RUNS = {
   list: '/runs',
-  byId: (runId: string) => `/runs/${runId}` as const,
-  join: (runId: string) => `/runs/${runId}/join` as const,
-  track: (runId: string) => `/runs/${runId}/track` as const,
+  byId: (runId: number) => `/runs/${runId}` as const,
+  readings: (runId: number) => `/runs/${runId}/readings` as const,
+  join: (runId: number) => `/runs/${runId}/join` as const, // UNIMPLEMENTED
+  track: (runId: number) => `/runs/${runId}/track` as const, // UNIMPLEMENTED
 } as const;
 
 /**
