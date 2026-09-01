@@ -2,6 +2,8 @@ import type {EarnedLevel, SessionUser, StaffRole} from '@/data/types';
 
 export type Capability =
   | 'create-run'
+  | 'create-project'
+  | 'view-projects'
   | 'approve-run'
   | 'manage-hubs'
   | 'manage-media'
@@ -16,6 +18,7 @@ export type Capability =
 export type NavKey =
   | 'dashboard'
   | 'runs'
+  | 'projects'
   | 'training'
   | 'blog'
   | 'host'
@@ -46,6 +49,10 @@ export function can(user: SessionUser, capability: Capability): boolean {
   switch (capability) {
     case 'create-run':
       return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor');
+    case 'create-project':
+      return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
+    case 'view-projects':
+      return hasLevel(user, 'run-tracker') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
     case 'approve-run':
       return hasStaffRole(user, 'hub-coordinator', 'supervisor');
     case 'manage-hubs':
@@ -70,7 +77,9 @@ export function can(user: SessionUser, capability: Capability): boolean {
 }
 
 export function navFor(user: SessionUser): NavKey[] {
-  const keys: NavKey[] = ['dashboard', 'runs', 'training', 'blog'];
+  const keys: NavKey[] = ['dashboard', 'runs'];
+  if (can(user, 'view-projects')) keys.push('projects');
+  keys.push('training', 'blog');
   if (can(user, 'create-run')) keys.push('host');
   if (can(user, 'approve-run')) keys.push('approvals');
   if (can(user, 'manage-hubs')) keys.push('hubs');

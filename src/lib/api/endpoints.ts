@@ -5,8 +5,10 @@
  * components.
  *
  * Status as of this writing: `/health`, `/auth/*`, `GET /users/me/stats`,
- * `GET /runs`, and `GET /runs/{id}/readings` are implemented. `HUBS`,
- * `COMMS`, `MEDIA`, `AI` still declare zero routes — calling them returns 404.
+ * the run/readings routes, and the project list/detail/create routes are
+ * implemented. Project image presigning is also implemented under `MEDIA`.
+ * `HUBS`, `COMMS`, and `AI` still declare zero routes —
+ * calling them returns 404.
  *
  * There is no `/auth/me`, no `/users/me` profile, and no `/auth/logout`
  * endpoint. Logout is a client-side cookie clear until the backend adds
@@ -51,6 +53,11 @@ export const RUNS = {
   track: (runId: number) => `/runs/${runId}/track` as const, // UNIMPLEMENTED
 } as const;
 
+export const PROJECTS = {
+  list: '/projects',
+  byId: (projectId: number) => `/projects/${projectId}` as const,
+} as const;
+
 /**
  * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
  * but declares zero routes. Every path below is a placeholder shape; calling
@@ -61,15 +68,11 @@ export const COMMS = {
   notify: '/comms/notify',
 } as const;
 
-/**
- * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
- * but declares zero routes. Every path below is a placeholder shape; calling
- * one today returns 404.
- */
 export const MEDIA = {
+  uploadProjectImage: '/media/project-images',
   presignUpload: '/media/presign-upload',
-  presignDownload: (key: string) => `/media/${key}/presign-download` as const,
-  byKey: (key: string) => `/media/${key}` as const,
+  presignDownload: (key: string) => `/media/${key}/presign-download` as const, // UNIMPLEMENTED
+  byKey: (key: string) => `/media/${key}` as const, // UNIMPLEMENTED
 } as const;
 
 /**
@@ -96,6 +99,7 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/users',
   '/hubs',
   '/runs',
+  '/projects',
   '/comms',
   '/media',
   '/ai',

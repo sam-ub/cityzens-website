@@ -96,3 +96,139 @@ export type UserStats = {
   hub: HubOverviewStats | null;
   network: NetworkOverviewStats | null;
 };
+
+export type ProjectStatus =
+  | 'draft'
+  | 'upcoming'
+  | 'live'
+  | 'completed'
+  | 'cancelled';
+
+export type ProjectStageStatus = 'upcoming' | 'live' | 'completed';
+
+export type ProjectActivationStatus =
+  | 'draft'
+  | 'pending'
+  | 'publish'
+  | 'published'
+  | 'approved'
+  | 'changes'
+  | 'completed'
+  | 'cancelled';
+
+export type ProjectHubReference = {
+  id: number;
+  name: string | null;
+  city: string | null;
+  country: string | null;
+};
+
+export type ProjectStagePicture = {
+  id: number;
+  url: string;
+  alt_text: string | null;
+  caption: string | null;
+  position: number;
+};
+
+export type ProjectStage = {
+  id: number;
+  name: string;
+  description: string | null;
+  position: number;
+  status: ProjectStageStatus;
+  start_date: string | null;
+  end_date: string | null;
+  pictures: ProjectStagePicture[];
+};
+
+export type ProjectPartner = {
+  id: number;
+  name: string;
+  role: string | null;
+  website_url: string | null;
+  logo_url: string | null;
+};
+
+export type ProjectActivation = {
+  id: number;
+  name: string;
+  description: string | null;
+  status: ProjectActivationStatus;
+  hub_id: number | null;
+  date: string | null;
+  location: string | null;
+};
+
+export type Project = {
+  id: number;
+  name: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  status: ProjectStatus;
+  created_by_id: number;
+  created_at: string;
+  updated_at: string;
+  hubs: ProjectHubReference[];
+  stages: ProjectStage[];
+  activations: ProjectActivation[];
+  partners: ProjectPartner[];
+};
+
+export type CreateProjectRequest = {
+  name: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  status: ProjectStatus;
+  hub_ids: number[];
+  stages: Array<{
+    name: string;
+    description?: string;
+    status: ProjectStageStatus;
+    start_date?: string;
+    end_date?: string;
+    pictures: Array<{
+      url: string;
+      alt_text?: string;
+      caption?: string;
+    }>;
+  }>;
+  activations: Array<{
+    name: string;
+    hub_id?: number;
+    description?: string;
+    date?: string;
+    location?: string;
+  }>;
+  partners: Array<{
+    name: string;
+    role?: string;
+    website_url?: string;
+    logo_url?: string;
+  }>;
+};
+
+export type PresignProjectImageRequest = {
+  file_name: string;
+  content_type: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
+  size_bytes: number;
+  project_name: string;
+  stage_name: string;
+  stage_position: number;
+};
+
+export type PresignProjectImageResponse = {
+  upload_method: 'POST';
+  upload_url: string;
+  upload_fields: Record<string, string>;
+  object_key: string;
+  file_url: string;
+  expires_in: number;
+};
+
+export type ProjectImageUploadResponse = {
+  object_key: string;
+  file_url: string;
+};
