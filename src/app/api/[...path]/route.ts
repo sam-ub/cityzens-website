@@ -97,7 +97,9 @@ async function handler(
       // browser, which breaks the redirect entirely.
       redirect: 'manual',
       cache: 'no-store',
-      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+      signal: AbortSignal.timeout(
+        upstreamPath === '/media/project-images' ? 90_000 : DEFAULT_TIMEOUT_MS,
+      ),
     });
   } catch (error) {
     // Never surface error.message/String(error) to the client — undici's
