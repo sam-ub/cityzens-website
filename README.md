@@ -102,7 +102,7 @@ only place role logic lives.
 | `public/posts/*.jpg` | Blog thumbnails |
 
 Until these exist the page renders with broken image slots. Drop in the
-exported SVG scenes as placeholders.
+exported SVG scenes as placeholders...
 
 ## Motion
 

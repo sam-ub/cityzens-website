@@ -1,7 +1,7 @@
 import {cookies} from 'next/headers';
 import {NextRequest} from 'next/server';
 import {ACCESS_TOKEN_COOKIE, BRIEF_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, resolveApiBase} from '@/lib/api/config';
-import {PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
+import {MEDIA, PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
 import {ApiError} from '@/lib/api/errors';
 
 /**
@@ -85,9 +85,11 @@ async function handler(
   // typings and is fragile with retries / next dev's request wrapping.
   // Revisit only when a streaming upload (e.g. /media) needs it.
   const body = hasBody ? await request.arrayBuffer() : undefined;
-  const timeoutMs = /\/brief\/(draft|export)$/.test(upstreamPath)
-    ? BRIEF_TIMEOUT_MS
-    : DEFAULT_TIMEOUT_MS;
+  // Gemini brief generation, PPTX export and multipart image uploads all
+  // routinely outlast the default timeout.
+  const slowUpstream =
+    /\/brief\/(draft|export)$/.test(upstreamPath) || upstreamPath === MEDIA.uploadProjectImage;
+  const timeoutMs = slowUpstream ? BRIEF_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
 
   let upstream: Response;
   try {

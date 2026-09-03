@@ -312,9 +312,30 @@ export type PeakReading = {
   air_quality: string | null;
 };
 
+export type SensorReadingPoint = {
+  time: string;
+  pm2_5: number;
+  latitude: number | null;
+  longitude: number | null;
+};
+
+export type SensorFacts = {
+  session_id: number;
+  name: string;
+  readings_count: number;
+  duration_minutes: number | null;
+  mean_pm2_5: number | null;
+  max_pm2_5: number | null;
+  min_pm2_5: number | null;
+  aqi_band: string | null;
+  readings: SensorReadingPoint[];
+  has_data: boolean;
+};
+
 export type AirQualityFacts = {
   sensor_count: number;
   sensor_names: string[];
+  sensors: SensorFacts[];
   readings_count: number;
   duration_minutes: number | null;
   mean_pm2_5: number | null;
@@ -325,6 +346,14 @@ export type AirQualityFacts = {
   has_data: boolean;
 };
 
+export type ObservationHighlight = {
+  root_id: number;
+  description: string | null;
+  image_url: string | null;
+  tags: string[];
+  spotted_at: string | null;
+};
+
 export type ObservationFacts = {
   total: number;
   positive_tags: TagCount[];
@@ -332,6 +361,8 @@ export type ObservationFacts = {
   types: TagCount[];
   snippets: string[];
   photo_urls: string[];
+  positive_highlights: ObservationHighlight[];
+  negative_highlights: ObservationHighlight[];
   has_data: boolean;
 };
 
@@ -339,6 +370,7 @@ export type BriefFacts = {
   run_id: number;
   run_name: string | null;
   run_description: string | null;
+  run_image: string | null;
   date: string | null;
   starting_time: string | null;
   city: string | null;
@@ -365,4 +397,140 @@ export type BriefNarrative = {
 export type BriefDraft = {
   facts: BriefFacts;
   narrative: BriefNarrative;
+};
+
+export type ProjectStatus =
+  | 'draft'
+  | 'upcoming'
+  | 'live'
+  | 'completed'
+  | 'cancelled';
+
+export type ProjectStageStatus = 'upcoming' | 'live' | 'completed';
+
+export type ProjectActivationStatus =
+  | 'draft'
+  | 'pending'
+  | 'publish'
+  | 'published'
+  | 'approved'
+  | 'changes'
+  | 'completed'
+  | 'cancelled';
+
+export type ProjectHubReference = {
+  id: number;
+  name: string | null;
+  city: string | null;
+  country: string | null;
+};
+
+export type ProjectStagePicture = {
+  id: number;
+  url: string;
+  alt_text: string | null;
+  caption: string | null;
+  position: number;
+};
+
+export type ProjectStage = {
+  id: number;
+  name: string;
+  description: string | null;
+  position: number;
+  status: ProjectStageStatus;
+  start_date: string | null;
+  end_date: string | null;
+  pictures: ProjectStagePicture[];
+};
+
+export type ProjectPartner = {
+  id: number;
+  name: string;
+  role: string | null;
+  website_url: string | null;
+  logo_url: string | null;
+};
+
+export type ProjectActivation = {
+  id: number;
+  name: string;
+  description: string | null;
+  status: ProjectActivationStatus;
+  hub_id: number | null;
+  date: string | null;
+  location: string | null;
+};
+
+export type Project = {
+  id: number;
+  name: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  status: ProjectStatus;
+  created_by_id: number;
+  created_at: string;
+  updated_at: string;
+  hubs: ProjectHubReference[];
+  stages: ProjectStage[];
+  activations: ProjectActivation[];
+  partners: ProjectPartner[];
+};
+
+export type CreateProjectRequest = {
+  name: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  status: ProjectStatus;
+  hub_ids: number[];
+  stages: Array<{
+    name: string;
+    description?: string;
+    status: ProjectStageStatus;
+    start_date?: string;
+    end_date?: string;
+    pictures: Array<{
+      url: string;
+      alt_text?: string;
+      caption?: string;
+    }>;
+  }>;
+  activations: Array<{
+    name: string;
+    hub_id?: number;
+    description?: string;
+    date?: string;
+    location?: string;
+  }>;
+  partners: Array<{
+    name: string;
+    role?: string;
+    website_url?: string;
+    logo_url?: string;
+  }>;
+};
+
+export type PresignProjectImageRequest = {
+  file_name: string;
+  content_type: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
+  size_bytes: number;
+  project_name: string;
+  stage_name: string;
+  stage_position: number;
+};
+
+export type PresignProjectImageResponse = {
+  upload_method: 'POST';
+  upload_url: string;
+  upload_fields: Record<string, string>;
+  object_key: string;
+  file_url: string;
+  expires_in: number;
+};
+
+export type ProjectImageUploadResponse = {
+  object_key: string;
+  file_url: string;
 };

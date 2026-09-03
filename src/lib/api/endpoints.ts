@@ -4,7 +4,8 @@
  * `config.ts`). Import these constants instead of writing path strings in
  * components.
  *
- * Keep paths here in sync with the FastAPI routers.
+ * Keep paths here in sync with the FastAPI routers. Paths the backend does
+ * not serve yet are marked `// UNIMPLEMENTED` inline.
  *
  * There is no `/auth/me`, no `/users/me` profile, and no `/auth/logout`
  * endpoint. Logout is a client-side cookie clear until the backend adds
@@ -58,6 +59,11 @@ export const RUNS = {
   briefExport: (runId: number) => `/runs/${runId}/brief/export` as const,
 } as const;
 
+export const PROJECTS = {
+  list: '/projects',
+  byId: (projectId: number) => `/projects/${projectId}` as const,
+} as const;
+
 /**
  * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
  * but declares zero routes. Every path below is a placeholder shape; calling
@@ -70,13 +76,10 @@ export const COMMS = {
 
 export const MEDIA = {
   runImages: '/media/run-images',
+  uploadProjectImage: '/media/project-images',
   presignUpload: '/media/presign-upload',
-  presignDownload: (key: string) => `/media/${key}/presign-download` as const,
-  byKey: (key: string) => `/media/${key}` as const,
-} as const;
-
-export const PROJECTS = {
-  list: '/projects',
+  presignDownload: (key: string) => `/media/${key}/presign-download` as const, // UNIMPLEMENTED
+  byKey: (key: string) => `/media/${key}` as const, // UNIMPLEMENTED
 } as const;
 
 /**
@@ -103,8 +106,8 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/users',
   '/hubs',
   '/runs',
+  '/projects',
   '/comms',
   '/media',
-  '/projects',
   '/ai',
 ] as const;
