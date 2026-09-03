@@ -55,6 +55,8 @@ export const REFRESH_TOKEN_COOKIE = 'cityzens-refresh-token';
 export const SESSION_USER_COOKIE = 'cityzens-user';
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
+/** Gemini draft + PPTX export can outlast the default proxy timeout. */
+export const BRIEF_TIMEOUT_MS = 90_000;
 
 /**
  * Cookie maxAge fallbacks if a token's `exp` claim can't be read (see

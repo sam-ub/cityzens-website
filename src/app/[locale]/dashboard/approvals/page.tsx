@@ -7,5 +7,5 @@ export default async function Page({params}: {params: Promise<{locale: string}>}
   const locale = (await params).locale as Locale;
   const user = await getSession();
   if (!user || !can(user, 'approve-run')) redirect({href: '/dashboard', locale});
-  return <ApprovalsView />;
+  return <ApprovalsView user={user!} />;
 }

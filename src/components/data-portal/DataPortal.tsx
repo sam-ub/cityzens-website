@@ -1,39 +1,78 @@
 'use client';
 
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import './data-portal.css';
-import {initDataPortal} from './initPortal';
+import {initDataPortal, type DataPortalController} from './initPortal';
 
-export function DataPortal() {
+type DataPortalProps = {
+  /** Null until the filter bar's Submit button applies a run. */
+  runId: number | null;
+};
+
+type PortalStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+/**
+ * The dashboard shell is mounted once and kept alive across run changes: the
+ * map animates from its zoomed-out idle view into the selected run, which it
+ * couldn't do if a new run remounted Leaflet from scratch.
+ */
+export function DataPortal({runId}: DataPortalProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const portalRef = useRef<Promise<DataPortalController> | null>(null);
+  const [status, setStatus] = useState<PortalStatus>('idle');
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
-    const controller = new AbortController();
-    let cleanup: (() => void) | undefined;
-
-    void (async () => {
-      const destroy = await initDataPortal(root, controller.signal);
-      if (controller.signal.aborted) {
-        destroy();
-        return;
-      }
-      cleanup = destroy;
-    })();
+    const abort = new AbortController();
+    const portal = initDataPortal(root, abort.signal);
+    portalRef.current = portal;
 
     return () => {
-      controller.abort();
-      cleanup?.();
+      abort.abort();
+      portalRef.current = null;
+      void portal.then((controller) => controller.destroy()).catch(() => {});
     };
   }, []);
 
+  useEffect(() => {
+    const portal = portalRef.current;
+    if (!portal) return;
+
+    let cancelled = false;
+    setStatus(runId == null ? 'idle' : 'loading');
+
+    void (async () => {
+      try {
+        const controller = await portal;
+        if (cancelled) return;
+        if (runId == null) {
+          controller.reset();
+          return;
+        }
+        await controller.loadRun(runId);
+        if (!cancelled) setStatus('ready');
+      } catch (error) {
+        if (cancelled) return;
+        console.error('[data-portal] failed to load run', runId, error);
+        setStatus('error');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [runId]);
+
   return (
-    <div className="data-portal" ref={rootRef}>
+    <div
+      className={`data-portal${status === 'ready' ? '' : ' is-dimmed'}`}
+      ref={rootRef}
+    >
       <div className="dash">
         <div className="panel kpi">
           <div className="k-label">Avg PM2.5</div>
@@ -122,6 +161,13 @@ export function DataPortal() {
                 </svg>
               </button>
               <div className="mf-body" id="mapFilterBody" />
+            </div>
+            <div className="sensor-legend" id="sensorLegend" hidden>
+              <div className="sl-head" id="sensorLegendTitle">
+                AirBeam sensors
+              </div>
+              <div className="sl-body" id="sensorLegendBody" />
+              <div className="sl-note">One sensor shown at a time</div>
             </div>
           </div>
         </section>
@@ -212,6 +258,35 @@ export function DataPortal() {
           </div>
         </section>
       </div>
+
+      {status === 'ready' ? null : (
+        <div className="portal-overlay" role="status" aria-live="polite">
+          <div className="po-card">
+            {status === 'loading' ? (
+              <>
+                <span className="po-spinner" aria-hidden />
+                <h2>Loading run data…</h2>
+                <p>Fetching air quality readings and app observations.</p>
+              </>
+            ) : status === 'error' ? (
+              <>
+                <h2>This run could not be loaded</h2>
+                <p>
+                  Check that the backend is running, then submit the run again.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>Select a run to view data summary</h2>
+                <p>
+                  Use the filters on the left to choose a hub, year, and run.
+                  The air quality and livability summary will appear here.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

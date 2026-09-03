@@ -30,24 +30,24 @@ export type {Capability, NavKey} from './permissions';
  */
 
 /**
- * Best-effort mapping from the backend's single `role` string to the
- * frontend's `{earnedLevel, staffRoles[]}` shape. The backend also has
- * independent runner/run_tracker/run_leader booleans and a
- * chosen_cityzens_hub field in its DB, but UserOut exposes none of them —
- * so `hubId` below is always null for a real session until that lands.
+ * Mapping from the backend's role and canonical hub id to the UI session.
  */
-const ROLE_MAP: Record<string, {earnedLevel: EarnedLevel; staffRoles: StaffRole[]}> = {
-  runner: {earnedLevel: 'runner', staffRoles: []},
-  run_tracker: {earnedLevel: 'run-tracker', staffRoles: []},
-  run_leader: {earnedLevel: 'run-leader', staffRoles: []},
-  hub_coordinator: {earnedLevel: 'run-leader', staffRoles: ['hub-coordinator']},
-  hub_supervisor: {earnedLevel: 'run-leader', staffRoles: ['supervisor']},
-  comms: {earnedLevel: 'run-tracker', staffRoles: ['comms']},
-  admin: {earnedLevel: 'run-leader', staffRoles: ['admin']},
+const STAFF_ROLE_MAP: Record<string, StaffRole[]> = {
+  runner: [],
+  run_tracker: [],
+  run_leader: [],
+  hub_coordinator: ['hub-coordinator'],
+  hub_supervisor: ['supervisor'],
+  comms: ['comms'],
+  admin: ['admin'],
 };
 
 function mapUserOutToSessionUser(user: UserOut): SessionUser {
-  const mapping = ROLE_MAP[user.role] ?? {earnedLevel: 'runner' as const, staffRoles: [] as StaffRole[]};
+  const earnedLevel: EarnedLevel = user.run_leader
+    ? 'run-leader'
+    : user.run_tracker
+      ? 'run-tracker'
+      : 'runner';
   const initials =
     `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase() || '?';
 
@@ -56,9 +56,9 @@ function mapUserOutToSessionUser(user: UserOut): SessionUser {
     name: `${user.first_name} ${user.last_name}`.trim(),
     email: user.email,
     initials,
-    earnedLevel: mapping.earnedLevel,
-    staffRoles: mapping.staffRoles,
-    hubId: null,
+    earnedLevel,
+    staffRoles: STAFF_ROLE_MAP[user.role] ?? [],
+    hubId: user.hub_id == null ? null : String(user.hub_id),
   };
 }
 

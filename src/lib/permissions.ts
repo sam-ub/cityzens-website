@@ -18,7 +18,6 @@ export type NavKey =
   | 'runs'
   | 'training'
   | 'blog'
-  | 'host'
   | 'approvals'
   | 'hubs'
   | 'media'
@@ -71,7 +70,6 @@ export function can(user: SessionUser, capability: Capability): boolean {
 
 export function navFor(user: SessionUser): NavKey[] {
   const keys: NavKey[] = ['dashboard', 'runs', 'training', 'blog'];
-  if (can(user, 'create-run')) keys.push('host');
   if (can(user, 'approve-run')) keys.push('approvals');
   if (can(user, 'manage-hubs')) keys.push('hubs');
   if (can(user, 'manage-media')) keys.push('media');

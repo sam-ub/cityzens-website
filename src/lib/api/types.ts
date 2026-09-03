@@ -5,12 +5,7 @@
  * camelCase mapping layer. There are no callers yet to justify one; add a
  * mapping layer only once real conversion work needs it.
  *
- * `UserOut` is NOT the same shape as `SessionUser` in `@/data/types` — that
- * type carries `earnedLevel`, `staffRoles[]`, and `hubId`, none of which
- * `UserOut` exposes (the backend has a single `role` string plus separate
- * `runner`/`run_tracker`/`run_leader` booleans that aren't in this response
- * at all, and no hub membership field). Reconciling the two is work for the
- * pass that actually wires up auth, not this scaffolding.
+ * `UserOut` is mapped to the UI's `SessionUser` at the session boundary.
  */
 
 export type UserOut = {
@@ -19,6 +14,11 @@ export type UserOut = {
   last_name: string;
   email: string;
   role: string;
+  hub_id: number | null;
+  whatsapp_number: string | null;
+  runner: boolean;
+  run_tracker: boolean;
+  run_leader: boolean;
   is_active: boolean;
   is_verified: boolean;
 };
@@ -95,4 +95,274 @@ export type UserStats = {
   leadership: LeadershipStats | null;
   hub: HubOverviewStats | null;
   network: NetworkOverviewStats | null;
+};
+
+export type RunOut = {
+  id: number;
+  run_name: string | null;
+  run_description: string | null;
+  run_distance: number | null;
+  route?: GeoJsonRoute | null;
+  /** ISO date, `YYYY-MM-DD`. */
+  date: string | null;
+  starting_time: string | null;
+  city: string | null;
+  country: string | null;
+  starting_address: string | null;
+  end_address: string | null;
+  hub_ref_id: number | null;
+  hub_name?: string | null;
+  organiser_id: number | null;
+  organiser_email_address?: string | null;
+  cct_status: string | null;
+  run_image?: string | null;
+  project_id?: number | null;
+  whatsapp_group_chat_link?: string | null;
+  participant_count?: number;
+  is_joined?: boolean;
+};
+
+export type GeoJsonLineString = {
+  type: 'Feature';
+  properties: Record<string, unknown>;
+  geometry: {type: 'LineString'; coordinates: Array<[number, number]>};
+};
+
+export type GeoJsonRoute =
+  | GeoJsonLineString
+  | {type: 'LineString'; coordinates: Array<[number, number]>};
+
+export type RunWrite = {
+  run_name: string;
+  description: string;
+  image_url: string;
+  date: string;
+  start_time: string;
+  starting_address: string;
+  country: string;
+  hub_ref_id: number;
+  project_id?: number;
+  whatsapp_link?: string;
+  route: GeoJsonLineString;
+};
+
+export type HubOut = {
+  id?: number;
+  _id?: number;
+  name?: string | null;
+  hub_name?: string | null;
+  hub_city?: string | null;
+  city?: string | null;
+  country?: string | null;
+};
+
+export type ProjectOut = {
+  id: number;
+  name?: string | null;
+  project_name?: string | null;
+  title?: string | null;
+};
+
+export type UserListOut = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  whatsapp_number: string | null;
+  hub_id: number | null;
+  role: string;
+  runner: boolean;
+  run_tracker: boolean;
+  run_leader: boolean;
+};
+
+export type PeopleSummary = {
+  total: number;
+  runners: number;
+  run_trackers: number;
+  run_leaders: number;
+};
+
+export type BookingOut = {
+  id: number;
+  run_id: number | null;
+  runner_id: number | null;
+  runner_first_name: string | null;
+  runner_last_name: string | null;
+  runner_shirt_size: string | null;
+  email_address: string | null;
+  whatsapp_number: string | null;
+};
+
+export type RunParticipantInput = {
+  user_id: number;
+  shirt_size?: string;
+  whatsapp_number?: string;
+};
+
+export type RunInvitationOut = {
+  token?: string;
+  email?: string;
+  detail?: string;
+};
+
+export type RunInvitationDetails = {
+  email: string;
+  run: RunOut;
+  accepted?: boolean;
+  expires_at?: string | null;
+};
+
+export type MediaUploadOut = {
+  file_url?: string;
+  object_key?: string;
+  url?: string;
+  key?: string;
+  image_url?: string;
+};
+
+export type DeviceOut = {
+  sensor_package_name: string;
+  city: string | null;
+  hub_id: number | null;
+};
+
+export type ReadingOut = {
+  time: string;
+  latitude: number | null;
+  longitude: number | null;
+  pm2_5: number | null;
+  pm10: number | null;
+  pm1: number | null;
+  rh: number | null;
+  f: number | null;
+  pm2_5_airquality: string | null;
+};
+
+export type SessionReadingsOut = {
+  id: number;
+  title: string | null;
+  start_time_local: string | null;
+  end_time_local: string | null;
+  city: string | null;
+  sensor_package_name: string | null;
+  sensor_name: string | null;
+  measurements_count: number | null;
+  pm2_5_average_value: number | null;
+  pm10_average_value: number | null;
+  pm1_average_value: number | null;
+  device: DeviceOut | null;
+  readings: ReadingOut[];
+};
+
+/**
+ * `readings_total` counts every measurement across the run's sessions, not
+ * the number returned. Pass `per_session` to get an evenly spaced sample from
+ * each session instead of one `limit`/`offset` page shared across all of them
+ * — a shared page is spent on whichever sensors started first, leaving the
+ * rest empty.
+ */
+export type RunReadingsOut = {
+  run_id: number;
+  sessions: SessionReadingsOut[];
+  readings_total: number;
+  readings_returned: number;
+  limit: number;
+  offset: number;
+  per_session: number | null;
+};
+
+/**
+ * `positive_features_spot` / `negative_features_spot` come straight from
+ * Spotteron as Postgres array literals (`{Traffic,Waste management}`), not
+ * JSON arrays.
+ */
+export type ObservationOut = {
+  root_id: number;
+  spotted_at: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  city: string | null;
+  description: string | null;
+  image: string | null;
+  images_path: string[] | null;
+  positive_features_spot: string | null;
+  negative_features_spot: string | null;
+  observation_type_on_the_move: string | null;
+};
+
+export type RunObservationsOut = {
+  run_id: number;
+  observations: ObservationOut[];
+  observations_total: number;
+  limit: number;
+  offset: number;
+};
+
+export type TagCount = {
+  label: string;
+  count: number;
+};
+
+export type PeakReading = {
+  pm2_5: number;
+  time: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  air_quality: string | null;
+};
+
+export type AirQualityFacts = {
+  sensor_count: number;
+  sensor_names: string[];
+  readings_count: number;
+  duration_minutes: number | null;
+  mean_pm2_5: number | null;
+  max_pm2_5: number | null;
+  min_pm2_5: number | null;
+  aqi_band: string | null;
+  peak: PeakReading | null;
+  has_data: boolean;
+};
+
+export type ObservationFacts = {
+  total: number;
+  positive_tags: TagCount[];
+  negative_tags: TagCount[];
+  types: TagCount[];
+  snippets: string[];
+  photo_urls: string[];
+  has_data: boolean;
+};
+
+export type BriefFacts = {
+  run_id: number;
+  run_name: string | null;
+  run_description: string | null;
+  date: string | null;
+  starting_time: string | null;
+  city: string | null;
+  country: string | null;
+  starting_address: string | null;
+  hub_name: string | null;
+  project_name: string | null;
+  organiser_name: string | null;
+  distance_km: number | null;
+  participant_count: number;
+  air_quality: AirQualityFacts;
+  observations: ObservationFacts;
+};
+
+export type BriefNarrative = {
+  headline: string;
+  what_we_did: string;
+  findings: string[];
+  lived_experience: string;
+  recommendations: string[];
+  ask: string;
+};
+
+export type BriefDraft = {
+  facts: BriefFacts;
+  narrative: BriefNarrative;
 };

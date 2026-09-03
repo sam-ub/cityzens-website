@@ -1,10 +1,16 @@
 /**
- * Mock run catalogue for the data portal filter UI.
- * Every option currently resolves to the Pretoria activation dataset;
- * swap `activationKey` / data paths when the backend is ready.
+ * Turns the backend's `GET /runs` list into the hub / year / run options the
+ * data portal filter bar offers.
+ *
+ * There is no hubs endpoint yet, so hubs are derived from `runs.city` —
+ * matching how the backend links a run to a hub (`runs.city` -> `hubs.hub_city`).
+ * Runs with no city or no date still get an option rather than silently
+ * disappearing from the catalogue.
  */
+import type {RunOut} from '@/lib/api';
 
-export type PortalActivationKey = 'pretoria-2026-07-13';
+export const UNASSIGNED_HUB = 'unassigned';
+export const UNDATED_YEAR = 'undated';
 
 export type PortalHubOption = {
   id: string;
@@ -12,84 +18,102 @@ export type PortalHubOption = {
 };
 
 export type PortalRunOption = {
-  id: string;
+  id: number;
   label: string;
   hubId: string;
   year: string;
   dateLabel: string;
-  /** Which packaged dataset to load — all mock rows point at Pretoria for now. */
-  activationKey: PortalActivationKey;
 };
 
-export const PORTAL_HUBS: PortalHubOption[] = [
-  {id: 'pretoria', label: 'Pretoria'},
-  {id: 'lagos', label: 'Lagos'},
-  {id: 'accra', label: 'Accra'},
-  {id: 'nairobi', label: 'Nairobi'},
-  {id: 'johannesburg', label: 'Johannesburg'},
-  {id: 'cape-town', label: 'Cape Town'},
-];
+export type PortalCatalogue = {
+  hubs: PortalHubOption[];
+  years: string[];
+  runs: PortalRunOption[];
+};
 
-export const PORTAL_YEARS = ['2026', '2025', '2024'] as const;
-
-export const PORTAL_RUNS: PortalRunOption[] = [
-  {
-    id: 'pretoria-acaf-20260713',
-    label: 'Africa Clean Air Forum run',
-    hubId: 'pretoria',
-    year: '2026',
-    dateLabel: '13 Jul 2026',
-    activationKey: 'pretoria-2026-07-13',
-  },
-  {
-    id: 'lagos-lekki-demo',
-    label: 'Lekki morning sensor walk',
-    hubId: 'lagos',
-    year: '2026',
-    dateLabel: 'Demo run',
-    activationKey: 'pretoria-2026-07-13',
-  },
-  {
-    id: 'accra-osu-demo',
-    label: 'Osu–Jamestown air walk',
-    hubId: 'accra',
-    year: '2026',
-    dateLabel: 'Demo run',
-    activationKey: 'pretoria-2026-07-13',
-  },
-  {
-    id: 'nairobi-cbd-demo',
-    label: 'CBD active-mobility loop',
-    hubId: 'nairobi',
-    year: '2025',
-    dateLabel: 'Demo run',
-    activationKey: 'pretoria-2026-07-13',
-  },
-  {
-    id: 'jhb-inner-demo',
-    label: 'Inner-city livability circuit',
-    hubId: 'johannesburg',
-    year: '2025',
-    dateLabel: 'Demo run',
-    activationKey: 'pretoria-2026-07-13',
-  },
-  {
-    id: 'cpt-sea-point-demo',
-    label: 'Sea Point coastal walk',
-    hubId: 'cape-town',
-    year: '2024',
-    dateLabel: 'Demo run',
-    activationKey: 'pretoria-2026-07-13',
-  },
-];
-
-export const DEFAULT_PORTAL_HUB = 'pretoria';
-export const DEFAULT_PORTAL_YEAR = '2026';
-
-export function runsForFilters(hubId: string, year: string): PortalRunOption[] {
-  return PORTAL_RUNS.filter((run) => run.hubId === hubId && run.year === year);
+function titleCaseCity(city: string): string {
+  return city
+    .split(/\s+/)
+    .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : word))
+    .join(' ');
 }
 
-export function getPortalRun(id: string): PortalRunOption | undefined {
-  return PORTAL_RUNS.find((run) => run.id === id);
+function formatDateLabel(date: string | null): string {
+  if (!date) return 'No date';
+  // Parsed as local midnight, not UTC — `new Date('2026-07-13')` is UTC and
+  // renders as the 12th anywhere west of Greenwich.
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function toRunOption(run: RunOut): PortalRunOption {
+  const city = run.city?.trim() ?? '';
+  const dateLabel = formatDateLabel(run.date);
+  const name = run.run_name?.trim();
+  return {
+    id: run.id,
+    label: name ? `${name} · ${dateLabel}` : `Run ${run.id} · ${dateLabel}`,
+    hubId: city ? city.toLowerCase() : UNASSIGNED_HUB,
+    year: run.date?.slice(0, 4) || UNDATED_YEAR,
+    dateLabel,
+  };
+}
+
+export function buildPortalCatalogue(runs: RunOut[]): PortalCatalogue {
+  const hubLabels = new Map<string, string>();
+  const years = new Set<string>();
+
+  const options = runs.map((run) => {
+    const option = toRunOption(run);
+    if (!hubLabels.has(option.hubId)) {
+      hubLabels.set(
+        option.hubId,
+        option.hubId === UNASSIGNED_HUB
+          ? 'Unassigned'
+          : titleCaseCity(run.city?.trim() ?? option.hubId),
+      );
+    }
+    years.add(option.year);
+    return option;
+  });
+
+  const hubs = [...hubLabels.entries()]
+    .map(([id, label]) => ({id, label}))
+    .sort((a, b) => {
+      if (a.id === UNASSIGNED_HUB) return 1;
+      if (b.id === UNASSIGNED_HUB) return -1;
+      return a.label.localeCompare(b.label);
+    });
+
+  const sortedYears = [...years].sort((a, b) => {
+    if (a === UNDATED_YEAR) return 1;
+    if (b === UNDATED_YEAR) return -1;
+    return b.localeCompare(a);
+  });
+
+  return {hubs, years: sortedYears, runs: options};
+}
+
+export function runsForFilters(
+  catalogue: PortalCatalogue,
+  hubId: string,
+  year: string,
+): PortalRunOption[] {
+  return catalogue.runs.filter((run) => run.hubId === hubId && run.year === year);
+}
+
+/** The first year that actually has runs for a hub, so switching hub isn't a dead end. */
+export function firstYearWithRuns(
+  catalogue: PortalCatalogue,
+  hubId: string,
+): string {
+  const match = catalogue.years.find(
+    (year) => runsForFilters(catalogue, hubId, year).length > 0,
+  );
+  return match ?? catalogue.years[0] ?? '';
 }

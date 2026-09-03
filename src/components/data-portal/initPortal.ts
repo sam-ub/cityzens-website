@@ -1,10 +1,19 @@
 import type {Chart as ChartType, ChartConfiguration, Plugin} from 'chart.js';
 import type {
   LatLngExpression,
+  LatLngTuple,
+  LayerGroup,
   Map as LeafletMap,
   Marker,
   MarkerClusterGroup,
 } from 'leaflet';
+import {apiFetch, RUNS} from '@/lib/api';
+import type {
+  ObservationOut,
+  RunObservationsOut,
+  RunReadingsOut,
+  SessionReadingsOut,
+} from '@/lib/api';
 
 type AqiBand = {
   min: number;
@@ -31,7 +40,10 @@ type Session = {
   pts: Array<{t: number; lat: number; lon: number; pm: number}>;
   track: Array<[number, number]>;
   dist: number;
+  /** Points actually plotted, after sampling. */
   count: number;
+  /** Readings the sensor recorded, before sampling. */
+  total: number;
   id?: string;
 };
 
@@ -40,32 +52,68 @@ type SpotMarkerOptions = {
   spotKey?: string;
 };
 
+type ChartScales = NonNullable<ChartConfiguration<'line'>['options']>['scales'];
+
+/** A sensor's chart series: x is epoch ms, y is PM2.5. */
+type SensorSeries = {
+  label: string;
+  color: string;
+  points: Array<{x: number; y: number}>;
+};
+
+/** One AirBeam in the run: its map layer and its chart colour. */
+type SensorView = {
+  label: string;
+  color: string;
+  session: Session;
+  layer: LayerGroup;
+  bounds: Array<[number, number]>;
+};
+
+/**
+ * Drives the dashboard after the map/chart shell is built. `loadRun` is what
+ * the Submit button ultimately triggers — the portal renders empty and
+ * zoomed out until then.
+ */
+export type DataPortalController = {
+  loadRun: (runId: number) => Promise<void>;
+  /** Empty the dashboard and pull the map back out to the idle view. */
+  reset: () => void;
+  destroy: () => void;
+};
+
 const AQI_BANDS: AqiBand[] = [
-  {min: 0, max: 9.0, label: 'Good', fill: 'rgba(38,166,91,0.24)', bar: '#2EA35B', text: '#1F7A44'},
-  {min: 9.0, max: 35.4, label: 'Moderate', fill: 'rgba(232,196,42,0.26)', bar: '#E3C42A', text: '#9C7E08'},
-  {min: 35.4, max: 55.4, label: 'Unhealthy (SG)', fill: 'rgba(230,138,42,0.26)', bar: '#E68A2A', text: '#C06A15'},
-  {min: 55.4, max: 125.4, label: 'Unhealthy', fill: 'rgba(220,59,42,0.26)', bar: '#DC3B2A', text: '#B42E1F'},
-  {min: 125.4, max: 1e4, label: 'Very Unhealthy', fill: 'rgba(255, 0, 0,0.26)', bar: '#FF0000', text: '#6A2378'},
+  {min: 0, max: 12.0, label: 'Good', fill: 'rgba(46,163,91,0.24)', bar: '#2EA35B', text: '#5ED0A0'},
+  {min: 12.0, max: 35.4, label: 'Moderate', fill: 'rgba(227,196,42,0.25)', bar: '#E3C42A', text: '#F4C86A'},
+  {min: 35.4, max: 55.4, label: 'Unhealthy for Sensitive Groups', fill: 'rgba(230,138,42,0.25)', bar: '#E68A2A', text: '#F0A653'},
+  {min: 55.4, max: 150.4, label: 'Unhealthy', fill: 'rgba(220,59,42,0.25)', bar: '#DC3B2A', text: '#FF7B72'},
+  {min: 150.4, max: 250.4, label: 'Very Unhealthy', fill: 'rgba(148,72,180,0.25)', bar: '#9448B4', text: '#D69AEF'},
+  {min: 250.4, max: Number.POSITIVE_INFINITY, label: 'Hazardous', fill: 'rgba(126,31,45,0.3)', bar: '#7E1F2D', text: '#FF9BAA'},
 ];
 
-const GAUGE_MAX = 60;
+const GAUGE_MAX = 300;
 const UNNTAGGED_LABEL = '(Untagged)';
-const GAUGE_TICKS = [0, 9, 35, 55];
-const AIRBEAM_FILES = [
-  '/data/africa_clean_air_forum_pretoria_run_1968451__20260713-609362-kikvvf.csv',
-];
-const SPOTS_FILE = '/data/urbanbetter_spots_20260713124805.csv';
-const SPOTS_FILTER = {
-  datePrefix: '2026-07-13',
-  minLat: -25.8,
-  maxLat: -25.7,
-  minLon: 28.22,
-  maxLon: 28.3,
-};
-const MIN_ROWS = 100;
-const CHART_Y_MAX = 150;
+const GAUGE_TICKS = [0, 12, 35, 55, 150, 250, 300];
+const CHART_Y_MAX = 300;
 const SENSOR_COLORS = ['#E8593C', '#1F5C3F', '#3B6EA5', '#D69A2D', '#8E44AD', '#127475', '#B5651D'];
 const POPUP_GROUP_M = 80;
+/** Window used to line sensors up for the mean and spread figures. */
+const STATS_BUCKET_MS = 30_000;
+/** How far the tooltip will reach for another sensor's reading at that moment. */
+const TOOLTIP_MATCH_MS = 60_000;
+
+/** Where the map rests before a run is submitted — the whole hub network in frame. */
+const IDLE_VIEW: {center: LatLngTuple; zoom: number} = {center: [2, 18], zoom: 3};
+const RUN_FLY_SECONDS = 1.5;
+/**
+ * Per sensor, not per run: a run can carry 11 AirBeams and 23k readings, and
+ * a shared page would leave most sensors empty. Sampling each session keeps
+ * every sensor on the chart at a payload the browser can plot.
+ */
+const READINGS_PER_SENSOR = 750;
+const OBSERVATIONS_LIMIT = 2000;
+/** Spotteron stores media as a bare path; this is the CDN prefix that serves it. */
+const SPOTTERON_MEDIA_BASE = 'https://dl.spotteron.com/m/s/';
 
 function aqiCategory(v: number) {
   for (const b of AQI_BANDS) {
@@ -111,135 +159,245 @@ const fmtHM = (ms: number) => {
 
 const isNum = (v: unknown): v is number => Number.isFinite(v);
 
-function parseCSV(text: string, delim: string) {
-  const rows: string[][] = [];
-  let field = '';
-  let row: string[] = [];
-  let q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else q = false;
-      } else field += c;
-    } else if (c === '"') q = true;
-    else if (c === delim) {
-      row.push(field);
-      field = '';
-    } else if (c === '\n') {
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-    } else if (c !== '\r') field += c;
-  }
-  if (field.length || row.length) {
-    row.push(field);
-    rows.push(row);
-  }
-  if (rows.length < 2) return [] as Record<string, string>[];
-  const header = rows[0].map((h) => h.trim());
-  return rows
-    .slice(1)
-    .filter((r) => r.length > 1)
-    .map((r) => {
-      const o: Record<string, string> = {};
-      header.forEach((h, idx) => {
-        o[h] = (r[idx] || '').trim();
-      });
-      return o;
-    });
+const Y_SCALE = {
+  display: true,
+  min: 0,
+  max: CHART_Y_MAX,
+  grid: {color: '#1e2d42'},
+  title: {
+    display: true,
+    text: 'PM2.5 (µg/m³)',
+    color: '#9db0c7',
+    font: {size: 10.5},
+  },
+  ticks: {color: '#9db0c7', font: {size: 10}},
+} as const;
+
+/**
+ * A linear axis over epoch milliseconds, not a category axis over shared
+ * labels. Sensors sample on their own clocks and are downsampled at their own
+ * strides, so they share almost no exact timestamps — forcing them onto one
+ * category axis leaves each series stranded between nulls and nothing draws.
+ * (A `time` axis would need a Chart.js date adapter, which isn't installed.)
+ */
+function timeAxisScales(xTitle: string, yMax = CHART_Y_MAX): ChartScales {
+  return {
+    x: {
+      type: 'linear',
+      display: true,
+      grid: {display: false},
+      title: {
+        display: true,
+        text: xTitle,
+        color: '#9db0c7',
+        font: {size: 10.5},
+      },
+      ticks: {
+        maxTicksLimit: 10,
+        autoSkip: true,
+        color: '#9db0c7',
+        font: {size: 10},
+        callback: (value) => fmtHM(Number(value)),
+      },
+    },
+    y: {...Y_SCALE, max: yMax},
+  };
 }
 
-function parseAirCastingWide(text: string) {
-  const raw: string[][] = [];
+/** Same frame, no data: hide the tick labels so the idle axis isn't dated 1970. */
+function emptyAxisScales(xTitle: string): ChartScales {
+  return {
+    x: {
+      type: 'linear',
+      display: true,
+      grid: {display: false},
+      title: {
+        display: true,
+        text: xTitle,
+        color: '#9db0c7',
+        font: {size: 10.5},
+      },
+      ticks: {display: false},
+    },
+    y: {...Y_SCALE},
+  };
+}
+
+/** Binary search over time-sorted points. */
+function nearestReading(points: Array<{x: number; y: number}>, t: number) {
+  if (!points.length) return null;
+  let lo = 0;
+  let hi = points.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (points[mid].x < t) lo = mid + 1;
+    else hi = mid;
+  }
+  const after = points[lo];
+  const before = points[lo > 0 ? lo - 1 : 0];
+  return Math.abs(after.x - t) <= Math.abs(before.x - t) ? after : before;
+}
+
+/**
+ * Cross-sensor figures (the route mean and the spread KPI) need readings taken
+ * at the same moment, which exact timestamps no longer give us. Bucket into
+ * fixed windows and average within each sensor first.
+ */
+function crossSensorStats(series: SensorSeries[]) {
+  const buckets = new Map<number, Map<number, {sum: number; count: number}>>();
+
+  series.forEach((sensor, sensorIndex) => {
+    sensor.points.forEach((point) => {
+      const key = Math.floor(point.x / STATS_BUCKET_MS);
+      let bySensor = buckets.get(key);
+      if (!bySensor) {
+        bySensor = new Map();
+        buckets.set(key, bySensor);
+      }
+      const acc = bySensor.get(sensorIndex);
+      if (acc) {
+        acc.sum += point.y;
+        acc.count += 1;
+      } else {
+        bySensor.set(sensorIndex, {sum: point.y, count: 1});
+      }
+    });
+  });
+
+  const meanLine: number[] = [];
+  let maxSpread = 0;
+  for (const key of [...buckets.keys()].sort((a, b) => a - b)) {
+    const means = [...buckets.get(key)!.values()].map((a) => a.sum / a.count);
+    if (!means.length) continue;
+    meanLine.push(means.reduce((a, b) => a + b, 0) / means.length);
+    if (means.length > 1) {
+      maxSpread = Math.max(maxSpread, Math.max(...means) - Math.min(...means));
+    }
+  }
+
+  return {meanLine, maxSpread};
+}
+
+/** Fades a sensor's line without hiding it, so the selected one reads first. */
+function withAlpha(hex: string, alpha: number) {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return hex;
+  const int = parseInt(match[1], 16);
+  return `rgba(${(int >> 16) & 255}, ${(int >> 8) & 255}, ${int & 255}, ${alpha})`;
+}
+
+/**
+ * Spotteron's feature tags arrive as Postgres array literals
+ * (`{Traffic,"Waste management"}`), not JSON — quotes protect commas inside
+ * a single tag, so a plain split would shear those in half.
+ */
+function parsePgTextArray(value: string | null | undefined): string[] {
+  if (!value) return [];
+  let inner = value.trim();
+  if (inner.startsWith('{') && inner.endsWith('}')) inner = inner.slice(1, -1);
+  if (!inner) return [];
+
+  const out: string[] = [];
   let field = '';
-  let row: string[] = [];
-  let q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else q = false;
-      } else field += c;
-    } else if (c === '"') q = true;
+  let quoted = false;
+  for (let i = 0; i < inner.length; i++) {
+    const c = inner[i];
+    if (quoted) {
+      if (c === '\\' && i + 1 < inner.length) field += inner[++i];
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
     else if (c === ',') {
-      row.push(field);
+      out.push(field);
       field = '';
-    } else if (c === '\n') {
-      row.push(field);
-      raw.push(row);
-      row = [];
-      field = '';
-    } else if (c !== '\r') field += c;
+    } else field += c;
   }
-  if (field.length || row.length) {
-    row.push(field);
-    raw.push(row);
-  }
-
-  const headerIdx = raw.findIndex((r) => (r[0] || '').trim() === 'ObjectID');
-  if (headerIdx < 0) return {rows: [] as Record<string, string>[], sensorId: ''};
-
-  let pmCol = -1;
-  let sensorId = '';
-  for (let i = 0; i < headerIdx; i++) {
-    const cells = raw[i].map((c) => (c || '').trim());
-    cells.forEach((c, idx) => {
-      if (/^AirBeam3:[0-9a-f]+$/i.test(c) && !sensorId) sensorId = c.split(':')[1];
-      if (/PM2\.?5/i.test(c)) pmCol = idx;
-    });
-  }
-  const header = raw[headerIdx].map((h) => (h || '').trim());
-  if (pmCol < 0) {
-    pmCol = header.findIndex((h) => /^4:Measurement_Value$/i.test(h));
-  }
-  const latCol = header.findIndex((h) => /^Latitude$/i.test(h));
-  const lonCol = header.findIndex((h) => /^Longitude$/i.test(h));
-  const timeCol = header.findIndex((h) => /^Timestamp$/i.test(h));
-  if (pmCol < 0 || latCol < 0 || lonCol < 0 || timeCol < 0) {
-    return {rows: [] as Record<string, string>[], sensorId};
-  }
-
-  const rows: Record<string, string>[] = [];
-  for (let i = headerIdx + 1; i < raw.length; i++) {
-    const r = raw[i];
-    if (!r || r.length < 2) continue;
-    rows.push({
-      latitude: (r[latCol] || '').trim(),
-      longitude: (r[lonCol] || '').trim(),
-      time: (r[timeCol] || '').trim(),
-      pm2_5: (r[pmCol] || '').trim(),
-    });
-  }
-  return {rows, sensorId};
+  out.push(field);
+  return out.map((t) => t.trim()).filter(Boolean);
 }
 
-function airbeamRowsFromText(text: string) {
-  if (/Sensor_Package_Name|^\s*ObjectID,/m.test(text) && /Timestamp/i.test(text)) {
-    return parseAirCastingWide(text);
-  }
-  return {rows: parseCSV(text, ','), sensorId: ''};
+function spotteronImageUrl(path: string | null | undefined): string {
+  const value = (path || '').trim();
+  if (!value) return '';
+  if (/^https?:/i.test(value)) return value;
+  return `${SPOTTERON_MEDIA_BASE}${value.replace(/^\/+/, '')}`;
 }
 
-function shortId(file: string, fallback: string) {
-  const mac = file.match(/AirBeam3[_:]([0-9a-f]+)/i);
-  if (mac) return mac[1].slice(-4);
-  const sess = file.match(/_(\d{6,})__/);
-  if (sess) return sess[1].slice(-4);
-  return fallback || '';
+function spotFromObservation(o: ObservationOut): Spot | null {
+  const lat = Number(o.latitude);
+  const lon = Number(o.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) return null;
+
+  const posTags = parsePgTextArray(o.positive_features_spot).map(titleCase);
+  const negTags = parsePgTextArray(o.negative_features_spot).map(titleCase);
+  const categories = [...new Set([...posTags, ...negTags])];
+  const type: Spot['type'] = negTags.length
+    ? 'negative'
+    : posTags.length
+      ? 'positive'
+      : 'neutral';
+
+  return {
+    lat,
+    lon,
+    type,
+    posTags,
+    negTags,
+    categories,
+    image: spotteronImageUrl(o.image ?? o.images_path?.[0]),
+    desc: o.description || '',
+    time: o.spotted_at ? o.spotted_at.replace('T', ' ').slice(0, 16) : '',
+  };
+}
+
+function sensorLabel(session: SessionReadingsOut): string {
+  const name = session.sensor_name?.trim() || session.sensor_package_name?.trim();
+  if (!name) return String(session.id);
+  const compact = name.replace(/[^0-9a-z]/gi, '');
+  return compact ? compact.slice(-4) : name;
+}
+
+function sessionFromReadings(session: SessionReadingsOut): Session | null {
+  const pts: Session['pts'] = [];
+  for (const r of session.readings) {
+    const lat = Number(r.latitude);
+    const lon = Number(r.longitude);
+    const pm = Number(r.pm2_5);
+    const t = parseTime(r.time);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lon) ||
+      !Number.isFinite(pm) ||
+      !Number.isFinite(t) ||
+      pm <= 0
+    ) {
+      continue;
+    }
+    pts.push({t, lat, lon, pm});
+  }
+  if (pts.length < 2) return null;
+
+  pts.sort((a, b) => a.t - b.t);
+  let dist = 0;
+  const track: Array<[number, number]> = [];
+  for (let i = 0; i < pts.length; i++) {
+    track.push([pts[i].lat, pts[i].lon]);
+    if (i) dist += haversine(track[i - 1], track[i]);
+  }
+  return {
+    pts,
+    track,
+    dist,
+    count: pts.length,
+    total: session.measurements_count ?? pts.length,
+    id: sensorLabel(session),
+  };
 }
 
 function loadHints() {
   return [
-    'Confirm CSV files are available under /data/.',
-    'Hard refresh with DevTools → Network → Disable cache.',
+    'Check the backend is running and reachable through /api.',
+    'This run may have no sensor sessions or observations linked to it yet.',
   ];
 }
 
@@ -274,6 +432,13 @@ function showLoadError(
     </div>`;
 }
 
+/** A run with nothing linked to it is normal, not a failure — say so quietly. */
+function showEmptyPanel(root: HTMLElement, elementId: string, message: string) {
+  const el = root.querySelector(`#${elementId}`);
+  if (!el) return;
+  el.innerHTML = `<div class="panel-empty">${escapeHtml(message)}</div>`;
+}
+
 function resetMapContainer(el: HTMLElement) {
   // React Strict Mode can remount before the prior async init returns its
   // cleanup. Leaflet leaves `_leaflet_id` on the DOM node — clear it so a
@@ -288,12 +453,18 @@ function resetMapContainer(el: HTMLElement) {
 export async function initDataPortal(
   root: HTMLElement,
   signal?: AbortSignal
-): Promise<() => void> {
+): Promise<DataPortalController> {
+  const noop: DataPortalController = {
+    loadRun: async () => {},
+    reset: () => {},
+    destroy: () => {},
+  };
+
   const L = (await import('leaflet')).default;
   await import('leaflet.markercluster');
   const {Chart} = await import('chart.js/auto');
 
-  if (signal?.aborted) return () => {};
+  if (signal?.aborted) return noop;
 
   const $ = <T extends HTMLElement>(id: string) =>
     root.querySelector<T>(`#${id}`);
@@ -311,18 +482,40 @@ export async function initDataPortal(
     el.innerHTML = `<div class="g-axis-line"></div>${ticks}`;
   }
 
+  /** The AQI bands are fixed, so the scale can be drawn before any run loads. */
+  function renderGaugeScale(mean: number | null) {
+    const scale = $('gaugeScale');
+    if (!scale) return;
+    const segs = AQI_BANDS.filter((b) => b.min < GAUGE_MAX)
+      .map((b) => {
+        const w = ((Math.min(b.max, GAUGE_MAX) - b.min) / GAUGE_MAX) * 100;
+        return `<span class="g-seg" style="width:${w}%;background:${b.bar}" title="${b.label}"></span>`;
+      })
+      .join('');
+    const pointer =
+      mean == null
+        ? ''
+        : `<span class="g-pointer" style="left:${(Math.min(mean, GAUGE_MAX) / GAUGE_MAX) * 100}%"></span>`;
+    scale.innerHTML = segs + pointer;
+    renderGaugeAxis();
+  }
+
   const mapEl = $('map');
-  if (!mapEl) return () => {};
+  if (!mapEl) return noop;
 
   resetMapContainer(mapEl);
-  if (signal?.aborted) return () => {};
+  if (signal?.aborted) return noop;
 
   const map: LeafletMap = L.map(mapEl, {zoomControl: true, scrollWheelZoom: true});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  const stadiaKey = process.env.NEXT_PUBLIC_STADIA_API_KEY;
+  const stadiaUrl =
+    'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png' +
+    (stadiaKey ? `?api_key=${encodeURIComponent(stadiaKey)}` : '');
+  L.tileLayer(stadiaUrl, {
     maxZoom: 20,
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    attribution: '&copy; Stadia Maps &copy; OpenMapTiles &copy; OpenStreetMap',
   }).addTo(map);
-  map.setView([-25.7513, 28.2591], 17);
+  map.setView(IDLE_VIEW.center, IDLE_VIEW.zoom);
 
   let mapRemoved = false;
   const removeMap = () => {
@@ -332,14 +525,14 @@ export async function initDataPortal(
   };
 
   // Tear down as soon as React unmounts / Strict Mode remounts — don't wait
-  // for CSV fetches to finish, or the next init will hit this container.
+  // for in-flight requests to finish, or the next init will hit this container.
   const onAbort = () => removeMap();
   signal?.addEventListener('abort', onAbort);
 
   if (signal?.aborted) {
     signal.removeEventListener('abort', onAbort);
     removeMap();
-    return () => {};
+    return noop;
   }
 
   const sensorPingIcon = L.divIcon({
@@ -347,68 +540,68 @@ export async function initDataPortal(
     html: `<div class="sensor-ping"></div>`,
     iconSize: [14, 14],
   });
-  let denseTrack: Array<[number, number] | null> = [];
+  // Everything tied to one run lives here so switching runs is a clearLayers().
+  const runLayers: LayerGroup = L.layerGroup().addTo(map);
   let sensorMarker: Marker | null = null;
-  let chartPointCount = 0;
+  let chartSeries: SensorSeries[] = [];
   // Object holder so TS tracks mutations from nested async loaders.
   const chartRef: {current: ChartType | null} = {current: null};
   let allSpots: Spot[] = [];
   let spotClusterGroup: MarkerClusterGroup | null = null;
   let activeCategories = new Set<string>();
+  let sensorViews: SensorView[] = [];
+  let activeSensor = 0;
 
-  function setupHover(track: Array<[number, number] | null>) {
-    denseTrack = track;
-    if (!sensorMarker && track.length && track[0]) {
-      sensorMarker = L.marker(track[0] as LatLngExpression, {
-        icon: sensorPingIcon,
-        interactive: false,
-      }).addTo(map);
-      sensorMarker.setOpacity(0);
-    }
+  function ensureSensorMarker(at: LatLngExpression) {
+    if (sensorMarker) return;
+    sensorMarker = L.marker(at, {
+      icon: sensorPingIcon,
+      interactive: false,
+    }).addTo(runLayers);
+    sensorMarker.setOpacity(0);
   }
 
-  function moveSensorMarkerTo(index: number) {
-    if (!sensorMarker || !denseTrack.length) return;
-    let di = index;
-    if (denseTrack.length !== chartPointCount) {
-      di = Math.round(
-        (index / Math.max(1, chartPointCount - 1)) * (denseTrack.length - 1)
-      );
-    }
-    di = Math.max(0, Math.min(denseTrack.length - 1, di));
-    if (denseTrack[di]) {
-      sensorMarker.setLatLng(denseTrack[di] as LatLngExpression);
-      sensorMarker.setOpacity(1);
-    }
+  /**
+   * Each dataset now carries its own points, so a hovered element identifies
+   * a reading exactly — no proportional mapping onto a shared axis.
+   */
+  function traceSensorPoint(sensorIndex: number, pointIndex: number) {
+    const point = sensorViews[sensorIndex]?.session.pts[pointIndex];
+    if (!point || !sensorMarker) return;
+    sensorMarker.setLatLng([point.lat, point.lon]);
+    sensorMarker.setOpacity(1);
   }
 
   function hideSensorMarker() {
     if (sensorMarker) sensorMarker.setOpacity(0);
   }
 
-  function drawRoute(
-    routePoints: Array<{lat: number; lon: number; pm: number}>,
-    distMeters: number
-  ) {
-    if (!routePoints?.length) return;
-
+  /**
+   * Each sensor gets its own layer group rather than one shared route, so the
+   * legend can swap between them without redrawing anything.
+   */
+  function makeRouteLayer(session: Session) {
+    const layer = L.layerGroup();
     const bounds: Array<[number, number]> = [];
-    routePoints.forEach((pt) => {
+
+    session.pts.forEach((pt) => {
       const cat = aqiCategory(pt.pm);
       L.circleMarker([pt.lat, pt.lon], {
         radius: 5,
-        color: '#fff',
+        // Stroke matches the fill: a contrasting outline on a 5px dot washes
+        // out the AQI colour it is supposed to be communicating.
+        color: cat.bar,
         weight: 1,
         fillColor: cat.bar,
         fillOpacity: 0.9,
       })
-        .addTo(map)
+        .addTo(layer)
         .bindTooltip(`${pt.pm.toFixed(1)} µg/m³ · ${cat.label}`);
       bounds.push([pt.lat, pt.lon]);
     });
 
-    const first = routePoints[0];
-    const last = routePoints[routePoints.length - 1];
+    const first = session.pts[0];
+    const last = session.pts[session.pts.length - 1];
     const endpointIcon = (kind: string, label: string) =>
       L.divIcon({
         className: 'route-endpoint-icon',
@@ -420,75 +613,94 @@ export async function initDataPortal(
       icon: endpointIcon('start', 'Start'),
       interactive: false,
       zIndexOffset: 600,
-    }).addTo(map);
+    }).addTo(layer);
     L.marker([last.lat, last.lon], {
       icon: endpointIcon('finish', 'Finish'),
       interactive: false,
       zIndexOffset: 600,
-    }).addTo(map);
+    }).addTo(layer);
 
-    map.fitBounds(L.latLngBounds(bounds).pad(0.25));
+    return {layer, bounds};
+  }
+
+  function renderSensorLegend() {
+    const panel = $('sensorLegend');
+    const title = $('sensorLegendTitle');
+    const body = $('sensorLegendBody');
+    if (!panel || !title || !body) return;
+
+    if (!sensorViews.length) {
+      panel.hidden = true;
+      body.innerHTML = '';
+      return;
+    }
+
+    panel.hidden = false;
+    const count = sensorViews.length;
+    title.textContent = `${count} AirBeam sensor${count === 1 ? '' : 's'}`;
+    body.innerHTML = sensorViews
+      .map(
+        (view, i) => `
+      <button type="button" class="sl-item" data-sensor="${i}" aria-pressed="false">
+        <span class="sl-dot" style="background:${view.color}"></span>
+        <span class="sl-name">${escapeHtml(view.label)}</span>
+        <span class="sl-count">${view.session.total.toLocaleString()}</span>
+      </button>`
+      )
+      .join('');
+
+    body.querySelectorAll<HTMLButtonElement>('.sl-item').forEach((button) => {
+      button.onclick = () => setActiveSensor(Number(button.dataset.sensor));
+    });
+  }
+
+  function syncSensorLegendState() {
+    const body = $('sensorLegendBody');
+    if (!body) return;
+    body.querySelectorAll<HTMLButtonElement>('.sl-item').forEach((button) => {
+      const on = Number(button.dataset.sensor) === activeSensor;
+      button.classList.toggle('active', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function highlightChartSensor(index: number) {
+    const chart = chartRef.current;
+    if (!chart) return;
+    chart.data.datasets.forEach((dataset, i) => {
+      const color = sensorViews[i]?.color ?? SENSOR_COLORS[i % SENSOR_COLORS.length];
+      const active = i === index;
+      // Chart.js draws sorted datasets in reverse, so order 0 lands on top.
+      Object.assign(dataset, {
+        borderColor: active ? color : withAlpha(color, 0.24),
+        borderWidth: active ? 2.75 : 1.25,
+        order: active ? 0 : 1,
+      });
+    });
+    chart.update('none');
+  }
+
+  function setActiveSensor(index: number) {
+    if (!sensorViews.length) return;
+    activeSensor = Math.max(0, Math.min(sensorViews.length - 1, index));
+
+    sensorViews.forEach((view, i) => {
+      if (i === activeSensor) runLayers.addLayer(view.layer);
+      else runLayers.removeLayer(view.layer);
+    });
+
+    const view = sensorViews[activeSensor];
+    const first = view.session.pts[0];
+    if (first) ensureSensorMarker([first.lat, first.lon]);
+    hideSensorMarker();
+
     const mRoute = $('mRoute');
-    if (Number.isFinite(distMeters) && mRoute) {
-      mRoute.textContent = `${(distMeters / 1000).toFixed(2)} km`;
+    if (mRoute && Number.isFinite(view.session.dist)) {
+      mRoute.textContent = `${(view.session.dist / 1000).toFixed(2)} km`;
     }
-  }
 
-  function pickImage(spot: Record<string, string>) {
-    if (spot.IMAGE && /^https?:/.test(spot.IMAGE)) return spot.IMAGE;
-    if (spot.IMAGE_ON_THE_MOVE && /^https?:/.test(spot.IMAGE_ON_THE_MOVE)) {
-      return spot.IMAGE_ON_THE_MOVE;
-    }
-    for (const k of Object.keys(spot)) {
-      if (k.startsWith('MEDIA_') && /^https?:\/\/dl\.spotteron/.test(spot[k])) {
-        return spot[k];
-      }
-    }
-    return '';
-  }
-
-  const splitTags = (v: string) =>
-    (v || '')
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
-
-  function normalizeSpot(s: Record<string, string>): Spot | null {
-    const lat = +s.LATITUDE;
-    const lon = +s.LONGITUDE;
-    if (!Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) return null;
-    const posTags = splitTags(s.POSITIVE_FEATURES_SPOT).map(titleCase);
-    const negTags = splitTags(s.NEGATIVE_FEATURES_SPOT).map(titleCase);
-    const categories = [...new Set([...posTags, ...negTags])];
-    const type: Spot['type'] = negTags.length
-      ? 'negative'
-      : posTags.length
-        ? 'positive'
-        : 'neutral';
-    return {
-      lat,
-      lon,
-      type,
-      posTags,
-      negTags,
-      categories,
-      image: pickImage(s),
-      desc: s.DESCRIPTION || '',
-      time: s.SPOTTED_AT || '',
-    };
-  }
-
-  function spotInActivation(sp: Spot) {
-    const {datePrefix, minLat, maxLat, minLon, maxLon} = SPOTS_FILTER;
-    if (datePrefix) {
-      const when = sp.time || '';
-      if (!String(when).startsWith(datePrefix)) return false;
-    }
-    if (Number.isFinite(minLat) && sp.lat < minLat) return false;
-    if (Number.isFinite(maxLat) && sp.lat > maxLat) return false;
-    if (Number.isFinite(minLon) && sp.lon < minLon) return false;
-    if (Number.isFinite(maxLon) && sp.lon > maxLon) return false;
-    return true;
+    highlightChartSensor(activeSensor);
+    syncSensorLegendState();
   }
 
   function spotMatchesFilter(sp: Spot) {
@@ -767,75 +979,12 @@ export async function initDataPortal(
     renderBreakdown(Object.values(cats));
   }
 
-  function parseSession(rows: Record<string, string>[]): Session | null {
-    const pts: Session['pts'] = [];
-    for (const r of rows) {
-      const lat = +r.latitude;
-      const lon = +r.longitude;
-      const pm = +r.pm2_5;
-      const t = parseTime(r.time);
-      if (
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lon) ||
-        !Number.isFinite(pm) ||
-        !Number.isFinite(t) ||
-        pm <= 0
-      ) {
-        continue;
-      }
-      pts.push({t, lat, lon, pm});
-    }
-    if (pts.length < 2) return null;
-    pts.sort((a, b) => a.t - b.t);
-    let dist = 0;
-    const track: Array<[number, number]> = [];
-    for (let i = 0; i < pts.length; i++) {
-      track.push([pts[i].lat, pts[i].lon]);
-      if (i) dist += haversine(track[i - 1], track[i]);
-    }
-    return {pts, track, dist, count: pts.length};
-  }
-
-  function fillCoordNulls(a: Array<[number, number] | null>) {
-    const first = a.findIndex((x) => x);
-    if (first < 0) return;
-    for (let i = 0; i < first; i++) a[i] = a[first];
-    let last = first;
-    for (let i = first + 1; i < a.length; i++) {
-      if (a[i]) last = i;
-      else a[i] = a[last];
-    }
-  }
-
-  function buildTimeSeries(sessions: Session[], primary: Session) {
-    const timeSet = new Set<number>();
-    sessions.forEach((s) => s.pts.forEach((p) => timeSet.add(p.t)));
-    const times = [...timeSet].sort((a, b) => a - b);
-    const labels = times.map(fmtHM);
-
-    const series = sessions.map((s, i) => {
-      const byT = new Map(s.pts.map((p) => [p.t, p.pm]));
-      return {
-        label: 'AirBeam ' + (s.id || i + 1),
-        data: times.map((t) => (byT.has(t) ? +(+byT.get(t)!).toFixed(1) : null)),
-        color: SENSOR_COLORS[i % SENSOR_COLORS.length],
-      };
-    });
-
-    const byTPrimary = new Map(primary.pts.map((p) => [p.t, p]));
-    const coordTrack: Array<[number, number] | null> = times.map((t) => {
-      const p = byTPrimary.get(t);
-      return p ? [p.lat, p.lon] : null;
-    });
-    fillCoordNulls(coordTrack);
-
-    const routePoints = primary.pts.map((p) => ({
-      lat: p.lat,
-      lon: p.lon,
-      pm: p.pm,
+  function buildSensorSeries(sessions: Session[]): SensorSeries[] {
+    return sessions.map((session, i) => ({
+      label: 'AirBeam ' + (session.id || i + 1),
+      color: SENSOR_COLORS[i % SENSOR_COLORS.length],
+      points: session.pts.map((p) => ({x: p.t, y: +p.pm.toFixed(1)})),
     }));
-
-    return {labels, series, coordTrack, routePoints};
   }
 
   const aqiBandsPlugin: Plugin = {
@@ -877,31 +1026,42 @@ export async function initDataPortal(
       .join(' · ');
   }
 
+  /** Axes and AQI bands with no series — the chart's share of the idle shell. */
+  function renderEmptyChart() {
+    const canvas = $('pmChart') as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    chartRef.current?.destroy();
+    chartSeries = [];
+    chartRef.current = new Chart(ctx, {
+      type: 'line',
+      data: {datasets: []},
+      plugins: [aqiBandsPlugin],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {legend: {display: false}, tooltip: {enabled: false}},
+        scales: emptyAxisScales('Time of day'),
+      },
+    });
+  }
+
   function renderPM({
-    labels,
     series,
     totalReadings,
     xTitle,
     sourceNote,
   }: {
-    labels: string[];
-    series: Array<{label: string; data: Array<number | null>; color: string}>;
+    series: SensorSeries[];
     totalReadings: number;
     xTitle: string;
     sourceNote?: string;
   }) {
-    chartPointCount = labels.length;
+    chartSeries = series;
 
-    const meanLine: number[] = [];
-    let maxSpread = 0;
-    for (let b = 0; b < labels.length; b++) {
-      const vals = series.map((s) => s.data[b]).filter(isNum);
-      if (!vals.length) continue;
-      meanLine.push(vals.reduce((a, c) => a + c, 0) / vals.length);
-      if (vals.length > 1) {
-        maxSpread = Math.max(maxSpread, Math.max(...vals) - Math.min(...vals));
-      }
-    }
+    const {meanLine, maxSpread} = crossSensorStats(series);
     const readingMean = meanLine.length
       ? meanLine.reduce((a, b) => a + b, 0) / meanLine.length
       : 0;
@@ -911,14 +1071,13 @@ export async function initDataPortal(
     let min = Infinity;
     let minSensor = '';
     series.forEach((s) => {
-      s.data.forEach((v) => {
-        if (!isNum(v)) return;
-        if (v > peak) {
-          peak = v;
+      s.points.forEach(({y}) => {
+        if (y > peak) {
+          peak = y;
           peakSensor = s.label;
         }
-        if (v < min) {
-          min = v;
+        if (y < min) {
+          min = y;
           minSensor = s.label;
         }
       });
@@ -935,17 +1094,16 @@ export async function initDataPortal(
 
     const datasets = series.map((s) => ({
       label: s.label,
-      data: s.data,
+      data: s.points,
       borderColor: s.color,
       backgroundColor: 'transparent',
       borderWidth: 2,
       pointRadius: 0,
       pointHoverRadius: 4,
       pointHoverBackgroundColor: s.color,
-      pointHoverBorderColor: '#fff',
+      pointHoverBorderColor: '#0f1d2e',
       pointHoverBorderWidth: 2,
       tension: 0.3,
-      spanGaps: false,
       fill: false,
     }));
 
@@ -957,12 +1115,15 @@ export async function initDataPortal(
 
     const config: ChartConfiguration = {
       type: 'line',
-      data: {labels, datasets},
+      data: {datasets},
       plugins: [aqiBandsPlugin],
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: {mode: 'index', intersect: false},
+        parsing: false,
+        // 'index' matched datasets by position, which only meant anything while
+        // every sensor shared one label array.
+        interaction: {mode: 'nearest', axis: 'x', intersect: false},
         plugins: {
           legend: {
             display: true,
@@ -971,7 +1132,15 @@ export async function initDataPortal(
             labels: {
               boxWidth: 10,
               boxHeight: 10,
+              color: '#9db0c7',
               font: {family: 'Inter', size: 10.5},
+            },
+            // Default legend behaviour hides a line, which would leave the map
+            // legend and the chart disagreeing about which sensor is showing.
+            onClick: (_event, item) => {
+              if (typeof item.datasetIndex === 'number') {
+                setActiveSensor(item.datasetIndex);
+              }
             },
           },
           tooltip: {
@@ -979,32 +1148,32 @@ export async function initDataPortal(
             titleFont: {family: 'Space Grotesk', size: 11},
             bodyFont: {family: 'Inter', size: 12},
             callbacks: {
-              title: (items) => String(items[0]?.label ?? ''),
-              label: (item) => {
-                const v = item.raw;
-                return `${item.dataset.label}: ${isNum(v) ? v.toFixed(1) : '—'} µg/m³`;
+              title: (items) => fmtHM(Number(items[0]?.parsed.x ?? 0)),
+              label: (item) =>
+                `${item.dataset.label}: ${item.parsed.y == null ? '—' : item.parsed.y.toFixed(1)} µg/m³`,
+              // The hover only resolves to one sensor now, so the other
+              // sensors' readings from that moment are looked up by time.
+              afterBody: (items) => {
+                const at = Number(items[0]?.parsed.x);
+                const hovered = items[0]?.datasetIndex;
+                if (!Number.isFinite(at)) return [];
+                return chartSeries.flatMap((s, i) => {
+                  if (i === hovered) return [];
+                  const near = nearestReading(s.points, at);
+                  if (!near || Math.abs(near.x - at) > TOOLTIP_MATCH_MS) return [];
+                  return [`${s.label}: ${near.y.toFixed(1)} µg/m³`];
+                });
               },
             },
           },
         },
-        scales: {
-          x: {
-            display: true,
-            grid: {display: false},
-            title: {display: true, text: xTitle, font: {size: 10.5}},
-            ticks: {maxTicksLimit: 10, autoSkip: true, font: {size: 10}},
-          },
-          y: {
-            display: true,
-            min: 0,
-            max: CHART_Y_MAX,
-            grid: {color: '#ECEAE1'},
-            title: {display: true, text: 'PM2.5 (µg/m³)', font: {size: 10.5}},
-            ticks: {font: {size: 10}},
-          },
-        },
+        scales: timeAxisScales(
+          xTitle,
+          Math.max(CHART_Y_MAX, Math.ceil(peak / 50) * 50)
+        ),
         onHover: (_event, elements) => {
-          if (elements && elements.length > 0) moveSensorMarkerTo(elements[0].index);
+          const hit = elements?.[0];
+          if (hit) traceSensorPoint(hit.datasetIndex, hit.index);
         },
       },
     };
@@ -1029,7 +1198,8 @@ export async function initDataPortal(
     if (kWho) {
       kWho.textContent = cat.label;
       kWho.style.color = cat.text;
-      kWho.style.fontSize = cat.label.length > 9 ? '15px' : '20px';
+      kWho.style.fontSize =
+        cat.label.length > 24 ? '12px' : cat.label.length > 9 ? '15px' : '20px';
     }
     const kWhoSub = $('kWhoSub');
     if (kWhoSub) kWhoSub.textContent = `avg ${readingMean.toFixed(1)} µg/m³`;
@@ -1044,19 +1214,7 @@ export async function initDataPortal(
     if (gaugeVal) {
       gaugeVal.textContent = `${readingMean.toFixed(1)} µg/m³ · ${cat.label}`;
     }
-    const scale = $('gaugeScale');
-    if (scale) {
-      const segs = AQI_BANDS.filter((b) => b.min < GAUGE_MAX)
-        .map((b) => {
-          const w = ((Math.min(b.max, GAUGE_MAX) - b.min) / GAUGE_MAX) * 100;
-          return `<span class="g-seg" style="width:${w}%;background:${b.bar}" title="${b.label}"></span>`;
-        })
-        .join('');
-      const pointerLeft = (Math.min(readingMean, GAUGE_MAX) / GAUGE_MAX) * 100;
-      scale.innerHTML =
-        segs + `<span class="g-pointer" style="left:${pointerLeft}%"></span>`;
-    }
-    renderGaugeAxis();
+    renderGaugeScale(readingMean);
 
     const mExceed = $('mExceed');
     const mSensors = $('mSensors');
@@ -1069,108 +1227,183 @@ export async function initDataPortal(
     }
   }
 
-  function renderFromProfiles(sessions: Session[], primary: Session) {
-    const {labels, series, coordTrack, routePoints} = buildTimeSeries(
-      sessions,
-      primary
-    );
-    drawRoute(routePoints, primary.dist);
-    setupHover(coordTrack);
+  function renderFromProfiles(
+    sessions: Session[],
+    primaryIndex: number,
+    readingsTotal: number
+  ) {
+    const series = buildSensorSeries(sessions);
+
+    sensorViews = sessions.map((session, i) => {
+      const {layer, bounds} = makeRouteLayer(session);
+      return {
+        label: series[i].label,
+        color: series[i].color,
+        session,
+        layer,
+        bounds,
+      };
+    });
+
     renderPM({
-      labels,
       series,
-      totalReadings: sessions.reduce((a, s) => a + s.count, 0),
+      totalReadings: readingsTotal,
       xTitle: 'Time of day',
       sourceNote: 'readings',
     });
+    renderSensorLegend();
+    setActiveSensor(primaryIndex);
+
+    // Frame every sensor's track, not just the selected one — switching
+    // sensors should never drop the route off screen.
+    return sensorViews.flatMap((view) => view.bounds);
   }
 
-  async function loadAirbeam() {
+  /** Back to the idle shell so a second run never inherits the first one's numbers. */
+  function resetDashboard() {
+    runLayers.clearLayers();
+    sensorMarker = null;
+    chartSeries = [];
+    if (spotClusterGroup) {
+      map.removeLayer(spotClusterGroup);
+      spotClusterGroup = null;
+    }
+    allSpots = [];
+    activeCategories = new Set();
+    sensorViews = [];
+    activeSensor = 0;
+    renderSensorLegend();
+    map.closePopup();
+
+    // showLoadError/showEmptyPanel replace these containers' contents; React
+    // never re-renders them, so the canvas has to be put back by hand.
+    const chartWrap = $('chartWrap');
+    if (chartWrap && !chartWrap.querySelector('#pmChart')) {
+      chartWrap.innerHTML = '<canvas id="pmChart"></canvas>';
+    }
+    const issueBars = $('issueBars');
+    if (issueBars) issueBars.innerHTML = '';
+    const mapFilterBody = $('mapFilterBody');
+    if (mapFilterBody) mapFilterBody.innerHTML = '';
+
+    (['kAvg', 'kPeak', 'kMin', 'kSpread'] as const).forEach((id) => {
+      const el = $(id);
+      if (el) el.innerHTML = withUnit('—', 'µg/m³');
+    });
+    const kWho = $('kWho');
+    if (kWho) {
+      kWho.textContent = '—';
+      kWho.style.color = '';
+      kWho.style.fontSize = '';
+    }
+    const kAvgSub = $('kAvgSub');
+    if (kAvgSub) {
+      kAvgSub.textContent = 'vs WHO 15';
+      kAvgSub.style.color = '';
+    }
+    const textDefaults: Array<[string, string]> = [
+      ['kPeakSub', 'worst segment'],
+      ['kMinSub', 'cleanest segment'],
+      ['kWhoSub', 'US EPA AQI'],
+      ['kObs', '—'],
+      ['kObsSub', 'livability features'],
+      ['gaugeVal', '—'],
+      ['mExceed', '—'],
+      ['mSensors', '—'],
+      ['mPoints', '—'],
+      ['mRoute', '—'],
+      ['rPosN', '0'],
+      ['rNegN', '0'],
+      ['rNeuN', '0'],
+    ];
+    textDefaults.forEach(([id, value]) => {
+      const el = $(id);
+      if (el) el.textContent = value;
+    });
+    (['rPos', 'rNeg', 'rNeu'] as const).forEach((id) => {
+      const el = $(id);
+      if (el) el.style.width = '33%';
+    });
+
+    renderGaugeScale(null);
+    renderEmptyChart();
+  }
+
+  async function loadAirQuality(runId: number): Promise<Array<[number, number]>> {
     let stage = 'startup';
     try {
-      stage = 'fetch CSV files';
-      const results = await Promise.all(
-        AIRBEAM_FILES.map(async (path) => {
-          const res = await fetch(path, {signal});
-          if (!res.ok) throw new Error(`${path} returned HTTP ${res.status}`);
-          return {path, text: await res.text()};
-        })
+      stage = 'fetch air quality readings';
+      const payload = await apiFetch<RunReadingsOut>(
+        `${RUNS.readings(runId)}?per_session=${READINGS_PER_SENSOR}`,
+        {signal}
       );
+      if (signal?.aborted || mapRemoved) return [];
 
       stage = 'parse sensor sessions';
-      const sessions: Session[] = [];
-      const skipped: string[] = [];
-      results.forEach(({path, text}, i) => {
-        const {rows, sensorId} = airbeamRowsFromText(text);
-        if (rows.length < MIN_ROWS) {
-          skipped.push(
-            `${path.split('/').pop()} (${rows.length} rows, need ${MIN_ROWS}+)`
-          );
-          return;
-        }
-        const s = parseSession(rows);
-        if (s) {
-          s.id = shortId(
-            path,
-            sensorId ? sensorId.slice(-4) : String(i + 1)
-          );
-          sessions.push(s);
-        } else {
-          skipped.push(
-            `${path.split('/').pop()} (could not parse GPS/PM2.5/time)`
-          );
-        }
-      });
+      const sessions = payload.sessions
+        .map(sessionFromReadings)
+        .filter((s): s is Session => Boolean(s));
       if (!sessions.length) {
-        throw new Error(
-          'No usable sensor sessions.\n' +
-            `Skipped: ${skipped.join('; ') || 'none'}\n` +
-            `Expected at least one file with ${MIN_ROWS}+ rows in data/`
+        showEmptyPanel(
+          root,
+          'chartWrap',
+          'No air quality readings are linked to this run yet.'
         );
+        return [];
       }
 
-      if (signal?.aborted || mapRemoved) return;
-
       stage = 'render chart';
-      const primary = sessions.reduce((a, b) => (b.count > a.count ? b : a));
-      renderFromProfiles(sessions, primary);
+      const primaryIndex = sessions.reduce(
+        (best, session, i) => (session.count > sessions[best].count ? i : best),
+        0
+      );
+      return renderFromProfiles(sessions, primaryIndex, payload.readings_total);
     } catch (err) {
-      if (signal?.aborted || mapRemoved) return;
-      console.error(`AirBeam load failed (${stage}):`, err);
+      if (signal?.aborted || mapRemoved) return [];
+      console.error(`Air quality load failed (${stage}):`, err);
       showLoadError(root, 'chartWrap', {
-        title: 'AirBeam sensor data could not be loaded',
+        title: 'Air quality readings could not be loaded',
         stage,
         error: err,
         hints: loadHints(),
       });
+      return [];
     }
   }
 
-  async function loadSpots() {
+  async function loadObservations(runId: number): Promise<Array<[number, number]>> {
     let stage = 'startup';
     try {
-      stage = 'fetch spots CSV';
-      const res = await fetch(SPOTS_FILE, {signal});
-      if (!res.ok) throw new Error(`${SPOTS_FILE} returned HTTP ${res.status}`);
+      stage = 'fetch observations';
+      const payload = await apiFetch<RunObservationsOut>(
+        `${RUNS.observations(runId)}?limit=${OBSERVATIONS_LIMIT}`,
+        {signal}
+      );
+      if (signal?.aborted || mapRemoved) return [];
 
       stage = 'parse observations';
-      const spots = parseCSV(await res.text(), ';')
-        .map(normalizeSpot)
-        .filter((s): s is Spot => Boolean(s))
-        .filter(spotInActivation);
+      const spots = payload.observations
+        .map(spotFromObservation)
+        .filter((s): s is Spot => Boolean(s));
       if (!spots.length) {
-        throw new Error(
-          'No valid observations found for this activation (check SPOTS_FILTER).'
+        showEmptyPanel(
+          root,
+          'issueBars',
+          'No app observations are linked to this run yet.'
         );
+        const kObs = $('kObs');
+        const kObsSub = $('kObsSub');
+        if (kObs) kObs.textContent = '0';
+        if (kObsSub) kObsSub.textContent = 'no observations';
+        return [];
       }
-
-      if (signal?.aborted || mapRemoved) return;
 
       stage = 'render map markers';
       renderSpots(spots);
+      return spots.map((sp) => [sp.lat, sp.lon] as [number, number]);
     } catch (err) {
-      if (signal?.aborted || mapRemoved) return;
-      console.error(`Spots load failed (${stage}):`, err);
+      if (signal?.aborted || mapRemoved) return [];
+      console.error(`Observations load failed (${stage}):`, err);
       showLoadError(root, 'issueBars', {
         title: 'Observation data could not be loaded',
         stage,
@@ -1181,18 +1414,33 @@ export async function initDataPortal(
       const kObsSub = $('kObsSub');
       if (kObs) kObs.textContent = '—';
       if (kObsSub) kObsSub.textContent = 'data unavailable';
+      return [];
     }
   }
 
-  await Promise.all([loadAirbeam(), loadSpots()]);
+  async function loadRun(runId: number) {
+    if (signal?.aborted || mapRemoved) return;
+    resetDashboard();
 
-  if (signal?.aborted) {
-    signal.removeEventListener('abort', onAbort);
-    chartRef.current?.destroy();
-    chartRef.current = null;
-    removeMap();
-    return () => {};
+    const [routeBounds, spotBounds] = await Promise.all([
+      loadAirQuality(runId),
+      loadObservations(runId),
+    ]);
+    if (signal?.aborted || mapRemoved) return;
+
+    // Frame the sensor route alone. Observations can be logged well off the
+    // route, and including them zooms out far enough to lose the run itself.
+    // Fall back to the observations only when there is no route to frame.
+    const bounds = routeBounds.length ? routeBounds : spotBounds;
+    if (!bounds.length) return;
+    // The zoom-in from the idle continental view is the cue that a run loaded.
+    map.flyToBounds(L.latLngBounds(bounds).pad(0.25), {
+      duration: RUN_FLY_SECONDS,
+    });
   }
+
+  renderGaugeScale(null);
+  renderEmptyChart();
 
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
   const onResize = () => {
@@ -1208,12 +1456,20 @@ export async function initDataPortal(
     if (!mapRemoved) map.invalidateSize();
   });
 
-  return () => {
-    signal?.removeEventListener('abort', onAbort);
-    window.removeEventListener('resize', onResize);
-    if (resizeTimer) clearTimeout(resizeTimer);
-    chartRef.current?.destroy();
-    chartRef.current = null;
-    removeMap();
+  return {
+    loadRun,
+    reset: () => {
+      if (signal?.aborted || mapRemoved) return;
+      resetDashboard();
+      map.flyTo(IDLE_VIEW.center, IDLE_VIEW.zoom, {duration: RUN_FLY_SECONDS});
+    },
+    destroy: () => {
+      signal?.removeEventListener('abort', onAbort);
+      window.removeEventListener('resize', onResize);
+      if (resizeTimer) clearTimeout(resizeTimer);
+      chartRef.current?.destroy();
+      chartRef.current = null;
+      removeMap();
+    },
   };
 }

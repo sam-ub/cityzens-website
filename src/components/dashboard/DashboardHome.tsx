@@ -1,5 +1,6 @@
 'use client';
 
+import {useEffect, useState} from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -9,19 +10,17 @@ import {
   Flag,
   GraduationCap,
   ImageIcon,
-  MapPinned,
   Network,
   Route,
   ShieldCheck,
-  Trophy,
   Users,
 } from 'lucide-react';
 import {useLocale, useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
-import {DASHBOARD_RUNS, MEDIA_TASKS, PEOPLE, RESOURCES} from '@/data/dashboard';
+import {RESOURCES} from '@/data/dashboard';
 import {TOTAL_TRAINING_ITEMS} from '@/data/training';
-import type {UserStats} from '@/lib/api';
+import {apiFetch, RUNS, type RunOut, type UserStats} from '@/lib/api';
 import {can, hasLevel} from '@/lib/permissions';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {Card, PageHeader, SectionHeading, StatCard, StatusBadge} from './DashboardUI';
@@ -40,6 +39,7 @@ export function DashboardHome({
   const t = useTranslations('Dashboard');
   const locale = useLocale();
   const {state} = useDashboardStore();
+  const [dashboardRuns, setDashboardRuns] = useState<RunOut[]>([]);
   const isAdmin = user.staffRoles.includes('admin');
   const coordinator = user.staffRoles.includes('hub-coordinator');
   const supervisor = user.staffRoles.includes('supervisor');
@@ -48,17 +48,24 @@ export function DashboardHome({
   const tracker = hasLevel(user, 'run-tracker');
   const staffSummary = coordinator || supervisor || isAdmin || comms;
   const networkWide = supervisor || isAdmin;
-  const relevantRuns = networkWide
-    ? DASHBOARD_RUNS
-    : DASHBOARD_RUNS.filter((run) => !user.hubId || run.hubId === user.hubId);
-  const hubPeople = PEOPLE.filter((person) => person.hubId === user.hubId);
-  const awaitingApproval = stats?.leadership?.awaiting_approval ?? relevantRuns.filter((run) => run.status === 'pending' || run.status === 'changes').length;
-  const runsCreated = stats?.leadership?.runs_created ?? Math.max(state.runsCreated, relevantRuns.filter((run) => run.status !== 'draft').length);
+  const approvalQueue = can(user, 'approve-run');
+  useEffect(() => {
+    const abort = new AbortController();
+    void apiFetch<RunOut[]>(approvalQueue ? RUNS.pending : RUNS.list, {
+      signal: abort.signal,
+    })
+      .then(setDashboardRuns)
+      .catch(() => {
+        if (!abort.signal.aborted) setDashboardRuns([]);
+      });
+    return () => abort.abort();
+  }, [approvalQueue]);
+  const relevantRuns = dashboardRuns;
+  const awaitingApproval = stats?.leadership?.awaiting_approval ?? relevantRuns.length;
+  const runsCreated = stats?.leadership?.runs_created ?? state.runsCreated;
   const trainingDone = state.completedTrainingItems.length;
   const trainingPercent = Math.round((trainingDone / TOTAL_TRAINING_ITEMS) * 100);
-  const joinedRunData = DASHBOARD_RUNS.filter((run) => state.joinedRuns.includes(run.id));
-  const totalKilometres = stats?.km_collected ?? joinedRunData.reduce((total, run) => total + run.distanceKm, 0);
-  const totalObservationPoints = stats?.points_collected ?? joinedRunData.reduce((total, run) => total + run.observationPoints, 0);
+  const totalKilometres = stats?.km_collected ?? 0;
 
   const nextAction = !tracker
     ? {title: t('home.startTracker'), body: t('home.startTrackerBody'), href: '/dashboard/training'}
@@ -68,7 +75,7 @@ export function DashboardHome({
         ? {title: t('home.reviewRuns'), body: t('home.reviewRunsBody'), href: '/dashboard/approvals'}
         : comms
           ? {title: t('home.addMedia'), body: t('home.addMediaBody'), href: '/dashboard/media'}
-          : {title: t('home.createRun'), body: t('home.createRunBody'), href: '/dashboard/host'};
+          : {title: t('home.createRun'), body: t('home.createRunBody'), href: '/dashboard/runs?tab=create'};
 
   const queueRuns = relevantRuns.slice(0, 4);
   const currentLevelIndex = LEVELS.indexOf(user.earnedLevel);
@@ -115,19 +122,14 @@ export function DashboardHome({
 
       <section className="space-y-3">
         <SectionHeading title={t('sections.activity')} />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={Route} label={t('stats.totalKilometres')} value={`${totalKilometres.toFixed(1)} km`} note={t('stats.collected')} />
-          <StatCard icon={MapPinned} label={t('stats.observationPoints')} value={String(totalObservationPoints)} note={t('stats.collected')} tone="cyan" />
           <StatCard icon={GraduationCap} label={t('stats.training')} value={`${trainingDone}/${TOTAL_TRAINING_ITEMS}`} tone="cyan" />
-          {can(user, 'approve-run') ? (
-            <StatCard icon={ShieldCheck} label={t('stats.pendingApprovals')} value={String(relevantRuns.filter((run) => run.status === 'pending').length)} tone="navy" />
-          ) : (
-            <StatCard icon={Trophy} label={t('stats.level')} value={t(`roles.${user.earnedLevel}`)} tone="navy" />
-          )}
+          <StatCard icon={Users} label={t('stats.runsJoined')} value={String(stats?.runs_joined ?? 0)} tone="navy" />
           {comms || isAdmin ? (
-            <StatCard icon={ImageIcon} label={t('stats.mediaTasks')} value={String(MEDIA_TASKS.length)} />
+            <StatCard icon={ImageIcon} label={t('stats.mediaTasks')} value={String(stats?.network?.media_tasks ?? 0)} />
           ) : (
-            <StatCard icon={CalendarDays} label={t('stats.upcomingRuns')} value={String(relevantRuns.filter((run) => run.status === 'approved').length)} />
+            <StatCard icon={CalendarDays} label={t('stats.upcomingRuns')} value={String(relevantRuns.length)} />
           )}
         </div>
       </section>
@@ -144,23 +146,25 @@ export function DashboardHome({
         </section>
       ) : null}
 
-      {staffSummary ? (
+      {coordinator ? (
         <section className="space-y-3">
-          <SectionHeading title={networkWide || comms ? t('sections.network') : t('sections.overview')} />
+          <SectionHeading title={t('sections.overview')} />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <StatCard icon={Users} label={t('people.members')} value={String(stats?.hub?.members ?? 0)} />
+            <StatCard icon={ShieldCheck} label={t('stats.pendingApprovals')} value={String(stats?.hub?.pending_approvals ?? 0)} tone="cyan" />
+            <StatCard icon={CalendarDays} label={t('stats.upcomingRuns')} value={String(stats?.hub?.upcoming_runs ?? 0)} tone="navy" />
+          </div>
+        </section>
+      ) : null}
+
+      {networkWide || comms ? (
+        <section className="space-y-3">
+          <SectionHeading title={t('sections.network')} />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              icon={Users}
-              label={coordinator && !networkWide ? t('people.members') : t('people.total')}
-              value={String(coordinator && !networkWide ? hubPeople.length : PEOPLE.length)}
-            />
-            <StatCard icon={Network} label={t('stats.hubs')} value="13" tone="cyan" />
-            <StatCard
-              icon={Users}
-              label={t('stats.coordinators')}
-              value={String(PEOPLE.filter((person) => person.staffRoles.includes('hub-coordinator')).length)}
-              tone="navy"
-            />
-            <StatCard icon={ImageIcon} label={t('stats.mediaTasks')} value={String(MEDIA_TASKS.length)} />
+            <StatCard icon={Users} label={t('people.total')} value={String(stats?.network?.people ?? 0)} />
+            <StatCard icon={Network} label={t('stats.hubs')} value={String(stats?.network?.live_hubs ?? 0)} tone="cyan" />
+            <StatCard icon={Users} label={t('stats.coordinators')} value={String(stats?.network?.coordinators ?? 0)} tone="navy" />
+            <StatCard icon={ImageIcon} label={t('stats.mediaTasks')} value={String(stats?.network?.media_tasks ?? 0)} />
           </div>
         </section>
       ) : null}
@@ -178,22 +182,22 @@ export function DashboardHome({
           </div>
           <div className="divide-y divide-navy/[0.07]">
             {queueRuns.map((run) => {
-              const date = new Date(`${run.date}T12:00:00`);
+              const date = run.date ? new Date(`${run.date}T12:00:00`) : null;
               return (
                 <div key={run.id} className="flex items-center gap-3.5 px-5 py-3.5 transition hover:bg-navy/[0.02]">
                   <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-orange-50 leading-none text-orange">
                     <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">
-                      {date.toLocaleDateString(locale, {month: 'short'})}
+                      {date ? date.toLocaleDateString(locale, {month: 'short'}) : '—'}
                     </span>
-                    <span className="mt-0.5 text-sm font-semibold">{date.getDate()}</span>
+                    <span className="mt-0.5 text-sm font-semibold">{date?.getDate() ?? '—'}</span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-navy">{run.title}</p>
+                    <p className="truncate text-sm font-semibold text-navy">{run.run_name || t('upcoming')}</p>
                     <p className="mt-0.5 truncate text-xs text-navy/50">
-                      {run.leader} · {run.participants} {t('participants')}
+                      {run.city || run.country || run.starting_address} · {run.participant_count ?? 0} {t('participants')}
                     </p>
                   </div>
-                  <StatusBadge status={run.status} />
+                  <StatusBadge status={run.cct_status || 'published'} />
                 </div>
               );
             })}

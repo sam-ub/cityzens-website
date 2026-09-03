@@ -90,9 +90,9 @@ export function StatCard({
 
 export function StatusBadge({status}: {status: string}) {
   const tone =
-    status === 'approved' ? 'border-green-200 bg-green-50 text-green-700' :
+    ['approved', 'publish', 'published'].includes(status) ? 'border-green-200 bg-green-50 text-green-700' :
     status === 'pending' ? 'border-amber-200 bg-amber-50 text-amber-700' :
-    status === 'changes' ? 'border-red-200 bg-red-50 text-red-700' :
+    ['changes', 'rejected'].includes(status) ? 'border-red-200 bg-red-50 text-red-700' :
     'border-navy/10 bg-navy/5 text-navy/60';
   return (
     <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide', tone)}>
@@ -102,6 +102,6 @@ export function StatusBadge({status}: {status: string}) {
   );
 }
 
-export function PrimaryButton({children, onClick, type = 'button'}: {children: ReactNode; onClick?: () => void; type?: 'button' | 'submit'}) {
-  return <button type={type} onClick={onClick} className="rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600">{children}</button>;
+export function PrimaryButton({children, onClick, type = 'button', disabled = false}: {children: ReactNode; onClick?: () => void; type?: 'button' | 'submit'; disabled?: boolean}) {
+  return <button type={type} onClick={onClick} disabled={disabled} className="rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-40">{children}</button>;
 }

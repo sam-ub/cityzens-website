@@ -1,9 +1,9 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import Image from 'next/image';
 import {
-  Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, Flag, GraduationCap,
+  Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, GraduationCap,
   Home, ImageIcon, LogOut, MailPlus, Menu, Network, Newspaper, PanelLeftClose, PanelLeftOpen,
   Settings, UserCircle, Users, X
 } from 'lucide-react';
@@ -16,6 +16,7 @@ import type {Locale} from '@/i18n/routing';
 import {cn} from '@/lib/utils';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {logoutAction} from '@/lib/session-actions';
+import {apiFetch, RUNS, type RunOut} from '@/lib/api';
 import {LanguageSwitcher} from '@/components/ui/Chrome';
 import {BadgeScoreButton} from './BadgeScoreButton';
 
@@ -24,7 +25,6 @@ const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
   runs: {href: '/dashboard/runs', icon: CalendarDays},
   training: {href: '/dashboard/training', icon: GraduationCap},
   blog: {href: '/dashboard/blog', icon: Newspaper},
-  host: {href: '/dashboard/host', icon: Flag},
   approvals: {href: '/dashboard/approvals', icon: CheckSquare},
   hubs: {href: '/dashboard/hubs', icon: Network},
   media: {href: '/dashboard/media', icon: ImageIcon},
@@ -59,8 +59,10 @@ export function DashboardShell({
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const reportRoute = pathname.startsWith('/dashboard/report');
   const trainingRoute = pathname.startsWith('/dashboard/training');
   const [collapsed, setCollapsed] = useState(trainingRoute);
+  const [pendingApprovals, setPendingApprovals] = useState(0);
   const {state} = useDashboardStore();
   const unread = NOTIFICATIONS.filter((item) =>
     item.audience.some((role) => audienceFor(user).includes(role))
@@ -72,6 +74,16 @@ export function DashboardShell({
     ...user.staffRoles.map((role) => t(`roles.${role}`)),
   ];
 
+  const loadPendingApprovals = useCallback(async () => {
+    if (!navKeys.includes('approvals')) return;
+    try {
+      const runs = await apiFetch<RunOut[]>(RUNS.pending);
+      setPendingApprovals(runs.length);
+    } catch {
+      setPendingApprovals(0);
+    }
+  }, [navKeys]);
+
   useEffect(() => {
     if (trainingRoute) {
       setCollapsed(true);
@@ -80,6 +92,18 @@ export function DashboardShell({
 
     setCollapsed(window.localStorage.getItem(SIDEBAR_PREFERENCE_KEY) === 'true');
   }, [trainingRoute]);
+
+  useEffect(() => {
+    if (!navKeys.includes('approvals')) return;
+    void loadPendingApprovals();
+    const refresh = () => void loadPendingApprovals();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('cityzens:approvals-changed', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('cityzens:approvals-changed', refresh);
+    };
+  }, [loadPendingApprovals, navKeys]);
 
   function toggleSidebar() {
     setCollapsed((current) => {
@@ -121,13 +145,13 @@ export function DashboardShell({
                 >
                   <Icon size={18} className="shrink-0" aria-hidden />
                   <span className={cn('flex-1', compact && 'sr-only')}>{label}</span>
-                  {key === 'notifications' && unread > 0 ? (
+                  {(key === 'notifications' ? unread : key === 'approvals' ? pendingApprovals : 0) > 0 ? (
                     <span className={cn(
                       'rounded-full text-[10px]',
                       compact ? 'absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center px-1' : 'px-2 py-0.5',
                       active ? 'bg-white/20' : 'bg-orange text-white',
                     )}>
-                      {unread}
+                      {key === 'notifications' ? unread : pendingApprovals}
                     </span>
                   ) : null}
                 </Link>
@@ -138,6 +162,11 @@ export function DashboardShell({
       </nav>
     );
   }
+
+  // Report has its own full-height filter shell, matching the data portal.
+  // Authentication and capability checks still happen in the dashboard
+  // layout/page; only the standard dashboard chrome is replaced.
+  if (reportRoute) return <>{children}</>;
 
   return (
     <div className="min-h-screen bg-[#f7f8fb] md:flex">

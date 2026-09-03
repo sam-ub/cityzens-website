@@ -1,27 +1,113 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
 
 .data-portal {
-  --ink: #0f1b14;
-  --paper: #e9e7de;
-  --panel: #ffffff;
-  --line: #d2cec0;
-  --green: #1f5c3f;
-  --green-deep: #123825;
-  --lime: #c6e24e;
-  --coral: #e8593c;
-  --coral-deep: #a93a24;
-  --amber: #d69a2d;
-  --muted: #6b6a5f;
-  --track: #eceae1;
+  --ink: #eaf2ff;
+  --paper: #15273c;
+  --panel: #0f1d2e;
+  --line: #1e2d42;
+  --green: #5ed0a0;
+  --green-deep: #a9f0cb;
+  --lime: #d3f16a;
+  --coral: #ff7b72;
+  --coral-deep: #ffb0a8;
+  --amber: #f4c86a;
+  --muted: #9db0c7;
+  --track: #1b2c3f;
+  --bg: #0e1b2b;
   font-family: 'Inter', sans-serif;
   color: var(--ink);
-  background: var(--line);
+  background: var(--bg);
   min-height: 0;
   height: 100%;
   width: 100%;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  position: relative;
+}
+
+/* Idle / loading / error: the real dashboard structure stays on screen as a
+   greyed-out ghost behind the overlay, so the layout never jumps when a run
+   finally loads. */
+.data-portal .dash {
+  transition:
+    filter 0.35s ease,
+    opacity 0.35s ease;
+}
+
+.data-portal.is-dimmed .dash {
+  filter: grayscale(1);
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+.data-portal .portal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(14, 27, 43, 0.48);
+}
+
+.data-portal .portal-overlay .po-card {
+  max-width: 420px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(15, 29, 46, 0.96);
+  box-shadow: 0 6px 26px rgba(2, 6, 12, 0.38);
+  text-align: center;
+}
+
+.data-portal .portal-overlay h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.data-portal .portal-overlay p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.data-portal .portal-overlay .po-spinner {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0 auto 12px;
+  border: 2px solid var(--track);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: portal-spin 0.8s linear infinite;
+}
+
+@keyframes portal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-portal .portal-overlay .po-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* A run with no linked sensors or observations is an expected state, not a
+   failure — distinct from .load-error's red treatment. */
+.data-portal .panel-empty {
+  padding: 16px 14px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
 }
 
 .data-portal *,
@@ -139,6 +225,18 @@
 .data-portal #map {
   position: absolute;
   inset: 0;
+  background: var(--bg);
+}
+
+.data-portal .leaflet-container {
+  background: var(--bg) !important;
+}
+
+/* Pull Stadia's neutral dark tiles into the same navy as the report panels.
+   This affects only the tile pane, never routes, observations, or controls. */
+.data-portal .leaflet-tile-pane {
+  filter: grayscale(1) sepia(1) saturate(1.3) hue-rotate(173deg)
+    brightness(0.79) contrast(1.3);
 }
 
 /* ---- Map category filter (left overlay) ---- */
@@ -147,10 +245,10 @@
   top: 10px;
   left: 10px;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(15, 29, 46, 0.96);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(15, 27, 20, 0.12);
+  box-shadow: 0 2px 10px rgba(2, 6, 12, 0.35);
   font-size: 11px;
   max-width: 200px;
 }
@@ -229,6 +327,101 @@
 .data-portal .map-filter .mf-item.untagged {
   color: var(--muted);
   font-style: italic;
+}
+
+/* ---- Sensor legend (right overlay) ---- */
+.data-portal .sensor-legend {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  background: rgba(15, 29, 46, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(2, 6, 12, 0.35);
+  font-size: 11px;
+  max-width: 210px;
+  overflow: hidden;
+}
+
+.data-portal .sensor-legend[hidden] {
+  display: none;
+}
+
+.data-portal .sensor-legend .sl-head {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.data-portal .sensor-legend .sl-body {
+  padding: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.data-portal .sensor-legend .sl-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+}
+
+.data-portal .sensor-legend .sl-item:hover {
+  background: var(--track);
+}
+
+.data-portal .sensor-legend .sl-item.active {
+  background: var(--track);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Inactive swatches stay dim so the selected sensor reads at a glance —
+   the same treatment its line gets in the chart. */
+.data-portal .sensor-legend .sl-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  opacity: 0.35;
+}
+
+.data-portal .sensor-legend .sl-item.active .sl-dot {
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgba(234, 242, 255, 0.15);
+}
+
+.data-portal .sensor-legend .sl-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.data-portal .sensor-legend .sl-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.data-portal .sensor-legend .sl-note {
+  padding: 0 10px 8px;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
 /* ---- Insight panel (full height beside map + chart) ---- */
@@ -466,12 +659,12 @@
 .data-portal .load-error .le-detail {
   margin: 8px 0;
   padding: 8px 10px;
-  background: #fff5f3;
-  border: 1px solid #f0d4cc;
+  background: rgba(255, 123, 114, 0.1);
+  border: 1px solid rgba(255, 123, 114, 0.25);
   border-radius: 6px;
   font-family: monospace;
   font-size: 11px;
-  color: #8b2e1f;
+  color: var(--coral-deep);
   word-break: break-word;
 }
 
@@ -599,10 +792,12 @@
 
 .data-portal .route-endpoint.start .ep-label {
   background: var(--green);
+  color: var(--bg);
 }
 
 .data-portal .route-endpoint.finish .ep-label {
   background: var(--ink);
+  color: var(--bg);
 }
 
 .data-portal .route-endpoint .ep-pin {
@@ -675,12 +870,19 @@
   height: 14px;
   border-radius: 50%;
   background: #1e3fae;
-  border: 2px solid #fff;
+  border: 2px solid #5b7cff;
   box-shadow: 0 0 0 4px rgba(30, 63, 174, 0.3);
 }
 
-.leaflet-popup-content-wrapper {
+.data-portal .leaflet-popup-content-wrapper {
   border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(2, 6, 12, 0.4);
+}
+
+.data-portal .leaflet-popup-tip {
+  background: var(--panel);
 }
 
 .leaflet-popup.spot-popup a.leaflet-popup-close-button {
@@ -690,7 +892,7 @@
   height: 22px;
   line-height: 20px;
   border-radius: 50%;
-  background: rgba(15, 27, 20, 0.7);
+  background: rgba(14, 27, 43, 0.9);
   color: #fff;
   font-size: 15px;
   font-weight: 600;
@@ -700,7 +902,7 @@
 }
 
 .leaflet-popup.spot-popup a.leaflet-popup-close-button:hover {
-  background: #0f1b14;
+  background: var(--ink);
   color: #fff;
 }
 
@@ -839,6 +1041,14 @@
 
   .data-portal .map-filter {
     max-width: min(200px, 70vw);
+  }
+
+  .data-portal .sensor-legend {
+    max-width: min(180px, 55vw);
+  }
+
+  .data-portal .sensor-legend .sl-body {
+    max-height: 130px;
   }
 
   .data-portal .p-head {

@@ -4,9 +4,7 @@
  * `config.ts`). Import these constants instead of writing path strings in
  * components.
  *
- * Status as of this writing: `/health`, `/auth/*`, `GET /users/me/stats`,
- * `GET /runs`, and `GET /runs/{id}/readings` are implemented. `HUBS`,
- * `COMMS`, `MEDIA`, `AI` still declare zero routes — calling them returns 404.
+ * Keep paths here in sync with the FastAPI routers.
  *
  * There is no `/auth/me`, no `/users/me` profile, and no `/auth/logout`
  * endpoint. Logout is a client-side cookie clear until the backend adds
@@ -26,17 +24,13 @@ export const AUTH = {
 } as const;
 
 export const USERS = {
-  me: '/users/me', // UNIMPLEMENTED
+  me: '/users/me',
   meStats: '/users/me/stats',
-  list: '/users', // UNIMPLEMENTED
+  list: '/users',
+  summary: '/users/summary',
   role: (userId: number) => `/users/${userId}/role` as const, // UNIMPLEMENTED
 } as const;
 
-/**
- * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
- * but declares zero routes. Every path below is a placeholder shape; calling
- * one today returns 404.
- */
 export const HUBS = {
   list: '/hubs',
   byId: (hubId: string) => `/hubs/${hubId}` as const,
@@ -45,10 +39,23 @@ export const HUBS = {
 
 export const RUNS = {
   list: '/runs',
+  mine: '/runs/mine',
+  pending: '/runs/pending',
   byId: (runId: number) => `/runs/${runId}` as const,
   readings: (runId: number) => `/runs/${runId}/readings` as const,
-  join: (runId: number) => `/runs/${runId}/join` as const, // UNIMPLEMENTED
+  observations: (runId: number) => `/runs/${runId}/observations` as const,
+  join: (runId: number) => `/runs/${runId}/join` as const,
+  participants: (runId: number) => `/runs/${runId}/participants` as const,
+  invitations: (runId: number) => `/runs/${runId}/invitations` as const,
+  invitation: (token: string) => `/runs/invitations/${encodeURIComponent(token)}` as const,
+  acceptInvitation: (token: string) =>
+    `/runs/invitations/${encodeURIComponent(token)}/accept` as const,
+  approve: (runId: number) => `/runs/${runId}/approve` as const,
+  reject: (runId: number) => `/runs/${runId}/reject` as const,
   track: (runId: number) => `/runs/${runId}/track` as const, // UNIMPLEMENTED
+  briefFacts: (runId: number) => `/runs/${runId}/brief/facts` as const,
+  briefDraft: (runId: number) => `/runs/${runId}/brief/draft` as const,
+  briefExport: (runId: number) => `/runs/${runId}/brief/export` as const,
 } as const;
 
 /**
@@ -61,15 +68,15 @@ export const COMMS = {
   notify: '/comms/notify',
 } as const;
 
-/**
- * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
- * but declares zero routes. Every path below is a placeholder shape; calling
- * one today returns 404.
- */
 export const MEDIA = {
+  runImages: '/media/run-images',
   presignUpload: '/media/presign-upload',
   presignDownload: (key: string) => `/media/${key}/presign-download` as const,
   byKey: (key: string) => `/media/${key}` as const,
+} as const;
+
+export const PROJECTS = {
+  list: '/projects',
 } as const;
 
 /**
@@ -98,5 +105,6 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/runs',
   '/comms',
   '/media',
+  '/projects',
   '/ai',
 ] as const;

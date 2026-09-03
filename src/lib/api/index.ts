@@ -1,6 +1,6 @@
 /** Single import surface for the API layer: `import {apiFetch, AUTH, ApiError} from '@/lib/api'`. */
 
-export {apiFetch} from './client';
+export {apiFetch, apiFetchBlob} from './client';
 export type {ApiFetchOptions} from './client';
 
 export {ApiError, isApiError, toApiError} from './errors';
@@ -14,6 +14,7 @@ export {
   RUNS,
   COMMS,
   MEDIA,
+  PROJECTS,
   AI,
   PROXY_ALLOWED_PREFIXES,
 } from './endpoints';
@@ -25,6 +26,7 @@ export {
   REFRESH_TOKEN_COOKIE,
   SESSION_USER_COOKIE,
   DEFAULT_TIMEOUT_MS,
+  BRIEF_TIMEOUT_MS,
   ACCESS_TOKEN_MAX_AGE_FALLBACK,
   REFRESH_TOKEN_MAX_AGE_FALLBACK,
 } from './config';
@@ -45,4 +47,26 @@ export type {
   HubOverviewStats,
   NetworkOverviewStats,
   UserStats,
+  RunOut,
+  RunWrite,
+  GeoJsonLineString,
+  GeoJsonRoute,
+  HubOut,
+  ProjectOut,
+  UserListOut,
+  PeopleSummary,
+  BookingOut,
+  RunParticipantInput,
+  RunInvitationOut,
+  RunInvitationDetails,
+  MediaUploadOut,
+  DeviceOut,
+  ReadingOut,
+  SessionReadingsOut,
+  RunReadingsOut,
+  ObservationOut,
+  RunObservationsOut,
+  BriefFacts,
+  BriefNarrative,
+  BriefDraft,
 } from './types';

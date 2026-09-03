@@ -1,0 +1,183 @@
+'use client';
+
+import {useEffect, useRef, useState} from 'react';
+import type {LayerGroup, Map as LeafletMap} from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+
+type Props = {
+  /** Route points as GeoJSON [lng, lat] pairs, in running order. */
+  coordinates: Array<[number, number]>;
+  onChange: (coordinates: Array<[number, number]>) => void;
+  /** Leaflet [lat, lng] of the selected hub's city, if it has one. */
+  center?: [number, number] | null;
+  readOnly?: boolean;
+};
+
+const WORLD_VIEW: [number, number] = [4, 18];
+
+/**
+ * React Strict Mode remounts before the previous async init has returned its
+ * cleanup, and Leaflet leaves `_leaflet_id` on the DOM node — clear it so a
+ * fresh map can bind to the same container instead of throwing.
+ */
+function resetMapContainer(element: HTMLElement) {
+  const node = element as HTMLElement & {_leaflet_id?: number};
+  if (node._leaflet_id != null) {
+    delete node._leaflet_id;
+    node.replaceChildren();
+  }
+}
+
+export default function RunRouteMap({coordinates, onChange, center, readOnly = false}: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const leafletRef = useRef<typeof import('leaflet') | null>(null);
+  const routeLayerRef = useRef<LayerGroup | null>(null);
+  const onChangeRef = useRef(onChange);
+  const coordinatesRef = useRef(coordinates);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState('');
+
+  onChangeRef.current = onChange;
+  coordinatesRef.current = coordinates;
+
+  useEffect(() => {
+    let disposed = false;
+    let observer: ResizeObserver | null = null;
+
+    async function start() {
+      try {
+        const L = (await import('leaflet')).default;
+        const container = containerRef.current;
+        if (disposed || !container) return;
+
+        mapRef.current?.remove();
+        resetMapContainer(container);
+
+        const map = L.map(container, {
+          center: WORLD_VIEW,
+          zoom: 3,
+          scrollWheelZoom: true,
+          zoomControl: true,
+        });
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+          maxZoom: 20,
+        }).addTo(map);
+        map.getContainer().style.cursor = readOnly ? 'grab' : 'crosshair';
+        if (!readOnly) {
+          map.on('click', (event) => {
+            onChangeRef.current([...coordinatesRef.current, [event.latlng.lng, event.latlng.lat]]);
+          });
+        }
+
+        routeLayerRef.current = L.layerGroup().addTo(map);
+        leafletRef.current = L;
+        mapRef.current = map;
+
+        // Leaflet needs a tick after layout to size correctly in Next.js, and
+        // the form panel around it keeps resizing as fields are filled in.
+        requestAnimationFrame(() => {
+          if (!disposed) map.invalidateSize();
+        });
+        observer = new ResizeObserver(() => {
+          if (!disposed) map.invalidateSize();
+        });
+        observer.observe(container);
+
+        setReady(true);
+      } catch (startError) {
+        if (!disposed) {
+          setError(startError instanceof Error ? startError.message : 'The map could not load.');
+        }
+      }
+    }
+
+    void start();
+
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      mapRef.current?.remove();
+      mapRef.current = null;
+      routeLayerRef.current = null;
+      leafletRef.current = null;
+      setReady(false);
+    };
+  }, [readOnly]);
+
+  useEffect(() => {
+    const L = leafletRef.current;
+    const layer = routeLayerRef.current;
+    if (!L || !layer) return;
+
+    layer.clearLayers();
+    const points = coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);
+
+    if (points.length > 1) {
+      L.polyline(points, {color: '#e8593c', weight: 5, opacity: 0.9}).addTo(layer);
+    }
+
+    points.forEach((point, index) => {
+      const isStart = index === 0;
+      const isEnd = index === points.length - 1 && points.length > 1;
+      const label = isStart ? 'Start' : isEnd ? 'End' : String(index + 1);
+      const background = isStart ? '#1f8a5b' : isEnd ? '#e8593c' : '#011343';
+      const width = isStart || isEnd ? 42 : 24;
+      const marker = L.marker(point, {
+        draggable: !readOnly,
+        title: readOnly ? label : `${label} — drag to adjust`,
+        icon: L.divIcon({
+          className: '',
+          html: `<span style="display:flex;align-items:center;justify-content:center;width:${width}px;height:24px;border-radius:999px;border:2px solid #fff;background:${background};color:#fff;font:700 10px/1 Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)">${label}</span>`,
+          iconSize: [width, 24],
+          iconAnchor: [width / 2, 12],
+        }),
+      }).addTo(layer);
+
+      if (!readOnly) {
+        marker.on('dragend', () => {
+          const {lat, lng} = marker.getLatLng();
+          onChangeRef.current(
+            coordinatesRef.current.map((value, valueIndex) =>
+              valueIndex === index ? ([lng, lat] as [number, number]) : value,
+            ),
+          );
+        });
+      }
+    });
+
+    if (readOnly && points.length > 1) {
+      mapRef.current?.fitBounds(points, {padding: [32, 32]});
+    }
+  }, [coordinates, readOnly, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !center) return;
+    // Only recentre while the route is empty, so drawing is never yanked away.
+    if (coordinatesRef.current.length) return;
+    map.flyTo(center, 13, {duration: 0.8});
+  }, [center, ready]);
+
+  return (
+    <div>
+      <div
+        ref={containerRef}
+        className="h-96 overflow-hidden rounded-xl border border-navy/10 bg-navy/5"
+        aria-label={readOnly ? 'Run route map.' : 'Route map. Click to add route points.'}
+      />
+      {error ? (
+        <p role="alert" className="mt-2 text-xs text-red-700">
+          The map could not load: {error}
+        </p>
+      ) : (
+        <p className="mt-2 text-xs text-navy/50">
+          {readOnly
+            ? 'The green marker is the start and the orange marker is the finish.'
+            : 'Click the map in running order to drop points — the first is the start, the last the finish. Drag any point to adjust it. At least two points are required.'}
+        </p>
+      )}
+    </div>
+  );
+}

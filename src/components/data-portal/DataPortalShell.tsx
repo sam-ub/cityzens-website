@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -11,27 +11,72 @@ import {
 } from 'lucide-react';
 import {Link, useRouter} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
+import {apiFetch, RUNS, isApiError} from '@/lib/api';
+import type {RunOut} from '@/lib/api';
 import {
-  DEFAULT_PORTAL_HUB,
-  DEFAULT_PORTAL_YEAR,
-  PORTAL_HUBS,
-  PORTAL_YEARS,
-  getPortalRun,
+  buildPortalCatalogue,
+  firstYearWithRuns,
   runsForFilters,
+  type PortalCatalogue,
   type PortalRunOption,
 } from '@/data/portal-runs';
 import {DataPortal} from './DataPortal';
 
+type CatalogueState =
+  | {status: 'loading'}
+  | {status: 'error'; message: string}
+  | {status: 'ready'; catalogue: PortalCatalogue};
+
 export function DataPortalShell() {
   const router = useRouter();
-  const [hubId, setHubId] = useState(DEFAULT_PORTAL_HUB);
-  const [year, setYear] = useState<string>(DEFAULT_PORTAL_YEAR);
+  const [state, setState] = useState<CatalogueState>({status: 'loading'});
+  // Draft filter values. Nothing loads until Submit copies the chosen run
+  // into `activeRun` — changing a dropdown must not throw away the summary
+  // the user is currently reading.
+  const [hubId, setHubId] = useState('');
+  const [year, setYear] = useState('');
   const [runId, setRunId] = useState('');
   const [activeRun, setActiveRun] = useState<PortalRunOption | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(true);
 
-  const runOptions = useMemo(() => runsForFilters(hubId, year), [hubId, year]);
+  useEffect(() => {
+    const abort = new AbortController();
+
+    void (async () => {
+      try {
+        // upcoming=false: the portal is an archive of completed runs, and
+        // /runs defaults to the sign-up feed's "today or later" window.
+        const runs = await apiFetch<RunOut[]>(`${RUNS.list}?upcoming=false`, {
+          signal: abort.signal,
+        });
+        if (abort.signal.aborted) return;
+        const catalogue = buildPortalCatalogue(runs);
+        setState({status: 'ready', catalogue});
+        const firstHub = catalogue.hubs[0]?.id ?? '';
+        setHubId(firstHub);
+        setYear(firstHub ? firstYearWithRuns(catalogue, firstHub) : '');
+      } catch (error) {
+        if (abort.signal.aborted) return;
+        console.error('[data-portal] failed to load runs', error);
+        setState({
+          status: 'error',
+          message: isApiError(error)
+            ? error.message
+            : 'Runs could not be loaded.',
+        });
+      }
+    })();
+
+    return () => abort.abort();
+  }, []);
+
+  const catalogue = state.status === 'ready' ? state.catalogue : null;
+
+  const runOptions = useMemo(
+    () => (catalogue ? runsForFilters(catalogue, hubId, year) : []),
+    [catalogue, hubId, year],
+  );
 
   function goBack() {
     if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -44,25 +89,21 @@ export function DataPortalShell() {
   function handleHubChange(nextHub: string) {
     setHubId(nextHub);
     setRunId('');
-    setActiveRun(null);
-    setCollapsed(false);
+    if (catalogue) setYear(firstYearWithRuns(catalogue, nextHub));
   }
 
   function handleYearChange(nextYear: string) {
     setYear(nextYear);
     setRunId('');
-    setActiveRun(null);
-    setCollapsed(false);
   }
 
-  function handleRunSelect(nextRunId: string) {
-    setRunId(nextRunId);
-    const run = getPortalRun(nextRunId);
+  const submit = useCallback(() => {
+    const run = runOptions.find((option) => String(option.id) === runId);
     if (!run) return;
     setActiveRun(run);
     setCollapsed(true);
     setMobileFiltersOpen(false);
-  }
+  }, [runOptions, runId]);
 
   function clearSelection() {
     setActiveRun(null);
@@ -71,8 +112,16 @@ export function DataPortalShell() {
     setMobileFiltersOpen(true);
   }
 
+  const canSubmit = Boolean(runId) && String(activeRun?.id ?? '') !== runId;
+
   const filterFields = (
-    <div className="space-y-4">
+    <form
+      className="space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
       <label className="block">
         <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
           Hub
@@ -80,13 +129,18 @@ export function DataPortalShell() {
         <select
           value={hubId}
           onChange={(event) => handleHubChange(event.target.value)}
-          className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40"
+          disabled={!catalogue}
+          className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40 disabled:cursor-not-allowed disabled:bg-navy/[0.03] disabled:text-navy/40"
         >
-          {PORTAL_HUBS.map((hub) => (
-            <option key={hub.id} value={hub.id}>
-              {hub.label}
-            </option>
-          ))}
+          {catalogue?.hubs.length ? (
+            catalogue.hubs.map((hub) => (
+              <option key={hub.id} value={hub.id}>
+                {hub.label}
+              </option>
+            ))
+          ) : (
+            <option value="">—</option>
+          )}
         </select>
       </label>
 
@@ -97,13 +151,18 @@ export function DataPortalShell() {
         <select
           value={year}
           onChange={(event) => handleYearChange(event.target.value)}
-          className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40"
+          disabled={!catalogue}
+          className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40 disabled:cursor-not-allowed disabled:bg-navy/[0.03] disabled:text-navy/40"
         >
-          {PORTAL_YEARS.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
+          {catalogue?.years.length ? (
+            catalogue.years.map((option) => (
+              <option key={option} value={option}>
+                {option === 'undated' ? 'No date' : option}
+              </option>
+            ))
+          ) : (
+            <option value="">—</option>
+          )}
         </select>
       </label>
 
@@ -113,34 +172,43 @@ export function DataPortalShell() {
         </span>
         <select
           value={runId}
-          onChange={(event) => handleRunSelect(event.target.value)}
-          className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40"
+          onChange={(event) => setRunId(event.target.value)}
+          disabled={!runOptions.length}
+          className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40 disabled:cursor-not-allowed disabled:bg-navy/[0.03] disabled:text-navy/40"
         >
           <option value="" disabled>
-            Select a run…
+            {runOptions.length ? 'Select a run…' : 'No runs for this filter'}
           </option>
-          {runOptions.length === 0 ? (
-            <option value="" disabled>
-              No runs for this filter
+          {runOptions.map((run) => (
+            <option key={run.id} value={run.id}>
+              {run.label}
             </option>
-          ) : (
-            runOptions.map((run) => (
-              <option key={run.id} value={run.id}>
-                {run.label}
-              </option>
-            ))
-          )}
+          ))}
         </select>
       </label>
 
-      {runOptions.length === 0 ? (
+      <button
+        type="submit"
+        disabled={!canSubmit}
+        className="w-full rounded-xl bg-orange px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-orange/90 disabled:cursor-not-allowed disabled:bg-navy/12 disabled:text-navy/40"
+      >
+        Submit
+      </button>
+
+      {state.status === 'loading' ? (
+        <p className="text-xs leading-relaxed text-navy/45">Loading runs…</p>
+      ) : state.status === 'error' ? (
+        <p role="alert" className="text-xs leading-relaxed text-red-700">
+          {state.message}
+        </p>
+      ) : runOptions.length === 0 ? (
         <p className="text-xs leading-relaxed text-navy/45">
-          No packaged runs for this hub and year yet. Try Pretoria · 2026.
+          No runs recorded for this hub and year.
         </p>
       ) : (
         <p className="text-xs leading-relaxed text-navy/45">
-          Demo catalogue — every selection currently opens the Pretoria summary
-          dataset.
+          Choose a run, then submit to load its air quality and observation
+          summary.
         </p>
       )}
 
@@ -153,16 +221,18 @@ export function DataPortalShell() {
           Clear selection
         </button>
       ) : null}
-    </div>
+    </form>
   );
 
   return (
-    <div className="flex h-dvh bg-[#f7f8fb]">
+    <div className="flex h-dvh bg-[#0e1b2b]">
       {/* Desktop filter rail */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-navy/10 bg-white py-5 transition-[width] duration-300 ease-out md:flex',
-          collapsed ? 'w-[76px]' : 'w-64'
+          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r py-5 transition-[width,background-color,border-color] duration-300 ease-out md:flex',
+          collapsed
+            ? 'w-[76px] border-[#1e2d42] bg-[#0e1b2b]'
+            : 'w-64 border-navy/10 bg-white'
         )}
       >
         <div
@@ -188,7 +258,12 @@ export function DataPortalShell() {
           <button
             type="button"
             onClick={() => setCollapsed((value) => !value)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-navy/10 text-navy/55 transition hover:border-orange/30 hover:bg-orange-50 hover:text-orange"
+            className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition',
+              collapsed
+                ? 'border-white/15 text-white/70 hover:border-[#5ed0a0]/50 hover:bg-white/10 hover:text-[#5ed0a0]'
+                : 'border-navy/10 text-navy/55 hover:border-orange/30 hover:bg-orange-50 hover:text-orange'
+            )}
             aria-label={collapsed ? 'Expand filters' : 'Collapse filters'}
             aria-expanded={!collapsed}
             title={collapsed ? 'Expand filters' : 'Collapse filters'}
@@ -206,7 +281,7 @@ export function DataPortalShell() {
             <button
               type="button"
               onClick={goBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-navy/10 text-navy/60 transition hover:border-orange/30 hover:bg-orange-50 hover:text-orange"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 text-white/70 transition hover:border-[#5ed0a0]/50 hover:bg-white/10 hover:text-[#5ed0a0]"
               aria-label="Back"
               title="Back"
             >
@@ -223,7 +298,7 @@ export function DataPortalShell() {
             </button>
             {activeRun ? (
               <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#5ed0a0]/30 bg-[#0f1d2e] text-[#5ed0a0]"
                 title={activeRun.label}
                 aria-label={activeRun.label}
               >
@@ -303,30 +378,9 @@ export function DataPortalShell() {
         ) : null}
 
         <main className="relative min-h-0 flex-1 overflow-hidden">
-          {activeRun ? (
-            <DataPortal key={activeRun.id} />
-          ) : (
-            <EmptyState />
-          )}
+          <DataPortal runId={activeRun?.id ?? null} />
         </main>
       </div>
-    </div>
-  );
-}
-
-function EmptyState() {
-  return (
-    <div className="flex h-full min-h-[50vh] flex-col items-center justify-center px-6 text-center">
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-navy/10 bg-white text-navy/45 shadow-sm">
-        <Database size={24} aria-hidden />
-      </div>
-      <h2 className="text-xl font-semibold tracking-tight text-navy md:text-2xl">
-        Select a run to view data summary
-      </h2>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-navy/55">
-        Use the filters on the left to choose a hub, year, and run. The air
-        quality and livability summary will appear here.
-      </p>
     </div>
   );
 }

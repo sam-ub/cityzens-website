@@ -141,3 +141,81 @@ export async function apiFetch<T = unknown>(
     throw new ApiError(response.status, 'Malformed JSON response');
   }
 }
+
+function filenameFromDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const utf = header.match(/filename\*=UTF-8''([^;]+)/i);
+  if (utf?.[1]) return decodeURIComponent(utf[1]);
+  const plain = header.match(/filename="?([^";]+)"?/i);
+  return plain?.[1] ?? null;
+}
+
+/** Same as `apiFetch`, but returns a binary download instead of JSON. */
+export async function apiFetchBlob(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<{blob: Blob; filename: string | null}> {
+  const {body, token, timeoutMs, next, headers: headersInit, signal, ...rest} = options;
+
+  if (token && (next?.revalidate || rest.cache === 'force-cache')) {
+    throw new Error('apiFetch: refusing to cache an authenticated request');
+  }
+
+  const url = `${resolveApiBase()}${path}`;
+  const headers = new Headers(headersInit);
+  let requestBody: BodyInit | undefined;
+
+  if (body !== undefined) {
+    if (isPlainObjectBody(body) || Array.isArray(body)) {
+      requestBody = JSON.stringify(body);
+      if (!headers.has('content-type')) headers.set('content-type', 'application/json');
+    } else {
+      requestBody = body as BodyInit;
+    }
+  }
+
+  if (token) headers.set('authorization', `Bearer ${token}`);
+  const method = rest.method ?? (requestBody !== undefined ? 'POST' : 'GET');
+
+  const ownAbort = new AbortController();
+  const timeout = AbortSignal.timeout(timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  const onTimeout = () => ownAbort.abort(timeout.reason);
+  timeout.addEventListener('abort', onTimeout);
+  if (signal) {
+    if (signal.aborted) ownAbort.abort(signal.reason);
+    else signal.addEventListener('abort', () => ownAbort.abort(signal.reason));
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...rest,
+      method,
+      headers,
+      body: requestBody,
+      cache: typeof window === 'undefined' ? (rest.cache ?? 'no-store') : undefined,
+      next: typeof window === 'undefined' ? next : undefined,
+      signal: ownAbort.signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new ApiError(504, 'Request timed out');
+    }
+    if (ownAbort.signal.aborted && ownAbort.signal.reason === timeout.reason) {
+      throw new ApiError(504, 'Request timed out');
+    }
+    console.error('[apiFetch] fetch threw before a response was received:', method, url, error);
+    throw new ApiError(0, 'Network error');
+  } finally {
+    timeout.removeEventListener('abort', onTimeout);
+  }
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+
+  return {
+    blob: await response.blob(),
+    filename: filenameFromDisposition(response.headers.get('content-disposition')),
+  };
+}
