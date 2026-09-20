@@ -5,6 +5,7 @@ import {useTranslations} from 'next-intl';
 import type {Locale} from '@/i18n/routing';
 import {registerAction} from '@/app/[locale]/register/actions';
 import type {RegisterActionState} from '@/app/[locale]/register/actions';
+import type {HubOut} from '@/lib/api';
 
 // Defined here, not in actions.ts: a 'use server' file may only export
 // async functions, so a plain initial-state object can't live there.
@@ -13,7 +14,28 @@ const initialRegisterState: RegisterActionState = {error: null};
 const inputClass =
   'mt-1.5 w-full rounded-lg border border-navy-600 bg-navy-800 px-4 py-3 text-sm text-white';
 
-export function RegisterForm({locale}: {locale: Locale}) {
+function hubId(hub: HubOut): number | null {
+  return hub.id ?? hub._id ?? null;
+}
+
+function hubLabel(hub: HubOut): string {
+  const name = hub.hub_name ?? hub.name;
+  const city = hub.hub_city ?? hub.city;
+  const place = [city, hub.country].filter(Boolean).join(', ');
+
+  if (name && place) return `${name} — ${place}`;
+  return name ?? place ?? `Hub ${hubId(hub) ?? ''}`;
+}
+
+export function RegisterForm({
+  locale,
+  hubs,
+  next,
+}: {
+  locale: Locale;
+  hubs: HubOut[];
+  next?: string;
+}) {
   const t = useTranslations('Auth');
   const [state, formAction, isPending] = useActionState(
     registerAction.bind(null, locale),
@@ -22,6 +44,7 @@ export function RegisterForm({locale}: {locale: Locale}) {
 
   return (
     <form className="space-y-4" action={formAction}>
+      <input type="hidden" name="next" value={next ?? ''} />
       {state.error ? (
         <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
           {state.error}
@@ -53,6 +76,28 @@ export function RegisterForm({locale}: {locale: Locale}) {
             className={inputClass}
           />
         </div>
+      </div>
+      <div>
+        <label htmlFor="hubId" className="block text-xs text-ink-soft">
+          {t('nearestHub')}
+        </label>
+        <select
+          id="hubId"
+          name="hubId"
+          defaultValue=""
+          className={inputClass}
+        >
+          <option value="" disabled>{t('chooseHub')}</option>
+          {hubs.map((hub) => {
+            const id = hubId(hub);
+            return id === null ? null : (
+              <option key={id} value={id}>
+                {hubLabel(hub)}
+              </option>
+            );
+          })}
+          <option value="other">{t('otherHub')}</option>
+        </select>
       </div>
       <div>
         <label htmlFor="email" className="block text-xs text-ink-soft">

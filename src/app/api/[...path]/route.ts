@@ -88,7 +88,9 @@ async function handler(
   // Gemini brief generation, PPTX export and multipart image uploads all
   // routinely outlast the default timeout.
   const slowUpstream =
-    /\/brief\/(draft|export)$/.test(upstreamPath) || upstreamPath === MEDIA.uploadProjectImage;
+    /\/brief\/(draft|export)$/.test(upstreamPath) ||
+    upstreamPath === MEDIA.uploadProjectImage ||
+    upstreamPath === MEDIA.deviceReportImages;
   const timeoutMs = slowUpstream ? BRIEF_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
 
   let upstream: Response;
@@ -117,6 +119,14 @@ async function handler(
 
   const responseHeaders = new Headers(upstream.headers);
   for (const name of HOP_BY_HOP_HEADERS) responseHeaders.delete(name);
+  // Undici exposes separate Set-Cookie values via getSetCookie(). Re-append
+  // them individually; folding OAuth's access, refresh and user cookies into
+  // one comma-separated header makes browsers keep only the first cookie.
+  const setCookies = upstream.headers.getSetCookie?.() ?? [];
+  if (setCookies.length) {
+    responseHeaders.delete('set-cookie');
+    for (const cookie of setCookies) responseHeaders.append('set-cookie', cookie);
+  }
 
   // Never let a redirect hand the browser the backend's real origin.
   const location = responseHeaders.get('location');

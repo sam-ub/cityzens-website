@@ -19,13 +19,13 @@ import {
 import {
   DEMO_PERSONAS,
   MEDIA_TASKS,
-  NOTIFICATIONS,
   PEOPLE,
   RESOURCES,
 } from '@/data/dashboard';
 import {can} from '@/lib/permissions';
 import {readProfile, saveProfile, type Gender} from '@/lib/profile';
 import {useDashboardStore} from '@/lib/dashboard-store';
+import {useNotifications} from '@/lib/notifications-store';
 import {Card, PageHeader, PrimaryButton, StatCard} from './DashboardUI';
 import {
   RealApprovalsView,
@@ -383,21 +383,36 @@ export function ResourcesView() {
   );
 }
 
-export function NotificationsView({user}: {user: SessionUser}) {
+export function NotificationsView() {
   const t = useTranslations('Dashboard');
-  const {state, markRead} = useDashboardStore();
-  const audience = [user.earnedLevel, ...user.staffRoles, 'all'];
-  const items = NOTIFICATIONS.filter((item) => item.audience.some((role) => audience.includes(role)));
+  const {items, unread, loading, markRead, markAllRead} = useNotifications();
   return (
     <div className="mx-auto max-w-4xl space-y-7">
-      <PageHeader title={t('pages.notificationsTitle')} body={t('pages.notificationsBody')} />
+      <PageHeader
+        title={t('pages.notificationsTitle')}
+        body={t('pages.notificationsBody')}
+        action={unread > 0 ? (
+          <button
+            type="button"
+            onClick={() => void markAllRead()}
+            className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy"
+          >
+            Mark all as read
+          </button>
+        ) : undefined}
+      />
       <Card className="p-0">
+        {loading ? <p className="p-5 text-sm text-navy/50">Loading notifications…</p> : null}
+        {!loading && !items.length ? <p className="p-5 text-sm text-navy/50">You have no notifications yet.</p> : null}
         {items.map((item) => {
-          const read = state.readNotifications.includes(item.id);
+          const read = item.read_at !== null;
           return (
             <button
               key={item.id}
-              onClick={() => markRead(item.id)}
+              onClick={async () => {
+                await markRead(item.id);
+                if (item.href) window.location.href = item.href;
+              }}
               className={`flex w-full gap-4 border-b border-navy/10 p-5 text-left ${read ? 'opacity-55' : ''}`}
             >
               <span className={`mt-1 flex h-9 w-9 items-center justify-center rounded-full ${read ? 'bg-navy/5' : 'bg-orange-50 text-orange'}`}>
@@ -407,7 +422,9 @@ export function NotificationsView({user}: {user: SessionUser}) {
                 <span className="block text-sm font-semibold text-navy">{item.title}</span>
                 <span className="mt-1 block text-xs text-navy/55">{item.body}</span>
               </span>
-              <span className="text-xs text-navy/40">{item.createdAt}</span>
+              <span className="text-xs text-navy/40">
+                {new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(item.created_at))}
+              </span>
             </button>
           );
         })}
@@ -445,10 +462,9 @@ export function SettingsView({user, hubs}: {user: SessionUser; hubs: Hub[]}) {
             {user.staffRoles.length ? user.staffRoles.map((role) => t(`roles.${role}`)).join(', ') : t('settings.none')}
           </p>
           <div className="mt-6 border-t border-navy/10 pt-5">
-            <label className="flex items-center justify-between text-sm text-navy">
-              <span>{t('settings.emailNotifications')}</span>
-              <input type="checkbox" defaultChecked />
-            </label>
+            <p className="text-sm text-navy">
+              Email notifications are enabled for important account and staff activity.
+            </p>
           </div>
         </Card>
       </div>

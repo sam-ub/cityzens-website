@@ -38,10 +38,31 @@ export const HUBS = {
   members: (hubId: string) => `/hubs/${hubId}/members` as const,
 } as const;
 
+export const DEVICES = {
+  list: '/devices',
+  bySensorPackage: (sensorPackageName: string) =>
+    `/devices/${encodeURIComponent(sensorPackageName)}` as const,
+  reports: '/devices/reports',
+  report: (reportId: number) => `/devices/reports/${reportId}` as const,
+  createReport: (sensorPackageName: string) =>
+    `/devices/${encodeURIComponent(sensorPackageName)}/reports` as const,
+} as const;
+
+export const NOTIFICATIONS = {
+  list: '/notifications',
+  unreadCount: '/notifications/unread-count',
+  socketTicket: '/notifications/socket-ticket',
+  markRead: (notificationId: number) =>
+    `/notifications/${notificationId}/read` as const,
+  markAllRead: '/notifications/read-all',
+} as const;
+
 export const RUNS = {
   list: '/runs',
   mine: '/runs/mine',
   pending: '/runs/pending',
+  sensors: '/runs/sensors',
+  bySlug: (slug: string) => `/runs/by-slug/${encodeURIComponent(slug)}` as const,
   byId: (runId: number) => `/runs/${runId}` as const,
   readings: (runId: number) => `/runs/${runId}/readings` as const,
   observations: (runId: number) => `/runs/${runId}/observations` as const,
@@ -76,6 +97,7 @@ export const COMMS = {
 
 export const MEDIA = {
   runImages: '/media/run-images',
+  deviceReportImages: '/media/device-report-images',
   uploadProjectImage: '/media/project-images',
   presignUpload: '/media/presign-upload',
   presignDownload: (key: string) => `/media/${key}/presign-download` as const, // UNIMPLEMENTED
@@ -105,6 +127,8 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/auth',
   '/users',
   '/hubs',
+  '/devices',
+  '/notifications',
   '/runs',
   '/projects',
   '/comms',

@@ -2,7 +2,13 @@
 
 import {useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
-import {apiFetch, RUNS, isApiError, type RunInvitationDetails} from '@/lib/api';
+import {
+  apiFetch,
+  RUNS,
+  isApiError,
+  type JoinRunOut,
+  type RunInvitationDetails,
+} from '@/lib/api';
 
 const SHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 
@@ -13,7 +19,7 @@ export function InvitationAcceptance({token}: {token: string}) {
   const [shirtSize, setShirtSize] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [accepted, setAccepted] = useState(false);
+  const [whatsappGroupLink, setWhatsappGroupLink] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -36,11 +42,11 @@ export function InvitationAcceptance({token}: {token: string}) {
     setSubmitting(true);
     setError('');
     try {
-      await apiFetch(RUNS.acceptInvitation(token), {
+      const result = await apiFetch<JoinRunOut>(RUNS.acceptInvitation(token), {
         method: 'POST',
         body: {shirt_size: shirtSize, whatsapp_number: whatsapp},
       });
-      setAccepted(true);
+      setWhatsappGroupLink(result.whatsapp_group_chat_link);
     } catch (acceptError) {
       setError(isApiError(acceptError) ? acceptError.message : 'The invitation could not be accepted.');
     } finally {
@@ -54,10 +60,18 @@ export function InvitationAcceptance({token}: {token: string}) {
         <p className="text-xs font-semibold uppercase tracking-eyebrow text-orange">{t('eyebrow')}</p>
         {loading ? <p role="status" className="mt-6 text-sm text-navy/55">{t('loading')}</p> : null}
         {error ? <p role="alert" className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-        {accepted ? (
+        {whatsappGroupLink ? (
           <>
             <h1 className="mt-4 text-2xl font-semibold text-navy">{t('accepted')}</h1>
             <p className="mt-2 text-sm text-navy/60">Your participant details have been saved.</p>
+            <a
+              href={whatsappGroupLink}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white"
+            >
+              Join WhatsApp group
+            </a>
           </>
         ) : invitation ? (
           <>

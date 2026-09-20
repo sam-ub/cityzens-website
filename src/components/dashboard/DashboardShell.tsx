@@ -5,16 +5,15 @@ import Image from 'next/image';
 import {
   Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, FolderKanban, GraduationCap,
   Home, ImageIcon, LogOut, MailPlus, Menu, Network, Newspaper, PanelLeftClose, PanelLeftOpen,
-  Settings, UserCircle, Users, X
+  Radio, Settings, UserCircle, Users, X
 } from 'lucide-react';
 import {useLocale, useTranslations} from 'next-intl';
 import {Link, usePathname} from '@/i18n/navigation';
-import {NOTIFICATIONS} from '@/data/dashboard';
 import type {SessionUser} from '@/data/types';
 import type {NavKey} from '@/lib/permissions';
 import type {Locale} from '@/i18n/routing';
 import {cn} from '@/lib/utils';
-import {useDashboardStore} from '@/lib/dashboard-store';
+import {useNotifications} from '@/lib/notifications-store';
 import {logoutAction} from '@/lib/session-actions';
 import {apiFetch, RUNS, type RunOut} from '@/lib/api';
 import {LanguageSwitcher} from '@/components/ui/Chrome';
@@ -28,6 +27,7 @@ const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
   blog: {href: '/dashboard/blog', icon: Newspaper},
   approvals: {href: '/dashboard/approvals', icon: CheckSquare},
   hubs: {href: '/dashboard/hubs', icon: Network},
+  devices: {href: '/dashboard/devices', icon: Radio},
   media: {href: '/dashboard/media', icon: ImageIcon},
   people: {href: '/dashboard/people', icon: Users},
   report: {href: '/dashboard/report', icon: FileBarChart},
@@ -40,10 +40,6 @@ const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
 };
 
 const SIDEBAR_PREFERENCE_KEY = 'cityzens.dashboard.sidebar-collapsed';
-
-function audienceFor(user: SessionUser) {
-  return [user.earnedLevel, ...user.staffRoles, 'all'];
-}
 
 export function DashboardShell({
   user,
@@ -64,11 +60,7 @@ export function DashboardShell({
   const trainingRoute = pathname.startsWith('/dashboard/training');
   const [collapsed, setCollapsed] = useState(trainingRoute);
   const [pendingApprovals, setPendingApprovals] = useState(0);
-  const {state} = useDashboardStore();
-  const unread = NOTIFICATIONS.filter((item) =>
-    item.audience.some((role) => audienceFor(user).includes(role))
-      && !state.readNotifications.includes(item.id),
-  ).length;
+  const {unread} = useNotifications();
 
   const labels = [
     t(`roles.${user.earnedLevel}`),
@@ -105,6 +97,10 @@ export function DashboardShell({
       window.removeEventListener('cityzens:approvals-changed', refresh);
     };
   }, [loadPendingApprovals, navKeys]);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   function toggleSidebar() {
     setCollapsed((current) => {
@@ -232,30 +228,43 @@ export function DashboardShell({
               <button onClick={() => setOpen(false)} aria-label={t('closeMenu')}><X /></button>
             </div>
             {renderNavigation()}
+            <div className="mt-4 border-t border-navy/10 px-5 pt-4">
+              <p className="truncate text-sm font-semibold text-navy">{user.name}</p>
+              <button
+                type="button"
+                onClick={() => logoutAction(locale)}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy"
+              >
+                <LogOut size={16} />
+                {t('signOut')}
+              </button>
+            </div>
           </aside>
         </div>
       ) : null}
 
-      <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-navy/10 bg-white/95 px-4 py-4 backdrop-blur md:px-8">
+      {/* Fixed on small screens so the bar survives any scroll container the
+          page content introduces; sticky once the sidebar layout kicks in. */}
+      <div className="min-w-0 flex-1 pt-16 md:pt-0">
+        <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-navy/10 bg-white/95 px-4 backdrop-blur md:sticky md:z-30 md:h-auto md:py-4 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button className="md:hidden" onClick={() => setOpen(true)} aria-label={t('openMenu')}><Menu /></button>
             <div className="min-w-0">
               <h1 className="truncate text-base font-semibold text-navy">{t('welcome', {name: user.name})}</h1>
-              <p className="truncate text-xs text-navy/50">{labels.join(' · ')}{hubName ? ` · ${hubName}` : ''}</p>
+              <p className="hidden truncate text-xs text-navy/50 md:block">{labels.join(' · ')}{hubName ? ` · ${hubName}` : ''}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <LanguageSwitcher tone="light" />
             <BadgeScoreButton />
             <Link href="/dashboard/notifications" className="relative rounded-full border border-navy/10 p-2 text-navy" aria-label={t('nav.notifications')}>
               <Bell size={18} />
               {unread > 0 ? <span className="absolute -right-1 -top-1 rounded-full bg-orange px-1.5 text-[9px] text-white">{unread}</span> : null}
             </Link>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-orange text-xs font-semibold text-white">{user.initials}</div>
+            <div className="hidden h-9 w-9 items-center justify-center rounded-full bg-orange text-xs font-semibold text-white sm:flex">{user.initials}</div>
           </div>
         </header>
-        <main className="p-4 md:p-8">{children}</main>
+        <main className="min-w-0 p-4 md:p-8">{children}</main>
       </div>
     </div>
   );

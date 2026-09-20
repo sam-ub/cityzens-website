@@ -44,6 +44,7 @@ export type RegisterRequest = {
   last_name: string;
   email: string;
   password: string;
+  hub_id: number | null;
 };
 
 export type LoginRequest = {
@@ -99,6 +100,7 @@ export type UserStats = {
 
 export type RunOut = {
   id: number;
+  public_slug: string;
   run_name: string | null;
   run_description: string | null;
   run_distance: number | null;
@@ -120,6 +122,7 @@ export type RunOut = {
   whatsapp_group_chat_link?: string | null;
   participant_count?: number;
   is_joined?: boolean;
+  sensor_package_names: string[];
 };
 
 export type GeoJsonLineString = {
@@ -142,8 +145,21 @@ export type RunWrite = {
   country: string;
   hub_ref_id: number;
   project_id?: number;
-  whatsapp_link?: string;
+  whatsapp_link: string;
+  sensor_package_names: string[];
   route: GeoJsonLineString;
+};
+
+export type AssignableSensorOut = {
+  sensor_package_name: string;
+  hub_id: number | null;
+  hub_name: string | null;
+  city: string | null;
+};
+
+export type JoinRunOut = {
+  booking: BookingOut;
+  whatsapp_group_chat_link: string;
 };
 
 export type HubOut = {
@@ -225,6 +241,44 @@ export type DeviceOut = {
   sensor_package_name: string;
   city: string | null;
   hub_id: number | null;
+};
+
+export type DeviceCondition = 'working' | 'faulty' | 'retired';
+export type DeviceReportStatus = 'open' | 'in_progress' | 'resolved';
+
+export type ManagedDeviceOut = DeviceOut & {
+  id: number;
+  hub_name: string | null;
+  device_condition: DeviceCondition;
+  created_at: string | null;
+  updated_at: string | null;
+};
+
+export type DeviceReportOut = {
+  id: number;
+  device_sensor_package_name: string;
+  device_id: number | null;
+  hub_id: number | null;
+  hub_name: string | null;
+  reporter_id: number;
+  reporter_name: string | null;
+  issue_details: string;
+  picture_url: string | null;
+  status: DeviceReportStatus;
+  resolution_notes: string | null;
+  reported_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+};
+
+export type NotificationOut = {
+  id: number;
+  type: string;
+  title: string;
+  body: string;
+  href: string | null;
+  read_at: string | null;
+  created_at: string;
 };
 
 export type ReadingOut = {

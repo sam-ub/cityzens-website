@@ -4,6 +4,7 @@ import type {Locale} from '@/i18n/routing';
 import {getSession, navFor} from '@/lib/auth';
 import {getHubs} from '@/lib/content';
 import {DashboardShell} from '@/components/dashboard/DashboardShell';
+import {NotificationProvider} from '@/lib/notifications-store';
 
 export default async function DashboardLayout({
   children,
@@ -26,8 +27,10 @@ export default async function DashboardLayout({
   const hub = user.hubId ? hubs.find((item) => item.id === user.hubId) : null;
 
   return (
-    <DashboardShell user={user} hubName={hub?.name ?? null} navKeys={keys}>
-      {children}
-    </DashboardShell>
+    <NotificationProvider>
+      <DashboardShell user={user} hubName={hub?.name ?? null} navKeys={keys}>
+        {children}
+      </DashboardShell>
+    </NotificationProvider>
   );
 }

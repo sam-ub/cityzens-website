@@ -5,15 +5,23 @@ import type {Locale} from '@/i18n/routing';
 import {AuthSplitLayout} from '@/components/auth/AuthSplitLayout';
 import {AuthDivider, GoogleAuthButton} from '@/components/auth/GoogleAuthButton';
 import {RegisterForm} from '@/components/auth/RegisterForm';
+import {apiFetch, HUBS} from '@/lib/api';
+import type {HubOut} from '@/lib/api';
 
 export default async function RegisterPage({
-  params
+  params,
+  searchParams,
 }: {
   params: Promise<{locale: string}>;
+  searchParams: Promise<{next?: string}>;
 }) {
   const locale = (await params).locale as Locale;
+  const {next} = await searchParams;
   setRequestLocale(locale);
-  const t = await getTranslations('Auth');
+  const [t, hubs] = await Promise.all([
+    getTranslations('Auth'),
+    apiFetch<HubOut[]>(HUBS.list).catch(() => []),
+  ]);
 
   return (
     <AuthSplitLayout image="/hero/01-run.jpg">
@@ -37,14 +45,20 @@ export default async function RegisterPage({
         <p className="mt-2 text-sm text-ink-muted">{t('registerBody')}</p>
 
         <div className="mt-8">
-          <GoogleAuthButton label={t('signUpWithGoogle')} />
+          <GoogleAuthButton label={t('signUpWithGoogle')} next={next} />
           <AuthDivider label={t('orContinueWith')} />
         </div>
 
-        <RegisterForm locale={locale} />
+        <RegisterForm locale={locale} hubs={hubs} next={next} />
 
         <p className="mt-6 text-center text-sm text-ink-muted">
-          {t('hasAccount')} <Link href="/login" className="text-orange">{t('login')}</Link>
+          {t('hasAccount')}{' '}
+          <Link
+            href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}
+            className="text-orange"
+          >
+            {t('login')}
+          </Link>
         </p>
       </div>
     </AuthSplitLayout>
