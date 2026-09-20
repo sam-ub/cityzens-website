@@ -1,6 +1,7 @@
 'use client';
 
-import {useActionState} from 'react';
+import {useActionState, useState} from 'react';
+import {Eye, EyeOff} from 'lucide-react';
 import {useTranslations} from 'next-intl';
 import type {Locale} from '@/i18n/routing';
 import {registerAction} from '@/app/[locale]/register/actions';
@@ -37,6 +38,7 @@ export function RegisterForm({
   next?: string;
 }) {
   const t = useTranslations('Auth');
+  const [showPassword, setShowPassword] = useState(false);
   const [state, formAction, isPending] = useActionState(
     registerAction.bind(null, locale),
     initialRegisterState,
@@ -117,15 +119,26 @@ export function RegisterForm({
         <label htmlFor="password" className="block text-xs text-ink-soft">
           {t('password')}
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className={inputClass}
-        />
+        <div className="relative">
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            className={`${inputClass} pr-12`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((value) => !value)}
+            className="absolute inset-y-0 right-0 top-1.5 flex w-12 items-center justify-center text-ink-muted hover:text-white"
+            aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+            aria-pressed={showPassword}
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
         <p className="mt-1 text-xs text-ink-dim">{t('passwordMinLengthHint')}</p>
       </div>
 
