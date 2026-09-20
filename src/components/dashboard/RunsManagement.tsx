@@ -1,8 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import {useCallback, useEffect, useMemo, useState} from 'react';
-import {MapPin, Users} from 'lucide-react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Check, Copy, MapPin, Radio, Users} from 'lucide-react';
+import {useLocale} from 'next-intl';
+import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
 import {
   apiFetch,
@@ -12,8 +14,10 @@ import {
   RUNS,
   USERS,
   isApiError,
+  type AssignableSensorOut,
   type BookingOut,
   type HubOut,
+  type JoinRunOut,
   type MediaUploadOut,
   type ProjectOut,
   type RunOut,
@@ -24,6 +28,7 @@ import {
 import {can, hasLevel} from '@/lib/permissions';
 import {hubCenter, hubCountry} from '@/lib/runs/hub-geo';
 import {Card, PageHeader, PrimaryButton, StatusBadge} from './DashboardUI';
+import {Toast, useToast, type ToastTone} from './Toast';
 
 const RunRouteMap = dynamic(() => import('./RunRouteMap'), {ssr: false});
 const SHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
@@ -57,12 +62,90 @@ function runStatus(run: RunOut) {
   return run.cct_status || 'published';
 }
 
+function isPublicRun(run: RunOut) {
+  return ['approved', 'publish', 'published'].includes(runStatus(run));
+}
+
+/** Public run URL with a copy control. Only render for published runs. */
+function RunShareLink({slug}: {slug: string}) {
+  const locale = useLocale();
+  const [origin, setOrigin] = useState('');
+  const [copied, setCopied] = useState(false);
+  const path = `/${locale}/run/${slug}`;
+
+  useEffect(() => setOrigin(window.location.origin), []);
+
+  return (
+    <div className="mt-4 rounded-xl border border-cyan/25 bg-cyan-50/60 p-3">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy/45">Run link</p>
+      <Link
+        href={`/run/${slug}`}
+        className="mt-1 block break-all text-sm font-medium text-cyan-700 underline"
+      >
+        {origin ? `${origin}${path}` : path}
+      </Link>
+      <button
+        type="button"
+        disabled={!origin}
+        onClick={async () => {
+          await navigator.clipboard.writeText(`${origin}${path}`);
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 2000);
+        }}
+        className="mt-2 inline-flex items-center gap-2 rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold text-navy disabled:opacity-40"
+      >
+        {copied ? <Check size={14} /> : <Copy size={14} />}
+        {copied ? 'Copied' : 'Copy link'}
+      </button>
+    </div>
+  );
+}
+
 function canViewRunParticipants(user: SessionUser, run: RunOut) {
   if (user.staffRoles.includes('admin') || user.staffRoles.includes('supervisor')) return true;
   if (user.staffRoles.includes('hub-coordinator')) {
     return user.hubId != null && String(run.hub_ref_id ?? '') === user.hubId;
   }
   return hasLevel(user, 'run-leader') && run.organiser_id != null && String(run.organiser_id) === user.id;
+}
+
+function DeleteRunButton({
+  run,
+  disabled,
+  onDeleted,
+  onError,
+}: {
+  run: RunOut;
+  disabled?: boolean;
+  onDeleted: () => void;
+  onError: (message: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    const name = run.run_name || 'this run';
+    if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return;
+    setBusy(true);
+    try {
+      await apiFetch<void>(RUNS.byId(run.id), {method: 'DELETE'});
+      onDeleted();
+    } catch (error) {
+      onError(messageFrom(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={disabled || busy}
+      onClick={() => void remove()}
+      className="rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-40"
+    >
+      {busy ? 'Deleting…' : 'Delete run'}
+    </button>
+  );
 }
 
 function participantName(booking: BookingOut) {
@@ -96,13 +179,18 @@ type RunFormProps = {
   initial?: RunOut;
   submitLabel?: string;
   onSaved: (run: RunOut) => void;
+  /** Surfaces save failures as a toast, since the submit button is often far
+      below the inline error. */
+  onNotify?: (message: string, tone?: ToastTone) => void;
 };
 
-export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: RunFormProps) {
+export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onNotify}: RunFormProps) {
+  const locale = useLocale();
   const fixedHub = !user.staffRoles.some((role) => role === 'supervisor' || role === 'admin');
   const ownHubId = initial?.hub_ref_id ?? user.hubId ?? null;
   const [hubs, setHubs] = useState<HubOut[]>([]);
   const [projects, setProjects] = useState<ProjectOut[]>([]);
+  const [sensors, setSensors] = useState<AssignableSensorOut[]>([]);
   const [name, setName] = useState(initial?.run_name ?? '');
   const [description, setDescription] = useState(initial?.run_description ?? '');
   const [image, setImage] = useState(initial?.run_image ?? '');
@@ -113,22 +201,34 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
   const [selectedHubId, setSelectedHubId] = useState(ownHubId != null ? String(ownHubId) : '');
   const [projectId, setProjectId] = useState(String(initial?.project_id ?? ''));
   const [whatsappLink, setWhatsappLink] = useState(initial?.whatsapp_group_chat_link ?? '');
+  const [selectedSensors, setSelectedSensors] = useState<string[]>(
+    initial?.sensor_package_names ?? [],
+  );
+  const [showOtherSensors, setShowOtherSensors] = useState(false);
+  const [createdRun, setCreatedRun] = useState<RunOut | null>(null);
+  const [copied, setCopied] = useState(false);
   const [coordinates, setCoordinates] = useState<Array<[number, number]>>(
     () => routeCoordinates(initial?.route),
   );
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // The confirmation renders above a long form, so the submit button is
+  // usually off-screen from it. Without scrolling back, a successful save
+  // looks like nothing happened.
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const abort = new AbortController();
     void Promise.all([
       apiFetch<HubOut[]>(HUBS.list, {signal: abort.signal}),
       apiFetch<ProjectOut[]>(PROJECTS.list, {signal: abort.signal}).catch(() => []),
+      apiFetch<AssignableSensorOut[]>(RUNS.sensors, {signal: abort.signal}),
     ])
-      .then(([hubList, projectList]) => {
+      .then(([hubList, projectList, sensorList]) => {
         setHubs(hubList);
         setProjects(projectList);
+        setSensors(sensorList);
         const assigned = hubList.find((hub) => String(hubId(hub)) === String(ownHubId ?? ''));
         if (assigned) {
           setSelectedHubId(String(hubId(assigned)));
@@ -159,6 +259,41 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
     return hub ? hubCenter(hub) : null;
   }, [hubs, selectedHubId]);
   const missingHub = fixedHub && hubs.length > 0 && hubOptions.length === 0;
+  const ownHubSensors = useMemo(
+    () => sensors.filter((sensor) => String(sensor.hub_id ?? '') === selectedHubId),
+    [selectedHubId, sensors],
+  );
+  const otherHubSensors = useMemo(
+    () => sensors.filter((sensor) => String(sensor.hub_id ?? '') !== selectedHubId),
+    [selectedHubId, sensors],
+  );
+  const unavailableSelectedSensors = useMemo(() => {
+    const available = new Set(sensors.map((sensor) => sensor.sensor_package_name));
+    return selectedSensors.filter((name) => !available.has(name));
+  }, [selectedSensors, sensors]);
+
+  function toggleSensor(sensorName: string) {
+    setSelectedSensors((current) =>
+      current.includes(sensorName)
+        ? current.filter((name) => name !== sensorName)
+        : [...current, sensorName],
+    );
+  }
+
+  function selectAllOwnHubSensors() {
+    const ownNames = ownHubSensors.map((sensor) => sensor.sensor_package_name);
+    setSelectedSensors((current) => [...new Set([...current, ...ownNames])]);
+  }
+
+  const shareUrl = createdRun
+    ? `${typeof window === 'undefined' ? '' : window.location.origin}/${locale}/run/${createdRun.public_slug}`
+    : '';
+  const createdRunIsPublic = createdRun ? isPublicRun(createdRun) : false;
+
+  function fail(message: string) {
+    setError(message);
+    onNotify?.(message, 'error');
+  }
 
   async function upload(file: File) {
     setUploading(true);
@@ -172,7 +307,7 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
       if (!value) throw new Error('Upload response did not include an image URL or key.');
       setImage(value);
     } catch (uploadError) {
-      setError(messageFrom(uploadError));
+      fail(messageFrom(uploadError));
     } finally {
       setUploading(false);
     }
@@ -182,11 +317,19 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
     event.preventDefault();
     setError('');
     if (coordinates.length < 2) {
-      setError('Add at least two route points on the map.');
+      fail('Add at least two route points on the map.');
       return;
     }
     if (!image) {
-      setError('Upload a flyer image.');
+      fail('Upload a flyer image.');
+      return;
+    }
+    if (!selectedSensors.length) {
+      fail('Select at least one working sensor for this run.');
+      return;
+    }
+    if (unavailableSelectedSensors.length) {
+      fail('Remove unavailable sensors before saving this run.');
       return;
     }
     const body: RunWrite = {
@@ -199,7 +342,8 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
       country,
       hub_ref_id: Number(selectedHubId),
       ...(projectId ? {project_id: Number(projectId)} : {}),
-      ...(whatsappLink.trim() ? {whatsapp_link: whatsappLink.trim()} : {}),
+      whatsapp_link: whatsappLink.trim(),
+      sensor_package_names: selectedSensors,
       route: {
         type: 'Feature',
         properties: {},
@@ -214,6 +358,7 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
       });
       onSaved(saved);
       if (!initial) {
+        setCreatedRun(saved);
         setName('');
         setDescription('');
         setImage('');
@@ -221,18 +366,46 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
         setTime('');
         setAddress('');
         setWhatsappLink('');
+        setSelectedSensors([]);
         setProjectId('');
         setCoordinates([]);
       }
+      formRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
     } catch (saveError) {
-      setError(messageFrom(saveError));
+      fail(messageFrom(saveError));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit}>
+    <form ref={formRef} className="scroll-mt-24 space-y-4" onSubmit={submit}>
+      {createdRun ? (
+        <div className="rounded-xl border border-cyan/30 bg-cyan-50 p-4">
+          <p className="font-semibold text-navy">
+            {createdRunIsPublic ? 'Run created — share this link' : 'Run submitted for approval'}
+          </p>
+          <p className="mt-1 break-all text-sm text-navy/65">{shareUrl}</p>
+          {createdRunIsPublic ? (
+            <button
+              type="button"
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white"
+              onClick={async () => {
+                await navigator.clipboard.writeText(shareUrl);
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 2000);
+              }}
+            >
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              {copied ? 'Copied' : 'Copy run link'}
+            </button>
+          ) : (
+            <p className="mt-2 text-xs font-medium text-navy/55">
+              This link will become public when the run is approved.
+            </p>
+          )}
+        </div>
+      ) : null}
       {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
       <Field label="Run name">
         <input className="input" required value={name} onChange={(event) => setName(event.target.value)} />
@@ -313,9 +486,94 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
           </select>
         </Field>
       ) : null}
-      <Field label="WhatsApp group link (optional)">
-        <input className="input" type="url" value={whatsappLink} onChange={(event) => setWhatsappLink(event.target.value)} />
+      <Field label="WhatsApp group link">
+        <input
+          className="input"
+          type="url"
+          required
+          value={whatsappLink}
+          onChange={(event) => setWhatsappLink(event.target.value)}
+          placeholder="https://chat.whatsapp.com/…"
+        />
       </Field>
+      <fieldset className="rounded-xl border border-navy/10 p-4">
+        <legend className="px-1 font-semibold text-navy">Sensors</legend>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-navy/50">Select at least one working sensor for this run.</p>
+          <button
+            type="button"
+            disabled={!ownHubSensors.length}
+            onClick={selectAllOwnHubSensors}
+            className="rounded-full border border-cyan/40 px-3 py-1.5 text-xs font-semibold text-cyan-600 disabled:opacity-40"
+          >
+            Select all in this hub
+          </button>
+        </div>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          {ownHubSensors.map((sensor) => (
+            <label
+              key={sensor.sensor_package_name}
+              className="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-navy/10 p-3"
+            >
+              <input
+                type="checkbox"
+                checked={selectedSensors.includes(sensor.sensor_package_name)}
+                onChange={() => toggleSensor(sensor.sensor_package_name)}
+              />
+              <Radio size={16} className="shrink-0 text-cyan-600" />
+              <span className="min-w-0 truncate text-sm text-navy">{sensor.sensor_package_name}</span>
+            </label>
+          ))}
+        </div>
+        {!ownHubSensors.length ? (
+          <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            No working sensors are assigned to this hub.
+          </p>
+        ) : null}
+        {unavailableSelectedSensors.length ? (
+          <div className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p className="font-semibold">Previously assigned but no longer working:</p>
+            {unavailableSelectedSensors.map((name) => (
+              <label key={name} className="mt-2 flex items-center gap-2">
+                <input type="checkbox" checked onChange={() => toggleSensor(name)} />
+                <span className="break-all">{name}</span>
+              </label>
+            ))}
+          </div>
+        ) : null}
+        <button
+          type="button"
+          className="mt-4 text-sm font-semibold text-cyan-600"
+          onClick={() => setShowOtherSensors((value) => !value)}
+        >
+          {showOtherSensors ? 'Hide sensors from other hubs' : 'Add sensor from another hub'}
+        </button>
+        {showOtherSensors ? (
+          <div className="mt-3 grid max-h-64 gap-2 overflow-y-auto sm:grid-cols-2">
+            {otherHubSensors.map((sensor) => (
+              <label
+                key={sensor.sensor_package_name}
+                className="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-navy/10 p-3"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedSensors.includes(sensor.sensor_package_name)}
+                  onChange={() => toggleSensor(sensor.sensor_package_name)}
+                />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm text-navy">{sensor.sensor_package_name}</span>
+                  <span className="block truncate text-xs text-navy/45">
+                    {sensor.hub_name ?? sensor.city ?? 'Unassigned hub'}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+        ) : null}
+        <p className="mt-3 text-xs font-medium text-navy/55">
+          {selectedSensors.length} sensor{selectedSensors.length === 1 ? '' : 's'} selected
+        </p>
+      </fieldset>
       <fieldset>
         <legend className="mb-1.5 text-xs font-medium text-navy/65">Route</legend>
         <RunRouteMap coordinates={coordinates} onChange={setCoordinates} center={mapCenter} />
@@ -325,7 +583,17 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved}: Ru
           <span className="text-xs text-navy/50">{coordinates.length} points · {distanceKm(coordinates).toFixed(2)} km preview</span>
         </div>
       </fieldset>
-      <PrimaryButton type="submit" disabled={saving || uploading || !selectedHubId || missingHub}>
+      <PrimaryButton
+        type="submit"
+        disabled={
+          saving ||
+          uploading ||
+          !selectedHubId ||
+          missingHub ||
+          !selectedSensors.length ||
+          unavailableSelectedSensors.length > 0
+        }
+      >
         {saving ? 'Saving…' : uploading ? 'Uploading image…' : submitLabel}
       </PrimaryButton>
     </form>
@@ -392,6 +660,7 @@ function PastRunsView({user}: {user: SessionUser}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState<RunOut | null>(null);
+  const canDelete = can(user, 'delete-run');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -400,17 +669,17 @@ function PastRunsView({user}: {user: SessionUser}) {
       const dates = archiveDates(years);
       const params = new URLSearchParams({
         upcoming: 'false',
-        personal: 'true',
         from_date: dates.from,
         to_date: dates.to,
       });
+      if (!canDelete) params.set('personal', 'true');
       setRuns(await apiFetch<RunOut[]>(`${RUNS.list}?${params.toString()}`));
     } catch (loadError) {
       setError(messageFrom(loadError));
     } finally {
       setLoading(false);
     }
-  }, [years]);
+  }, [years, canDelete]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -418,7 +687,11 @@ function PastRunsView({user}: {user: SessionUser}) {
     <div className="space-y-7">
       <PageHeader
         title="Past runs"
-        body="Runs you attended, plus runs from your hub if you manage one."
+        body={
+          canDelete
+            ? 'Published runs from the selected period. Admins and hub supervisors can delete a run from here.'
+            : 'Runs you attended, plus runs from your hub if you manage one.'
+        }
       />
       {loading ? <p role="status" className="text-sm text-navy/50">Loading past runs…</p> : null}
       {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
@@ -454,15 +727,28 @@ function PastRunsView({user}: {user: SessionUser}) {
               <Users size={14} /> {run.participant_count ?? 0} participants
               {run.run_distance != null ? ` · ${Number(run.run_distance).toFixed(2)} km` : ''}
             </p>
-            {canViewRunParticipants(user, run) ? (
-              <button
-                type="button"
-                onClick={() => setViewing(run)}
-                className="mt-5 rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy"
-              >
-                View participants
-              </button>
-            ) : null}
+            <div className="mt-5 flex flex-wrap gap-2">
+              {canViewRunParticipants(user, run) ? (
+                <button
+                  type="button"
+                  onClick={() => setViewing(run)}
+                  className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy"
+                >
+                  View participants
+                </button>
+              ) : null}
+              {canDelete ? (
+                <DeleteRunButton
+                  run={run}
+                  onDeleted={() => {
+                    setError('');
+                    if (viewing?.id === run.id) setViewing(null);
+                    void load();
+                  }}
+                  onError={setError}
+                />
+              ) : null}
+            </div>
           </Card>
         ))}
       </div>
@@ -487,8 +773,8 @@ export function HostRunsView({user}: {user: SessionUser}) {
   const [runs, setRuns] = useState<RunOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [viewing, setViewing] = useState<RunOut | null>(null);
+  const {toast, notify, dismiss} = useToast();
   const autoPublishes = user.staffRoles.some((role) =>
     ['hub-coordinator', 'supervisor', 'admin'].includes(role),
   );
@@ -509,15 +795,20 @@ export function HostRunsView({user}: {user: SessionUser}) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-7">
+      <Toast toast={toast} onDismiss={dismiss} />
       <PageHeader title="Create a run" body="Plan a route and publish or submit it according to your role." />
       <div className="grid gap-6 lg:grid-cols-[1.25fr_.75fr]">
         <Card>
-          {notice ? <p role="status" className="mb-4 rounded-xl bg-green-50 p-3 text-sm text-green-700">{notice}</p> : null}
           <RunForm
             user={user}
             submitLabel={autoPublishes ? 'Create and publish run' : 'Submit run'}
+            onNotify={notify}
             onSaved={() => {
-              setNotice(autoPublishes ? 'Run published.' : 'Run submitted.');
+              notify(
+                autoPublishes
+                  ? 'Run published. The share link is at the top of the form.'
+                  : 'Run submitted for approval.',
+              );
               void load();
             }}
           />
@@ -535,6 +826,7 @@ export function HostRunsView({user}: {user: SessionUser}) {
                   <StatusBadge status={runStatus(run)} />
                 </div>
                 <p className="mt-1 text-xs text-navy/45">{run.date || 'No date'}</p>
+                {isPublicRun(run) ? <RunShareLink slug={run.public_slug} /> : null}
                 {canViewRunParticipants(user, run) ? (
                   <button
                     type="button"
@@ -627,17 +919,18 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
   const [whatsapp, setWhatsapp] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [groupLink, setGroupLink] = useState('');
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setSaving(true);
     setError('');
     try {
-      await apiFetch(RUNS.join(run.id), {
+      const result = await apiFetch<JoinRunOut>(RUNS.join(run.id), {
         method: 'POST',
         body: {shirt_size: shirtSize, whatsapp_number: whatsapp},
       });
-      onDone();
+      setGroupLink(result.whatsapp_group_chat_link);
     } catch (joinError) {
       setError(messageFrom(joinError));
     } finally {
@@ -649,6 +942,28 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/45 p-4" role="dialog" aria-modal="true" aria-labelledby="join-title">
       <Card className="w-full max-w-md">
         <h2 id="join-title" className="text-lg font-semibold text-navy">Join {run.run_name}</h2>
+        {groupLink ? (
+          <div className="mt-5">
+            <p className="text-sm text-navy/65">
+              You’re registered. We also emailed you the WhatsApp group link.
+            </p>
+            <a
+              href={groupLink}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              Join WhatsApp group
+            </a>
+            <button
+              type="button"
+              className="ml-2 rounded-full border border-navy/15 px-4 py-2.5 text-sm font-semibold"
+              onClick={onDone}
+            >
+              Done
+            </button>
+          </div>
+        ) : (
         <form className="mt-5 space-y-4" onSubmit={submit}>
           {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
           <Field label="Shirt size">
@@ -665,7 +980,114 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
             <button type="button" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold" onClick={onCancel}>Cancel</button>
           </div>
         </form>
+        )}
       </Card>
+    </div>
+  );
+}
+
+export function SharedRunJoin({slug}: {slug: string}) {
+  const [run, setRun] = useState<RunOut | null>(null);
+  const [joining, setJoining] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      setRun(await apiFetch<RunOut>(RUNS.bySlug(slug)));
+    } catch (loadError) {
+      setError(messageFrom(loadError));
+    } finally {
+      setLoading(false);
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (loading) return <p className="text-sm text-navy/55">Loading run…</p>;
+  if (error || !run) {
+    return <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error || 'Run not found.'}</p>;
+  }
+
+  const route = routeCoordinates(run.route);
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <StatusBadge status={runStatus(run)} />
+            <h1 className="mt-3 text-2xl font-semibold text-navy">{run.run_name}</h1>
+            <p className="mt-1 text-sm text-navy/55">
+              {run.date} at {run.starting_time?.slice(0, 5)}
+            </p>
+          </div>
+          {/* Kept beside the title so nobody has to scroll past the route to join. */}
+          {run.is_joined && run.whatsapp_group_chat_link ? (
+            <a
+              href={run.whatsapp_group_chat_link}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white"
+            >
+              Join WhatsApp group
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setJoining(true)}
+              className="shrink-0 rounded-full bg-orange px-5 py-3 text-sm font-semibold text-white"
+            >
+              Join this run
+            </button>
+          )}
+        </div>
+        <div className="mt-5 grid gap-2 text-sm text-navy/60 sm:grid-cols-2">
+          <p className="flex items-center gap-2">
+            <MapPin size={15} /> {run.starting_address || run.city || run.country}
+          </p>
+          <p className="flex items-center gap-2">
+            <Users size={15} /> {run.participant_count ?? 0} participants
+            {run.run_distance != null ? ` · ${Number(run.run_distance).toFixed(2)} km` : ''}
+          </p>
+        </div>
+      </Card>
+
+      <Card>
+        {run.run_image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={run.run_image} alt="" className="mb-5 aspect-[16/8] w-full rounded-xl object-cover" />
+        ) : null}
+        <h2 className="font-semibold text-navy">About this run</h2>
+        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-navy/65">
+          {run.run_description || 'The organiser has not added a description yet.'}
+        </p>
+      </Card>
+
+      <Card>
+        <h2 className="font-semibold text-navy">Run route</h2>
+        {route.length > 1 ? (
+          <div className="mt-4">
+            <RunRouteMap coordinates={route} onChange={() => {}} readOnly />
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-navy/55">No route has been mapped for this run yet.</p>
+        )}
+      </Card>
+      {joining ? (
+        <JoinForm
+          run={run}
+          onCancel={() => setJoining(false)}
+          onDone={() => {
+            setJoining(false);
+            void load();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -808,6 +1230,7 @@ function ParticipantManager({run}: {run: RunOut}) {
 
 export function RealRunsView({user}: {user: SessionUser}) {
   const canManage = user.staffRoles.some((role) => ['hub-coordinator', 'supervisor', 'admin'].includes(role));
+  const canDelete = can(user, 'delete-run');
   const [runs, setRuns] = useState<RunOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -860,13 +1283,30 @@ export function RealRunsView({user}: {user: SessionUser}) {
               <StatusBadge status={runStatus(run)} />
               <span className="text-xs text-navy/45">{run.date} {run.starting_time?.slice(0, 5)}</span>
             </div>
-            <h2 className="mt-4 text-lg font-semibold text-navy">{run.run_name || 'Untitled run'}</h2>
+            <h2 className="mt-4 text-lg font-semibold text-navy">
+              <Link href={`/run/${run.public_slug}`} className="hover:text-orange hover:underline">
+                {run.run_name || 'Untitled run'}
+              </Link>
+            </h2>
             <p className="mt-2 text-sm text-navy/60">{run.run_description}</p>
             <p className="mt-3 flex items-center gap-2 text-sm text-navy/55"><MapPin size={14} /> {run.starting_address || run.city || run.country}</p>
             <p className="mt-2 flex items-center gap-2 text-sm text-navy/55"><Users size={14} /> {run.participant_count ?? 0} participants {run.run_distance != null ? `· ${Number(run.run_distance).toFixed(2)} km` : ''}</p>
+            <RunShareLink slug={run.public_slug} />
             <div className="mt-5 flex flex-wrap gap-2">
               {run.is_joined ? (
-                <button type="button" disabled={busyId === run.id} onClick={() => void leave(run)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy disabled:opacity-40">{busyId === run.id ? 'Leaving…' : 'Leave run'}</button>
+                <>
+                  {run.whatsapp_group_chat_link ? (
+                    <a
+                      href={run.whatsapp_group_chat_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-white"
+                    >
+                      WhatsApp group
+                    </a>
+                  ) : null}
+                  <button type="button" disabled={busyId === run.id} onClick={() => void leave(run)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy disabled:opacity-40">{busyId === run.id ? 'Leaving…' : 'Leave run'}</button>
+                </>
               ) : (
                 <button type="button" onClick={() => setJoining(run)} className="rounded-full bg-orange px-4 py-2 text-sm font-semibold text-white">Join run</button>
               )}
@@ -874,6 +1314,20 @@ export function RealRunsView({user}: {user: SessionUser}) {
                 <button type="button" onClick={() => setViewing(run)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy">View participants</button>
               ) : null}
               {canManage ? <button type="button" onClick={() => setManaging(run)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy">Manage participants</button> : null}
+              {canDelete ? (
+                <DeleteRunButton
+                  run={run}
+                  disabled={busyId === run.id}
+                  onDeleted={() => {
+                    setError('');
+                    if (joining?.id === run.id) setJoining(null);
+                    if (viewing?.id === run.id) setViewing(null);
+                    if (managing?.id === run.id) setManaging(null);
+                    void load();
+                  }}
+                  onError={setError}
+                />
+              ) : null}
             </div>
           </Card>
         ))}
@@ -893,6 +1347,7 @@ export function RealApprovalsView({user}: {user: SessionUser}) {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const {toast, notify, dismiss} = useToast();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -916,9 +1371,11 @@ export function RealApprovalsView({user}: {user: SessionUser}) {
       if (viewingId === run.id) setViewingId(null);
       if (editingId === run.id) setEditingId(null);
       window.dispatchEvent(new Event('cityzens:approvals-changed'));
+      notify(kind === 'approve' ? 'Run approved and published.' : 'Run rejected.');
       await load();
     } catch (actionError) {
       setError(messageFrom(actionError));
+      notify(messageFrom(actionError), 'error');
     } finally {
       setBusyId(null);
     }
@@ -926,6 +1383,7 @@ export function RealApprovalsView({user}: {user: SessionUser}) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-7">
+      <Toast toast={toast} onDismiss={dismiss} />
       <PageHeader title="Run approvals" body="Review pending runs scoped to your role and hub." />
       {loading ? <p role="status" className="text-sm text-navy/50">Loading pending runs…</p> : null}
       {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
@@ -1016,9 +1474,11 @@ export function RealApprovalsView({user}: {user: SessionUser}) {
                       user={user}
                       initial={run}
                       submitLabel="Save pending run"
+                      onNotify={notify}
                       onSaved={() => {
                         setEditingId(null);
                         window.dispatchEvent(new Event('cityzens:approvals-changed'));
+                        notify('Run updated.');
                         void load();
                       }}
                     />

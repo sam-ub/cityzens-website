@@ -11,11 +11,11 @@ export default async function LoginPage({
   searchParams
 }: {
   params: Promise<{locale: string}>;
-  searchParams: Promise<{reset?: string}>;
+  searchParams: Promise<{reset?: string; next?: string}>;
 }) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
-  const [t, {reset}] = await Promise.all([
+  const [t, {reset, next}] = await Promise.all([
     getTranslations('Auth'),
     searchParams
   ]);
@@ -48,15 +48,18 @@ export default async function LoginPage({
         ) : null}
 
         <div className="mt-8">
-          <GoogleAuthButton label={t('continueWithGoogle')} />
+          <GoogleAuthButton label={t('continueWithGoogle')} next={next} />
           <AuthDivider label={t('orContinueWith')} />
         </div>
 
-        <LoginForm locale={locale} />
+        <LoginForm locale={locale} next={next} />
 
         <p className="mt-6 text-center text-sm text-ink-muted">
           {t('noAccount')}{' '}
-          <Link href="/register" className="text-orange">
+          <Link
+            href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'}
+            className="text-orange"
+          >
             {t('joinUs')}
           </Link>
         </p>

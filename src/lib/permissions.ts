@@ -5,9 +5,11 @@ export type Capability =
   | 'create-project'
   | 'view-projects'
   | 'approve-run'
+  | 'delete-run'
   | 'manage-hubs'
   | 'manage-media'
   | 'manage-people'
+  | 'manage-devices'
   | 'view-hub-people'
   | 'view-data'
   | 'generate-report'
@@ -23,6 +25,7 @@ export type NavKey =
   | 'blog'
   | 'approvals'
   | 'hubs'
+  | 'devices'
   | 'media'
   | 'people'
   | 'report'
@@ -54,12 +57,16 @@ export function can(user: SessionUser, capability: Capability): boolean {
       return hasLevel(user, 'run-tracker') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
     case 'approve-run':
       return hasStaffRole(user, 'hub-coordinator', 'supervisor');
+    case 'delete-run':
+      return hasStaffRole(user, 'supervisor');
     case 'manage-hubs':
       return hasStaffRole(user, 'supervisor');
     case 'manage-media':
       return hasStaffRole(user, 'comms');
     case 'manage-people':
       return hasStaffRole(user, 'supervisor');
+    case 'manage-devices':
+      return hasStaffRole(user, 'hub-coordinator', 'supervisor');
     case 'view-hub-people':
       return hasStaffRole(user, 'hub-coordinator', 'supervisor');
     case 'view-data':
@@ -81,6 +88,7 @@ export function navFor(user: SessionUser): NavKey[] {
   keys.push('training', 'blog');
   if (can(user, 'approve-run')) keys.push('approvals');
   if (can(user, 'manage-hubs')) keys.push('hubs');
+  if (can(user, 'manage-devices')) keys.push('devices');
   if (can(user, 'manage-media')) keys.push('media');
   if (can(user, 'view-hub-people') || can(user, 'manage-people')) keys.push('people');
   if (can(user, 'generate-report')) keys.push('report');

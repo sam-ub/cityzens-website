@@ -5,6 +5,7 @@ import type {Locale} from '@/i18n/routing';
 import {apiFetch, AUTH, isApiError} from '@/lib/api';
 import type {LoginRequest, LoginResponse} from '@/lib/api';
 import {setSession} from '@/lib/auth';
+import {safeRedirectPath} from '@/lib/safe-redirect';
 
 export type LoginActionState = {
   error: string | null;
@@ -22,6 +23,7 @@ export async function loginAction(
 ): Promise<LoginActionState> {
   const email = String(formData.get('email') ?? '').trim();
   const password = String(formData.get('password') ?? '');
+  const next = safeRedirectPath(String(formData.get('next') ?? ''));
 
   if (!email || !password) {
     return {error: 'Enter your email and password.'};
@@ -40,6 +42,6 @@ export async function loginAction(
   }
 
   await setSession(response, response.user);
-  redirect({href: '/dashboard', locale});
+  redirect({href: next, locale});
   return {error: null}; // unreachable — redirect() always throws
 }

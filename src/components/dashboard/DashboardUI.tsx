@@ -7,10 +7,10 @@ export function PageHeader({eyebrow, title, body, action}: {eyebrow?: string; ti
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         {eyebrow ? <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{eyebrow}</p> : null}
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight text-navy">{title}</h2>
+        <h2 className="mt-1 text-xl font-semibold tracking-tight text-navy sm:text-2xl">{title}</h2>
         <p className="mt-1 max-w-2xl text-sm text-navy/55">{body}</p>
       </div>
-      {action}
+      {action ? <div className="w-full shrink-0 sm:w-auto">{action}</div> : null}
     </div>
   );
 }
@@ -19,7 +19,7 @@ export function Card({children, className}: {children: ReactNode; className?: st
   return (
     <section
       className={cn(
-        'rounded-2xl border border-navy/10 bg-white p-5 shadow-[0_1px_2px_rgba(1,19,67,0.04)]',
+        'rounded-2xl border border-navy/10 bg-white p-4 shadow-[0_1px_2px_rgba(1,19,67,0.04)] sm:p-5',
         className,
       )}
     >
@@ -30,7 +30,7 @@ export function Card({children, className}: {children: ReactNode; className?: st
 
 export function SectionHeading({title, action}: {title: string; action?: ReactNode}) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         <span className="h-4 w-1 rounded-full bg-orange" aria-hidden />
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-navy/55">{title}</h3>
@@ -90,9 +90,9 @@ export function StatCard({
 
 export function StatusBadge({status}: {status: string}) {
   const tone =
-    ['approved', 'publish', 'published'].includes(status) ? 'border-green-200 bg-green-50 text-green-700' :
-    status === 'pending' ? 'border-amber-200 bg-amber-50 text-amber-700' :
-    ['changes', 'rejected'].includes(status) ? 'border-red-200 bg-red-50 text-red-700' :
+    ['approved', 'publish', 'published', 'working', 'resolved'].includes(status) ? 'border-green-200 bg-green-50 text-green-700' :
+    ['pending', 'in_progress'].includes(status) ? 'border-amber-200 bg-amber-50 text-amber-700' :
+    ['changes', 'rejected', 'faulty'].includes(status) ? 'border-red-200 bg-red-50 text-red-700' :
     'border-navy/10 bg-navy/5 text-navy/60';
   return (
     <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide', tone)}>

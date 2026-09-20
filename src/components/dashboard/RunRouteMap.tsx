@@ -2,6 +2,8 @@
 
 import {useEffect, useRef, useState} from 'react';
 import type {LayerGroup, Map as LeafletMap} from 'leaflet';
+import {Hand} from 'lucide-react';
+import {cn} from '@/lib/utils';
 import 'leaflet/dist/leaflet.css';
 
 type Props = {
@@ -37,9 +39,13 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
   const coordinatesRef = useRef(coordinates);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
+  // Pan mode lets you move the map without every click dropping a point.
+  const [panMode, setPanMode] = useState(false);
+  const panModeRef = useRef(panMode);
 
   onChangeRef.current = onChange;
   coordinatesRef.current = coordinates;
+  panModeRef.current = panMode;
 
   useEffect(() => {
     let disposed = false;
@@ -60,13 +66,15 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
           scrollWheelZoom: true,
           zoomControl: true,
         });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-          maxZoom: 20,
+        // Standard OpenStreetMap raster tiles — no account or API key.
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19,
         }).addTo(map);
         map.getContainer().style.cursor = readOnly ? 'grab' : 'crosshair';
         if (!readOnly) {
           map.on('click', (event) => {
+            if (panModeRef.current) return;
             onChangeRef.current([...coordinatesRef.current, [event.latlng.lng, event.latlng.lat]]);
           });
         }
@@ -154,6 +162,12 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
 
   useEffect(() => {
     const map = mapRef.current;
+    if (!map || readOnly) return;
+    map.getContainer().style.cursor = panMode ? 'grab' : 'crosshair';
+  }, [panMode, readOnly, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map || !center) return;
     // Only recentre while the route is empty, so drawing is never yanked away.
     if (coordinatesRef.current.length) return;
@@ -162,11 +176,29 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
 
   return (
     <div>
-      <div
-        ref={containerRef}
-        className="h-96 overflow-hidden rounded-xl border border-navy/10 bg-navy/5"
-        aria-label={readOnly ? 'Run route map.' : 'Route map. Click to add route points.'}
-      />
+      <div className="relative">
+        <div
+          ref={containerRef}
+          className="h-96 overflow-hidden rounded-xl border border-navy/10 bg-navy/5"
+          aria-label={readOnly ? 'Run route map.' : 'Route map. Click to add route points.'}
+        />
+        {!readOnly && ready ? (
+          // Sits directly under Leaflet's own +/- buttons, styled to match.
+          <button
+            type="button"
+            onClick={() => setPanMode((current) => !current)}
+            aria-pressed={panMode}
+            title={panMode ? 'Pan mode on — click to draw points again' : 'Pan the map without adding points'}
+            className={cn(
+              'absolute left-[10px] top-[74px] z-[400] flex h-[30px] w-[30px] items-center justify-center rounded-[4px] border-2 border-black/20 bg-white bg-clip-padding text-navy shadow-sm transition-colors',
+              panMode ? 'bg-orange text-white' : 'hover:bg-navy/5',
+            )}
+          >
+            <Hand size={16} aria-hidden />
+            <span className="sr-only">{panMode ? 'Switch to drawing points' : 'Switch to panning the map'}</span>
+          </button>
+        ) : null}
+      </div>
       {error ? (
         <p role="alert" className="mt-2 text-xs text-red-700">
           The map could not load: {error}
@@ -175,7 +207,9 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
         <p className="mt-2 text-xs text-navy/50">
           {readOnly
             ? 'The green marker is the start and the orange marker is the finish.'
-            : 'Click the map in running order to drop points — the first is the start, the last the finish. Drag any point to adjust it. At least two points are required.'}
+            : panMode
+              ? 'Pan mode: drag to move the map, and clicks will not add points. Press the hand button again to keep drawing.'
+              : 'Click the map in running order to drop points — the first is the start, the last the finish. Drag any point to adjust it, or use the hand button to pan without adding points. At least two points are required.'}
         </p>
       )}
     </div>

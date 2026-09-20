@@ -5,6 +5,7 @@ import type {Locale} from '@/i18n/routing';
 import {apiFetch, AUTH, isApiError} from '@/lib/api';
 import type {LoginRequest, LoginResponse, RegisterRequest} from '@/lib/api';
 import {setSession} from '@/lib/auth';
+import {safeRedirectPath} from '@/lib/safe-redirect';
 
 export type RegisterActionState = {
   error: string | null;
@@ -29,9 +30,15 @@ export async function registerAction(
   const lastName = String(formData.get('lastName') ?? '').trim();
   const email = String(formData.get('email') ?? '').trim();
   const password = String(formData.get('password') ?? '');
+  const rawHubId = String(formData.get('hubId') ?? '').trim();
+  const hubId = rawHubId && rawHubId !== 'other' ? Number(rawHubId) : null;
+  const next = safeRedirectPath(String(formData.get('next') ?? ''));
 
   if (!firstName || !lastName || !email || !password) {
     return {error: 'Fill in every field to create an account.'};
+  }
+  if (hubId !== null && (!Number.isInteger(hubId) || hubId < 1)) {
+    return {error: 'Choose a valid hub.'};
   }
 
   try {
@@ -41,6 +48,7 @@ export async function registerAction(
         last_name: lastName,
         email,
         password,
+        hub_id: hubId,
       } satisfies RegisterRequest,
     });
   } catch (error) {
@@ -64,6 +72,6 @@ export async function registerAction(
   }
 
   await setSession(response, response.user);
-  redirect({href: '/dashboard', locale});
+  redirect({href: next, locale});
   return {error: null}; // unreachable — redirect() always throws
 }

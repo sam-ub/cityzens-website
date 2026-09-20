@@ -65,7 +65,7 @@ export function BadgeScoreButton() {
         <div
           id={panelId}
           role="tooltip"
-          className="absolute right-0 z-40 mt-2 w-72 rounded-2xl border border-navy/10 bg-white p-4 shadow-lg"
+          className="fixed inset-x-4 top-20 z-40 rounded-2xl border border-navy/10 bg-white p-4 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72"
         >
           <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('badges.title')}</p>
           <p className="mt-2 text-lg font-semibold text-navy">{t(`badges.tiers.${badge}`)}</p>
