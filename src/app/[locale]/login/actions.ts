@@ -4,7 +4,7 @@ import {redirect} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import {apiFetch, AUTH, isApiError} from '@/lib/api';
 import type {LoginRequest, LoginResponse} from '@/lib/api';
-import {setSession} from '@/lib/auth';
+import {setSession, needsHub, chooseHubPath} from '@/lib/auth';
 import {safeRedirectPath} from '@/lib/safe-redirect';
 
 export type LoginActionState = {
@@ -42,6 +42,9 @@ export async function loginAction(
   }
 
   await setSession(response, response.user);
-  redirect({href: next, locale});
+  redirect({
+    href: needsHub(response.user) ? chooseHubPath(next) : next,
+    locale,
+  });
   return {error: null}; // unreachable — redirect() always throws
 }

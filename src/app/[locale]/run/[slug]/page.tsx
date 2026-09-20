@@ -3,7 +3,7 @@ import {setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import {DashboardShell} from '@/components/dashboard/DashboardShell';
 import {SharedRunJoin} from '@/components/dashboard/RunsManagement';
-import {getSession, navFor} from '@/lib/auth';
+import {getSession, navFor, needsHub} from '@/lib/auth';
 import {getHubs} from '@/lib/content';
 import {NotificationProvider} from '@/lib/notifications-store';
 
@@ -20,6 +20,9 @@ export default async function SharedRunPage({
   if (!user) {
     const next = encodeURIComponent(`/run/${slug}`);
     redirect(`/${locale}/login?next=${next}`);
+  }
+  if (needsHub(user)) {
+    redirect(`/${locale}/choose-hub?next=${encodeURIComponent(`/run/${slug}`)}`);
   }
 
   const hubs = await getHubs(locale);

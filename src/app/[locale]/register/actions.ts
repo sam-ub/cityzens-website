@@ -4,7 +4,7 @@ import {redirect} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import {apiFetch, AUTH, isApiError} from '@/lib/api';
 import type {LoginRequest, LoginResponse, RegisterRequest} from '@/lib/api';
-import {setSession} from '@/lib/auth';
+import {setSession, needsHub, chooseHubPath} from '@/lib/auth';
 import {safeRedirectPath} from '@/lib/safe-redirect';
 
 export type RegisterActionState = {
@@ -31,14 +31,14 @@ export async function registerAction(
   const email = String(formData.get('email') ?? '').trim();
   const password = String(formData.get('password') ?? '');
   const rawHubId = String(formData.get('hubId') ?? '').trim();
-  const hubId = rawHubId && rawHubId !== 'other' ? Number(rawHubId) : null;
+  const hubId = rawHubId ? Number(rawHubId) : null;
   const next = safeRedirectPath(String(formData.get('next') ?? ''));
 
   if (!firstName || !lastName || !email || !password) {
     return {error: 'Fill in every field to create an account.'};
   }
-  if (hubId !== null && (!Number.isInteger(hubId) || hubId < 1)) {
-    return {error: 'Choose a valid hub.'};
+  if (hubId == null || !Number.isInteger(hubId) || hubId < 1) {
+    return {error: 'Choose your hub to continue.'};
   }
 
   try {
@@ -72,6 +72,9 @@ export async function registerAction(
   }
 
   await setSession(response, response.user);
-  redirect({href: next, locale});
+  redirect({
+    href: needsHub(response.user) ? chooseHubPath(next) : next,
+    locale,
+  });
   return {error: null}; // unreachable — redirect() always throws
 }
