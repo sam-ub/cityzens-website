@@ -86,6 +86,7 @@ export function RegisterForm({
           name="hubId"
           defaultValue=""
           className={inputClass}
+          required
         >
           <option value="" disabled>{t('chooseHub')}</option>
           {hubs.map((hub) => {
@@ -96,7 +97,6 @@ export function RegisterForm({
               </option>
             );
           })}
-          <option value="other">{t('otherHub')}</option>
         </select>
       </div>
       <div>

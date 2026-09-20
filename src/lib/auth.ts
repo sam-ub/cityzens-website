@@ -108,6 +108,44 @@ export async function setSession(tokens: TokenPair, user: UserOut): Promise<void
   });
 }
 
+/** Refresh the cached user after a profile change (e.g. choosing a hub). */
+export async function updateSessionUser(user: UserOut): Promise<void> {
+  const jar = await cookies();
+  const refreshToken = jar.get(REFRESH_TOKEN_COOKIE)?.value;
+  jar.set(SESSION_USER_COOKIE, JSON.stringify(user), {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: refreshToken
+      ? maxAgeFromToken(refreshToken, REFRESH_TOKEN_MAX_AGE_FALLBACK)
+      : REFRESH_TOKEN_MAX_AGE_FALLBACK,
+  });
+}
+
+/**
+ * Network-wide staff can operate without a home hub. Everyone else must pick
+ * one before using the rest of the app.
+ */
+export function needsHub(user: {
+  hubId?: string | null;
+  hub_id?: number | null;
+  staffRoles?: StaffRole[];
+  role?: string;
+}): boolean {
+  const hubId = user.hubId ?? (user.hub_id == null ? null : String(user.hub_id));
+  if (hubId) return false;
+  if (user.staffRoles?.some((role) => role === 'admin' || role === 'supervisor')) {
+    return false;
+  }
+  return user.role !== 'admin' && user.role !== 'hub_supervisor';
+}
+
+export function chooseHubPath(next?: string | null): string {
+  if (!next || next === '/dashboard' || next.startsWith('/choose-hub')) return '/choose-hub';
+  return `/choose-hub?next=${encodeURIComponent(next)}`;
+}
+
 /** Clears the session. Server-only — called from the logout action. */
 export async function clearSession(): Promise<void> {
   const jar = await cookies();
