@@ -98,6 +98,18 @@ export type UserStats = {
   network: NetworkOverviewStats | null;
 };
 
+export type TrainingQuizAttempt = {
+  score: number;
+  total: number;
+  passed: boolean;
+  completed_at: string | null;
+};
+
+export type TrainingProgress = {
+  completed_item_ids: string[];
+  quiz_attempts: Record<string, TrainingQuizAttempt>;
+};
+
 export type RunOut = {
   id: number;
   public_slug: string;
@@ -147,6 +159,10 @@ export type RunWrite = {
   project_id?: number;
   whatsapp_link: string;
   sensor_package_names: string[];
+  route: GeoJsonLineString;
+};
+
+export type GoogleRouteImportOut = {
   route: GeoJsonLineString;
 };
 
@@ -279,6 +295,23 @@ export type NotificationOut = {
   href: string | null;
   read_at: string | null;
   created_at: string;
+};
+
+export type FeedbackOut = {
+  id: number;
+  user_id: number;
+  user_name: string;
+  user_email: string;
+  title: string;
+  description: string;
+  picture_url: string | null;
+  created_at: string;
+};
+
+export type FeedbackCreate = {
+  title: string;
+  description: string;
+  picture_url: string | null;
 };
 
 export type ReadingOut = {

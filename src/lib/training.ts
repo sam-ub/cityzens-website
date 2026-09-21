@@ -1,7 +1,6 @@
 import type {SessionUser} from '@/data/types';
 import type {TrainingTrack} from '@/data/training';
 import {getTrackItems, getTrainingTrack} from '@/data/training';
-import {hasLevel} from './permissions';
 
 export function getTrackProgress(track: TrainingTrack, completedItemIds: string[]) {
   const items = getTrackItems(track);
@@ -17,11 +16,10 @@ export function getTrackProgress(track: TrainingTrack, completedItemIds: string[
 
 export function isTrackUnlocked(
   track: TrainingTrack,
-  user: SessionUser,
+  _user: SessionUser,
   completedItemIds: string[],
 ) {
   if (!track.prerequisiteTrackId) return true;
-  if (hasLevel(user, 'run-tracker')) return true;
   const prerequisite = getTrainingTrack(track.prerequisiteTrackId);
   return prerequisite
     ? getTrackProgress(prerequisite, completedItemIds).complete

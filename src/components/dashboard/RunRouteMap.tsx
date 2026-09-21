@@ -16,6 +16,12 @@ type Props = {
 };
 
 const WORLD_VIEW: [number, number] = [4, 18];
+/**
+ * A hand-drawn route is a handful of points, so numbering each one helps. An
+ * imported route is a routing engine's full geometry — hundreds of points —
+ * where per-point badges bury the line they are meant to annotate.
+ */
+const DENSE_ROUTE_POINTS = 25;
 
 /**
  * React Strict Mode remounts before the previous async init has returned its
@@ -126,9 +132,12 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
       L.polyline(points, {color: '#e8593c', weight: 5, opacity: 0.9}).addTo(layer);
     }
 
+    const endpointsOnly = readOnly && points.length > DENSE_ROUTE_POINTS;
+
     points.forEach((point, index) => {
       const isStart = index === 0;
       const isEnd = index === points.length - 1 && points.length > 1;
+      if (endpointsOnly && !isStart && !isEnd) return;
       const label = isStart ? 'Start' : isEnd ? 'End' : String(index + 1);
       const background = isStart ? '#1f8a5b' : isEnd ? '#e8593c' : '#011343';
       const width = isStart || isEnd ? 42 : 24;

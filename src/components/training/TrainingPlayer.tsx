@@ -177,19 +177,14 @@ function QuizExperience({
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-6 text-navy">{question.prompt}</p>
-                      <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+                      <dl className="mt-4 text-xs">
                         <div className={cn('rounded-2xl border p-3', correct ? 'border-cyan/20 bg-cyan-50' : 'border-orange/20 bg-orange-50')}>
-                          <dt className="font-semibold uppercase tracking-[0.12em] text-navy/40">{t('yourAnswer')}</dt>
+                          <dt className="font-semibold uppercase tracking-[0.12em] text-navy/40">
+                            {t('yourAnswer')} · {correct ? t('answerCorrect') : t('answerIncorrect')}
+                          </dt>
                           <dd className="mt-1.5 leading-5 text-navy/70">{question.options[selectedIndex]}</dd>
                         </div>
-                        {!correct ? (
-                          <div className="rounded-2xl border border-cyan/20 bg-cyan-50 p-3">
-                            <dt className="font-semibold uppercase tracking-[0.12em] text-navy/40">{t('correctAnswer')}</dt>
-                            <dd className="mt-1.5 leading-5 text-navy/70">{question.options[question.correctOption]}</dd>
-                          </div>
-                        ) : null}
                       </dl>
-                      {question.explanation ? <p className="mt-3 text-xs leading-5 text-navy/50">{question.explanation}</p> : null}
                     </div>
                   </div>
                 </li>

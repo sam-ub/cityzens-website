@@ -225,14 +225,12 @@ export function DataPortalShell() {
   );
 
   return (
-    <div className="flex h-dvh bg-[#0e1b2b]">
+    <div className="flex h-dvh bg-[#e8edf4]">
       {/* Desktop filter rail */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r py-5 transition-[width,background-color,border-color] duration-300 ease-out md:flex',
-          collapsed
-            ? 'w-[76px] border-[#1e2d42] bg-[#0e1b2b]'
-            : 'w-64 border-navy/10 bg-white'
+          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-navy/10 bg-white py-5 transition-[width] duration-300 ease-out md:flex',
+          collapsed ? 'w-[76px]' : 'w-64'
         )}
       >
         <div
@@ -258,12 +256,7 @@ export function DataPortalShell() {
           <button
             type="button"
             onClick={() => setCollapsed((value) => !value)}
-            className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition',
-              collapsed
-                ? 'border-white/15 text-white/70 hover:border-[#5ed0a0]/50 hover:bg-white/10 hover:text-[#5ed0a0]'
-                : 'border-navy/10 text-navy/55 hover:border-orange/30 hover:bg-orange-50 hover:text-orange'
-            )}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-navy/10 text-navy/55 transition hover:border-orange/30 hover:bg-orange-50 hover:text-orange"
             aria-label={collapsed ? 'Expand filters' : 'Collapse filters'}
             aria-expanded={!collapsed}
             title={collapsed ? 'Expand filters' : 'Collapse filters'}
@@ -281,7 +274,7 @@ export function DataPortalShell() {
             <button
               type="button"
               onClick={goBack}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 text-white/70 transition hover:border-[#5ed0a0]/50 hover:bg-white/10 hover:text-[#5ed0a0]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-navy/10 text-navy/55 transition hover:border-orange/30 hover:bg-orange-50 hover:text-orange"
               aria-label="Back"
               title="Back"
             >
@@ -298,7 +291,7 @@ export function DataPortalShell() {
             </button>
             {activeRun ? (
               <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#5ed0a0]/30 bg-[#0f1d2e] text-[#5ed0a0]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-orange/25 bg-orange-50 text-orange"
                 title={activeRun.label}
                 aria-label={activeRun.label}
               >
