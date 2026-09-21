@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Check, Copy, MapPin, Radio, Users} from 'lucide-react';
+import {Check, Copy, Link2, MapPin, MousePointer2, Radio, Users} from 'lucide-react';
 import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
@@ -16,6 +16,7 @@ import {
   isApiError,
   type AssignableSensorOut,
   type BookingOut,
+  type GoogleRouteImportOut,
   type HubOut,
   type JoinRunOut,
   type MediaUploadOut,
@@ -184,6 +185,8 @@ type RunFormProps = {
   onNotify?: (message: string, tone?: ToastTone) => void;
 };
 
+type RouteMethod = 'draw' | 'google';
+
 export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onNotify}: RunFormProps) {
   const locale = useLocale();
   const fixedHub = !user.staffRoles.some((role) => role === 'supervisor' || role === 'admin');
@@ -210,6 +213,9 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onN
   const [coordinates, setCoordinates] = useState<Array<[number, number]>>(
     () => routeCoordinates(initial?.route),
   );
+  const [routeMethod, setRouteMethod] = useState<RouteMethod>('draw');
+  const [googleMapsUrl, setGoogleMapsUrl] = useState('');
+  const [importingRoute, setImportingRoute] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -313,11 +319,46 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onN
     }
   }
 
+  function chooseRouteMethod(method: RouteMethod) {
+    if (method === routeMethod) return;
+    setRouteMethod(method);
+    setCoordinates([]);
+    setGoogleMapsUrl('');
+    setError('');
+  }
+
+  async function importGoogleRoute() {
+    const url = googleMapsUrl.trim();
+    if (!url) {
+      fail('Paste a Google Maps directions link.');
+      return;
+    }
+
+    setImportingRoute(true);
+    setError('');
+    try {
+      const result = await apiFetch<GoogleRouteImportOut>(RUNS.importGoogleRoute, {
+        method: 'POST',
+        body: {url},
+      });
+      setCoordinates(result.route.geometry.coordinates);
+    } catch (importError) {
+      setCoordinates([]);
+      fail(messageFrom(importError));
+    } finally {
+      setImportingRoute(false);
+    }
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError('');
     if (coordinates.length < 2) {
-      fail('Add at least two route points on the map.');
+      fail(
+        routeMethod === 'google'
+          ? 'Import a Google Maps route before saving.'
+          : 'Add at least two route points on the map.',
+      );
       return;
     }
     if (!image) {
@@ -369,6 +410,8 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onN
         setSelectedSensors([]);
         setProjectId('');
         setCoordinates([]);
+        setRouteMethod('draw');
+        setGoogleMapsUrl('');
       }
       formRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
     } catch (saveError) {
@@ -574,20 +617,125 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onN
           {selectedSensors.length} sensor{selectedSensors.length === 1 ? '' : 's'} selected
         </p>
       </fieldset>
-      <fieldset>
+      <fieldset className="space-y-3">
         <legend className="mb-1.5 text-xs font-medium text-navy/65">Route</legend>
-        <RunRouteMap coordinates={coordinates} onChange={setCoordinates} center={mapCenter} />
-        <div className="mt-2 flex items-center gap-2">
-          <button type="button" className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold" disabled={!coordinates.length} onClick={() => setCoordinates((value) => value.slice(0, -1))}>Undo point</button>
-          <button type="button" className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold" disabled={!coordinates.length} onClick={() => setCoordinates([])}>Clear route</button>
-          <span className="text-xs text-navy/50">{coordinates.length} points · {distanceKm(coordinates).toFixed(2)} km preview</span>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            aria-pressed={routeMethod === 'draw'}
+            onClick={() => chooseRouteMethod('draw')}
+            className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
+              routeMethod === 'draw'
+                ? 'border-cyan/50 bg-cyan-50 text-navy'
+                : 'border-navy/10 text-navy/60 hover:border-navy/20'
+            }`}
+          >
+            <MousePointer2 size={18} className="shrink-0 text-cyan-600" />
+            <span>
+              <span className="block text-sm font-semibold">Draw on map</span>
+              <span className="block text-xs opacity-70">Click to add each route point</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={routeMethod === 'google'}
+            onClick={() => chooseRouteMethod('google')}
+            className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
+              routeMethod === 'google'
+                ? 'border-cyan/50 bg-cyan-50 text-navy'
+                : 'border-navy/10 text-navy/60 hover:border-navy/20'
+            }`}
+          >
+            <Link2 size={18} className="shrink-0 text-cyan-600" />
+            <span>
+              <span className="block text-sm font-semibold">Import Google Maps link</span>
+              <span className="block text-xs opacity-70">Use a shared directions route</span>
+            </span>
+          </button>
         </div>
+
+        {routeMethod === 'draw' ? (
+          <>
+            <RunRouteMap coordinates={coordinates} onChange={setCoordinates} center={mapCenter} />
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold" disabled={!coordinates.length} onClick={() => setCoordinates((value) => value.slice(0, -1))}>Undo point</button>
+              <button type="button" className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold" disabled={!coordinates.length} onClick={() => setCoordinates([])}>Clear route</button>
+              <span className="text-xs text-navy/50">{coordinates.length} points · {distanceKm(coordinates).toFixed(2)} km preview</span>
+            </div>
+          </>
+        ) : (
+          <div className="rounded-xl border border-navy/10 bg-navy/[0.02] p-4">
+            <label className="block text-xs font-medium text-navy/65">
+              Google Maps directions link
+              <input
+                className="input mt-1.5"
+                type="url"
+                inputMode="url"
+                value={googleMapsUrl}
+                onChange={(event) => {
+                  setGoogleMapsUrl(event.target.value);
+                  if (coordinates.length) setCoordinates([]);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    void importGoogleRoute();
+                  }
+                }}
+                placeholder="https://maps.app.goo.gl/…"
+                disabled={importingRoute}
+              />
+            </label>
+            <p className="mt-2 text-xs leading-relaxed text-navy/50">
+              In Google Maps, create a directions route, choose Share, then paste its link here.
+              Place and pin links cannot be imported.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void importGoogleRoute()}
+                disabled={importingRoute || !googleMapsUrl.trim()}
+                className="rounded-full bg-cyan px-4 py-2 text-xs font-semibold text-white transition hover:bg-cyan-600 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {importingRoute ? 'Importing route…' : 'Import route'}
+              </button>
+              {coordinates.length >= 2 ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-700">
+                  <Check size={14} />
+                  Route imported · {coordinates.length} points ·{' '}
+                  {distanceKm(coordinates).toFixed(2)} km
+                </span>
+              ) : null}
+            </div>
+            {coordinates.length >= 2 ? (
+              <div className="mt-4">
+                <RunRouteMap
+                  coordinates={coordinates}
+                  onChange={setCoordinates}
+                  center={mapCenter}
+                  readOnly
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCoordinates([]);
+                    setGoogleMapsUrl('');
+                  }}
+                  className="mt-2 rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold text-navy/70"
+                >
+                  Remove imported route
+                </button>
+              </div>
+            ) : null}
+          </div>
+        )}
       </fieldset>
       <PrimaryButton
         type="submit"
         disabled={
           saving ||
           uploading ||
+          importingRoute ||
           !selectedHubId ||
           missingHub ||
           !selectedSensors.length ||

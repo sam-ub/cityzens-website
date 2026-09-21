@@ -1,6 +1,8 @@
 'use client';
 
 import {useEffect, useSyncExternalStore} from 'react';
+import {apiFetch, TRAINING} from '@/lib/api';
+import type {TrainingProgress} from '@/lib/api';
 
 export type QuizAttempt = {
   score: number;
@@ -53,14 +55,18 @@ const DEFAULT_STATE: PrototypeState = {
 
 let state = DEFAULT_STATE;
 let hydrated = false;
+let trainingLoaded = false;
+let trainingLoading = false;
 const listeners = new Set<() => void>();
 
 function normalize(value: Partial<PrototypeState> | null): PrototypeState {
   return {
     completedModules: Array.isArray(value?.completedModules) ? value.completedModules : [],
-    completedTrainingItems: Array.isArray(value?.completedTrainingItems) ? value.completedTrainingItems : [],
+    // Training completion is server-owned. Do not revive the old prototype
+    // value before the authenticated progress request completes.
+    completedTrainingItems: [],
     trainingNotes: value?.trainingNotes && typeof value.trainingNotes === 'object' ? value.trainingNotes : {},
-    quizAttempts: value?.quizAttempts && typeof value.quizAttempts === 'object' ? value.quizAttempts : {},
+    quizAttempts: {},
     joinedRuns: Array.isArray(value?.joinedRuns) ? value.joinedRuns : [],
     readNotifications: Array.isArray(value?.readNotifications) ? value.readNotifications : [],
     invites: Array.isArray(value?.invites) ? value.invites : [],
@@ -75,15 +81,56 @@ function emit() {
 }
 
 function hydrate() {
-  if (hydrated || typeof window === 'undefined') return;
-  hydrated = true;
-  try {
-    const saved = window.localStorage.getItem(KEY);
-    state = normalize(saved ? JSON.parse(saved) as Partial<PrototypeState> : null);
-  } catch {
-    state = DEFAULT_STATE;
+  if (typeof window === 'undefined') return;
+  if (!hydrated) {
+    hydrated = true;
+    try {
+      const saved = window.localStorage.getItem(KEY);
+      state = normalize(saved ? JSON.parse(saved) as Partial<PrototypeState> : null);
+    } catch {
+      state = DEFAULT_STATE;
+    }
+    emit();
   }
+  void loadTrainingProgress();
+}
+
+function applyTrainingProgress(progress: TrainingProgress) {
+  state = {
+    ...state,
+    completedTrainingItems: progress.completed_item_ids,
+    quizAttempts: Object.fromEntries(
+      Object.entries(progress.quiz_attempts).map(([itemId, attempt]) => [
+        itemId,
+        {
+          score: attempt.score,
+          total: attempt.total,
+          passed: attempt.passed,
+          completedAt: attempt.completed_at ?? new Date().toISOString(),
+        },
+      ]),
+    ),
+  };
   emit();
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    // The authenticated server remains the source of truth.
+  }
+}
+
+async function loadTrainingProgress(force = false) {
+  if (trainingLoading || (trainingLoaded && !force)) return;
+  trainingLoading = true;
+  try {
+    const progress = await apiFetch<TrainingProgress>(TRAINING.progress);
+    applyTrainingProgress(progress);
+    trainingLoaded = true;
+  } catch (error) {
+    console.error('[training] Could not load progress', error);
+  } finally {
+    trainingLoading = false;
+  }
 }
 
 function update(next: PrototypeState) {
@@ -122,15 +169,26 @@ export function useDashboardStore() {
       const exists = state.completedModules.includes(id);
       update({...state, completedModules: exists ? state.completedModules.filter((item) => item !== id) : [...state.completedModules, id]});
     },
-    completeTrainingItem(id: string) {
+    async completeTrainingItem(id: string) {
       if (!state.completedTrainingItems.includes(id)) {
         update({...state, completedTrainingItems: [...state.completedTrainingItems, id]});
+      }
+      try {
+        const progress = await apiFetch<TrainingProgress>(TRAINING.completeItem(id), {
+          method: 'POST',
+        });
+        applyTrainingProgress(progress);
+        trainingLoaded = true;
+      } catch (error) {
+        console.error('[training] Could not save lesson completion', error);
+        trainingLoaded = false;
+        await loadTrainingProgress(true);
       }
     },
     saveTrainingNote(id: string, note: string) {
       update({...state, trainingNotes: {...state.trainingNotes, [id]: note}});
     },
-    recordQuizAttempt(id: string, attempt: Omit<QuizAttempt, 'completedAt'>) {
+    async recordQuizAttempt(id: string, attempt: Omit<QuizAttempt, 'completedAt'>) {
       const completedTrainingItems = attempt.passed && !state.completedTrainingItems.includes(id)
         ? [...state.completedTrainingItems, id]
         : state.completedTrainingItems;
@@ -142,6 +200,18 @@ export function useDashboardStore() {
           [id]: {...attempt, completedAt: new Date().toISOString()},
         },
       });
+      try {
+        const progress = await apiFetch<TrainingProgress>(TRAINING.submitQuiz(id), {
+          method: 'POST',
+          body: {score: attempt.score, total: attempt.total},
+        });
+        applyTrainingProgress(progress);
+        trainingLoaded = true;
+      } catch (error) {
+        console.error('[training] Could not save quiz attempt', error);
+        trainingLoaded = false;
+        await loadTrainingProgress(true);
+      }
     },
     toggleRun(id: string) {
       const exists = state.joinedRuns.includes(id);

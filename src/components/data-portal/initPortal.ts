@@ -83,12 +83,13 @@ export type DataPortalController = {
 };
 
 const AQI_BANDS: AqiBand[] = [
-  {min: 0, max: 12.0, label: 'Good', fill: 'rgba(46,163,91,0.24)', bar: '#2EA35B', text: '#5ED0A0'},
-  {min: 12.0, max: 35.4, label: 'Moderate', fill: 'rgba(227,196,42,0.25)', bar: '#E3C42A', text: '#F4C86A'},
-  {min: 35.4, max: 55.4, label: 'Unhealthy for Sensitive Groups', fill: 'rgba(230,138,42,0.25)', bar: '#E68A2A', text: '#F0A653'},
-  {min: 55.4, max: 150.4, label: 'Unhealthy', fill: 'rgba(220,59,42,0.25)', bar: '#DC3B2A', text: '#FF7B72'},
-  {min: 150.4, max: 250.4, label: 'Very Unhealthy', fill: 'rgba(148,72,180,0.25)', bar: '#9448B4', text: '#D69AEF'},
-  {min: 250.4, max: Number.POSITIVE_INFINITY, label: 'Hazardous', fill: 'rgba(126,31,45,0.3)', bar: '#7E1F2D', text: '#FF9BAA'},
+  // `text` is read on a white panel, so it stays darker than the `bar` swatch.
+  {min: 0, max: 12.0, label: 'Good', fill: 'rgba(46,163,91,0.18)', bar: '#2EA35B', text: '#1E7A45'},
+  {min: 12.0, max: 35.4, label: 'Moderate', fill: 'rgba(227,196,42,0.2)', bar: '#E3C42A', text: '#8A6206'},
+  {min: 35.4, max: 55.4, label: 'Unhealthy for Sensitive Groups', fill: 'rgba(230,138,42,0.2)', bar: '#E68A2A', text: '#9C4E0C'},
+  {min: 55.4, max: 150.4, label: 'Unhealthy', fill: 'rgba(220,59,42,0.2)', bar: '#DC3B2A', text: '#C62D1E'},
+  {min: 150.4, max: 250.4, label: 'Very Unhealthy', fill: 'rgba(148,72,180,0.2)', bar: '#9448B4', text: '#6F2A91'},
+  {min: 250.4, max: Number.POSITIVE_INFINITY, label: 'Hazardous', fill: 'rgba(126,31,45,0.22)', bar: '#7E1F2D', text: '#8C1C2B'},
 ];
 
 const GAUGE_MAX = 300;
@@ -163,14 +164,14 @@ const Y_SCALE = {
   display: true,
   min: 0,
   max: CHART_Y_MAX,
-  grid: {color: '#1e2d42'},
+  grid: {color: '#dfe5ee'},
   title: {
     display: true,
     text: 'PM2.5 (µg/m³)',
-    color: '#9db0c7',
+    color: '#5f7ea6',
     font: {size: 10.5},
   },
-  ticks: {color: '#9db0c7', font: {size: 10}},
+  ticks: {color: '#5f7ea6', font: {size: 10}},
 } as const;
 
 /**
@@ -189,13 +190,13 @@ function timeAxisScales(xTitle: string, yMax = CHART_Y_MAX): ChartScales {
       title: {
         display: true,
         text: xTitle,
-        color: '#9db0c7',
+        color: '#5f7ea6',
         font: {size: 10.5},
       },
       ticks: {
         maxTicksLimit: 10,
         autoSkip: true,
-        color: '#9db0c7',
+        color: '#5f7ea6',
         font: {size: 10},
         callback: (value) => fmtHM(Number(value)),
       },
@@ -214,7 +215,7 @@ function emptyAxisScales(xTitle: string): ChartScales {
       title: {
         display: true,
         text: xTitle,
-        color: '#9db0c7',
+        color: '#5f7ea6',
         font: {size: 10.5},
       },
       ticks: {display: false},
@@ -507,13 +508,12 @@ export async function initDataPortal(
   if (signal?.aborted) return noop;
 
   const map: LeafletMap = L.map(mapEl, {zoomControl: true, scrollWheelZoom: true});
-  const stadiaKey = process.env.NEXT_PUBLIC_STADIA_API_KEY;
-  const stadiaUrl =
-    'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png' +
-    (stadiaKey ? `?api_key=${encodeURIComponent(stadiaKey)}` : '');
-  L.tileLayer(stadiaUrl, {
+  // CARTO Positron: keyless raster tiles, and pale enough that the AQI route
+  // colours and observation markers stay the brightest thing on the map.
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd',
     maxZoom: 20,
-    attribution: '&copy; Stadia Maps &copy; OpenMapTiles &copy; OpenStreetMap',
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
   }).addTo(map);
   map.setView(IDLE_VIEW.center, IDLE_VIEW.zoom);
 
@@ -1101,7 +1101,7 @@ export async function initDataPortal(
       pointRadius: 0,
       pointHoverRadius: 4,
       pointHoverBackgroundColor: s.color,
-      pointHoverBorderColor: '#0f1d2e',
+      pointHoverBorderColor: '#ffffff',
       pointHoverBorderWidth: 2,
       tension: 0.3,
       fill: false,
@@ -1132,7 +1132,7 @@ export async function initDataPortal(
             labels: {
               boxWidth: 10,
               boxHeight: 10,
-              color: '#9db0c7',
+              color: '#5f7ea6',
               font: {family: 'Inter', size: 10.5},
             },
             // Default legend behaviour hides a line, which would leave the map

@@ -57,11 +57,26 @@ export const NOTIFICATIONS = {
   markAllRead: '/notifications/read-all',
 } as const;
 
+export const FEEDBACK = {
+  list: '/feedback',
+} as const;
+
+export const TRAINING = {
+  progress: '/training/progress',
+  completeItem: (itemId: string) =>
+    `/training/items/${encodeURIComponent(itemId)}/complete` as const,
+  submitQuiz: (itemId: string) =>
+    `/training/items/${encodeURIComponent(itemId)}/quiz` as const,
+  certificate: (trackId: string) =>
+    `/training/tracks/${encodeURIComponent(trackId)}/certificate` as const,
+} as const;
+
 export const RUNS = {
   list: '/runs',
   mine: '/runs/mine',
   pending: '/runs/pending',
   sensors: '/runs/sensors',
+  importGoogleRoute: '/runs/import-google-route',
   bySlug: (slug: string) => `/runs/by-slug/${encodeURIComponent(slug)}` as const,
   byId: (runId: number) => `/runs/${runId}` as const,
   readings: (runId: number) => `/runs/${runId}/readings` as const,
@@ -98,6 +113,7 @@ export const COMMS = {
 export const MEDIA = {
   runImages: '/media/run-images',
   deviceReportImages: '/media/device-report-images',
+  feedbackImages: '/media/feedback-images',
   uploadProjectImage: '/media/project-images',
   presignUpload: '/media/presign-upload',
   presignDownload: (key: string) => `/media/${key}/presign-download` as const, // UNIMPLEMENTED
@@ -129,6 +145,8 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/hubs',
   '/devices',
   '/notifications',
+  '/feedback',
+  '/training',
   '/runs',
   '/projects',
   '/comms',

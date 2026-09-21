@@ -9,16 +9,19 @@ import {
   CheckCircle2,
   ChevronDown,
   Circle,
+  Download,
   FileQuestion,
   ListChecks,
   LockKeyhole,
   PlayCircle,
 } from 'lucide-react';
 import {useTranslations} from 'next-intl';
+import {useState} from 'react';
 import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
 import type {TrainingItem, TrainingTrack} from '@/data/training';
 import {getTrackItems} from '@/data/training';
+import {apiFetchBlob, TRAINING} from '@/lib/api';
 import {useDashboardStore} from '@/lib/dashboard-store';
 import {getFirstIncompleteItem, getTrackProgress, isTrackUnlocked} from '@/lib/training';
 import {cn} from '@/lib/utils';
@@ -50,6 +53,28 @@ export function TrainingCourse({
   const progress = getTrackProgress(track, completed);
   const items = getTrackItems(track);
   const nextItem = getFirstIncompleteItem(track, completed);
+  const [downloading, setDownloading] = useState(false);
+  const [certificateError, setCertificateError] = useState(false);
+
+  async function downloadCertificate() {
+    setDownloading(true);
+    setCertificateError(false);
+    try {
+      const {blob, filename} = await apiFetchBlob(TRAINING.certificate(track.id));
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = filename || `cityzens-${track.id}-certificate.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(href);
+    } catch {
+      setCertificateError(true);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-7 pb-10">
@@ -158,11 +183,27 @@ export function TrainingCourse({
           <div className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange"><Award size={20} aria-hidden /></div>
             <h3 className="mt-4 text-sm font-semibold text-navy">{t('certificateTitle')}</h3>
-            <p className="mt-2 text-xs leading-5 text-navy/50">{t('certificateBody')}</p>
+            <p className="mt-2 text-xs leading-5 text-navy/50">{progress.complete ? t('certificateEmailed') : t('certificateBody')}</p>
             <div className="mt-5 flex items-center gap-2 rounded-xl bg-navy/[.035] p-3 text-xs text-navy/55">
               {progress.complete ? <CheckCircle2 size={17} className="text-cyan" /> : <Circle size={17} className="text-navy/25" />}
               {progress.complete ? t('certificateReady') : t('finishAllItems')}
             </div>
+            {progress.complete ? (
+              <>
+                <button
+                  type="button"
+                  onClick={downloadCertificate}
+                  disabled={downloading}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-navy px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-orange disabled:opacity-60"
+                >
+                  <Download size={15} aria-hidden />
+                  {downloading ? t('certificateDownloading') : t('certificateDownload')}
+                </button>
+                {certificateError ? (
+                  <p className="mt-2 text-xs leading-5 text-orange">{t('certificateError')}</p>
+                ) : null}
+              </>
+            ) : null}
           </div>
           <div className="rounded-2xl bg-navy p-5 text-white">
             <ListChecks size={20} className="text-cyan" aria-hidden />

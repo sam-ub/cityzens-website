@@ -32,6 +32,7 @@ export type NavKey =
   | 'resources'
   | 'invite'
   | 'data'
+  | 'feedback'
   | 'notifications'
   | 'profile'
   | 'settings';
@@ -95,7 +96,7 @@ export function navFor(user: SessionUser): NavKey[] {
   if (can(user, 'view-resources')) keys.push('resources');
   if (can(user, 'invite-people')) keys.push('invite');
   if (can(user, 'view-data')) keys.push('data');
-  keys.push('notifications', 'profile', 'settings');
+  keys.push('feedback', 'notifications', 'profile', 'settings');
   return keys;
 }
 

@@ -116,7 +116,7 @@ export function TrainingHome({user, tracks}: {user: SessionUser; tracks: Trainin
               key={track.id}
               className={cn(
                 'group relative overflow-hidden rounded-3xl border bg-white shadow-sm transition duration-300',
-                unlocked ? 'border-navy/10 hover:-translate-y-0.5 hover:shadow-lg' : 'border-navy/5',
+                unlocked ? 'border-navy/10 hover:-translate-y-0.5 hover:shadow-lg' : 'border-navy/5 opacity-90',
               )}
             >
               <div className={cn('h-1.5', track.accent === 'orange' ? 'bg-orange' : 'bg-cyan')} />
