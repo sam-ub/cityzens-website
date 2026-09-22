@@ -15,6 +15,7 @@ import {activations, projects} from '@/data/projects';
 import * as en from '@/data/content';
 import * as es from '@/data/content.es';
 import * as fr from '@/data/content.fr';
+import {apiFetch, STORIES, type Story} from '@/lib/api';
 import type {Locale} from '@/i18n/routing';
 import type {
   Hub,
@@ -194,5 +195,18 @@ export async function getPeople(locale: Locale = 'en'): Promise<Person[]> {
 }
 
 export async function getPosts(locale: Locale = 'en', limit = 3): Promise<Post[]> {
-  return content[locale].posts.slice(0, limit);
+  void locale;
+  try {
+    const stories = await apiFetch<Story[]>(`${STORIES.list}?limit=${limit}`);
+    return stories.map((story) => ({
+      id: String(story.id),
+      category: story.location || 'Lived experience',
+      title: story.title,
+      excerpt: story.body.length > 140 ? `${story.body.slice(0, 137)}…` : story.body,
+      href: `/blog/${story.slug}`,
+      image: story.photos[0]?.url || '',
+    }));
+  } catch {
+    return [];
+  }
 }
