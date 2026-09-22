@@ -17,6 +17,7 @@ export {
   TRAINING,
   RUNS,
   PROJECTS,
+  STORIES,
   COMMS,
   MEDIA,
   AI,
@@ -38,6 +39,9 @@ export {
 export {decodeJwtExpirySeconds, maxAgeFromToken} from './jwt';
 
 export type {
+  Story,
+  StoryPhoto,
+  StoryImageUpload,
   UserOut,
   TokenPair,
   LoginResponse,

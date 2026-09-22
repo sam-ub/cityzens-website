@@ -621,3 +621,28 @@ export type ProjectImageUploadResponse = {
   object_key: string;
   file_url: string;
 };
+export interface StoryPhoto {
+  id: number;
+  url: string;
+  alt_text: string;
+  caption: string | null;
+  position: number;
+}
+
+export interface Story {
+  id: number;
+  slug: string;
+  title: string;
+  body: string;
+  location: string | null;
+  author_name: string;
+  status: 'pending' | 'published' | 'rejected';
+  created_at: string;
+  published_at: string | null;
+  photos: StoryPhoto[];
+}
+
+export interface StoryImageUpload {
+  object_key: string;
+  file_url: string;
+}

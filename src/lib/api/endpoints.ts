@@ -100,6 +100,12 @@ export const PROJECTS = {
   byId: (projectId: number) => `/projects/${projectId}` as const,
 } as const;
 
+export const STORIES = {
+  list: '/stories',
+  bySlug: (slug: string) => `/stories/${encodeURIComponent(slug)}` as const,
+  mine: '/stories/mine',
+} as const;
+
 /**
  * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
  * but declares zero routes. Every path below is a placeholder shape; calling
@@ -114,6 +120,7 @@ export const MEDIA = {
   runImages: '/media/run-images',
   deviceReportImages: '/media/device-report-images',
   feedbackImages: '/media/feedback-images',
+  storyImages: '/media/story-images',
   uploadProjectImage: '/media/project-images',
   presignUpload: '/media/presign-upload',
   presignDownload: (key: string) => `/media/${key}/presign-download` as const, // UNIMPLEMENTED
@@ -149,6 +156,7 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/training',
   '/runs',
   '/projects',
+  '/stories',
   '/comms',
   '/media',
   '/ai',

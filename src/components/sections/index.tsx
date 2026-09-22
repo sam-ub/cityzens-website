@@ -445,17 +445,15 @@ export function BlogSection({ posts }: { posts: Post[] }) {
   return (
     <Section tone="cream">
       <Eyebrow tone="orange-dark">{t('blog')}</Eyebrow>
+      {posts.length === 0 && <div className="mt-8 rounded-2xl bg-white p-8 text-navy"><p className="text-lg font-medium">Community stories are coming soon.</p><Link href="/blog" className="mt-3 inline-flex text-sm font-semibold text-orange-800 underline">Explore lived experiences</Link></div>}
       <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
         {posts.map((p, i) => (
           <motion.article key={p.id} {...revealStagger(i)}>
             <Link href={p.href} className="group block">
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-orange-100">
-                <Image
-                  src={p.image}
-                  alt=""
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                {/* Story images are served by a stable backend media URL. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
               <p className="mt-4 text-[11px] font-medium uppercase tracking-eyebrow text-orange-800">
                 {p.category}

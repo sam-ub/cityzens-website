@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { href: '/#impact', key: 'impact' },
   { href: '/#about', key: 'about' },
   { href: '/data', key: 'dataPortal' },
-  { href: null, key: 'forum' },
+  { href: '/blog', key: 'forum' },
   { href: null, key: 'knowledgeHub' },
   { href: '/register?intent=host', key: 'hostHub' },
 ] as const;
