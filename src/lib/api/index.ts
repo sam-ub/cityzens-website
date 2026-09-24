@@ -59,6 +59,8 @@ export type {
   GeoJsonLineString,
   GeoJsonRoute,
   HubOut,
+  RoleCounts,
+  NetworkSummary,
   ProjectOut,
   UserListOut,
   PeopleSummary,

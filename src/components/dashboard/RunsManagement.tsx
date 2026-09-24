@@ -67,6 +67,10 @@ function isPublicRun(run: RunOut) {
   return ['approved', 'publish', 'published'].includes(runStatus(run));
 }
 
+function isBangkokRun(run: RunOut) {
+  return run.city?.trim().toLowerCase() === 'bangkok';
+}
+
 /** Public run URL with a copy control. Only render for published runs. */
 function RunShareLink({slug}: {slug: string}) {
   const locale = useLocale();
@@ -468,11 +472,18 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onN
             if (file) void upload(file);
           }}
         />
-        {image ? <span className="mt-1 block break-all text-xs text-green-700">Uploaded: {image}</span> : null}
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image}
+            alt="Uploaded flyer"
+            className="mt-2 aspect-[16/8] w-full rounded-xl border border-navy/10 object-cover"
+          />
+        ) : null}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Date">
-          <input className="input" type="date" required value={date} onChange={(event) => setDate(event.target.value)} />
+          <input className="input" type="date" min={new Date().toISOString().slice(0, 10)} required value={date} onChange={(event) => setDate(event.target.value)} />
         </Field>
         <Field label="Starting time">
           <input className="input" type="time" required value={time} onChange={(event) => setTime(event.target.value)} />
@@ -748,6 +759,41 @@ export function RunForm({user, initial, submitLabel = 'Create run', onSaved, onN
   );
 }
 
+/** Modal shell for RunForm. The form is tall, so the panel scrolls itself
+    instead of pushing the list it was opened from off-screen. */
+function RunFormDialog({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/45 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="run-form-title"
+    >
+      <Card className="max-h-[90vh] w-full max-w-3xl overflow-y-auto">
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="run-form-title" className="text-lg font-semibold text-navy">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold text-navy"
+          >
+            Close
+          </button>
+        </div>
+        <div className="mt-5">{children}</div>
+      </Card>
+    </div>
+  );
+}
+
 export type RunsTab = 'upcoming' | 'past' | 'create';
 
 /** Upcoming and past runs for everyone, plus run creation for those allowed. */
@@ -922,6 +968,7 @@ export function HostRunsView({user}: {user: SessionUser}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState<RunOut | null>(null);
+  const [editing, setEditing] = useState<RunOut | null>(null);
   const {toast, notify, dismiss} = useToast();
   const autoPublishes = user.staffRoles.some((role) =>
     ['hub-coordinator', 'supervisor', 'admin'].includes(role),
@@ -984,11 +1031,36 @@ export function HostRunsView({user}: {user: SessionUser}) {
                     View participants
                   </button>
                 ) : null}
+                <button
+                  type="button"
+                  onClick={() => setEditing(run)}
+                  className="ml-2 mt-3 rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold text-navy"
+                >
+                  Edit run
+                </button>
               </div>
             ))}
           </div>
         </Card>
       </div>
+      {editing ? (
+        <RunFormDialog
+          title={`Edit ${editing.run_name || 'run'}`}
+          onClose={() => setEditing(null)}
+        >
+          <RunForm
+            user={user}
+            initial={editing}
+            submitLabel="Save run"
+            onNotify={notify}
+            onSaved={() => {
+              setEditing(null);
+              notify('Run updated.');
+              void load();
+            }}
+          />
+        </RunFormDialog>
+      ) : null}
       {viewing ? <ParticipantList run={viewing} onClose={() => setViewing(null)} /> : null}
     </div>
   );
@@ -1076,7 +1148,10 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
     try {
       const result = await apiFetch<JoinRunOut>(RUNS.join(run.id), {
         method: 'POST',
-        body: {shirt_size: shirtSize, whatsapp_number: whatsapp},
+        body: {
+          shirt_size: isBangkokRun(run) ? null : shirtSize,
+          whatsapp_number: whatsapp,
+        },
       });
       setGroupLink(result.whatsapp_group_chat_link);
     } catch (joinError) {
@@ -1114,12 +1189,14 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
         ) : (
         <form className="mt-5 space-y-4" onSubmit={submit}>
           {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
-          <Field label="Shirt size">
-            <select className="input" required value={shirtSize} onChange={(event) => setShirtSize(event.target.value)}>
-              <option value="">Select size</option>
-              {SHIRT_SIZES.map((size) => <option key={size}>{size}</option>)}
-            </select>
-          </Field>
+          {!isBangkokRun(run) ? (
+            <Field label="Shirt size">
+              <select className="input" required value={shirtSize} onChange={(event) => setShirtSize(event.target.value)}>
+                <option value="">Select size</option>
+                {SHIRT_SIZES.map((size) => <option key={size}>{size}</option>)}
+              </select>
+            </Field>
+          ) : null}
           <Field label="WhatsApp number">
             <input className="input" type="tel" required value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+234…" />
           </Field>
@@ -1333,16 +1410,18 @@ function ParticipantManager({run}: {run: RunOut}) {
                 <span><span className="block font-semibold text-navy">{person.first_name} {person.last_name}</span><span className="text-xs text-navy/50">{person.email}</span></span>
               </label>
               {entry ? (
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  <select
-                    aria-label={`Shirt size override for ${person.first_name}`}
-                    className="input"
-                    value={entry.shirt_size ?? ''}
-                    onChange={(event) => setSelected((current) => ({...current, [person.id]: {...entry, shirt_size: event.target.value || undefined}}))}
-                  >
-                    <option value="">Shirt size (use profile)</option>
-                    {SHIRT_SIZES.map((size) => <option key={size}>{size}</option>)}
-                  </select>
+                <div className={`mt-3 grid gap-2 ${!isBangkokRun(run) ? 'sm:grid-cols-2' : ''}`}>
+                  {!isBangkokRun(run) ? (
+                    <select
+                      aria-label={`Shirt size override for ${person.first_name}`}
+                      className="input"
+                      value={entry.shirt_size ?? ''}
+                      onChange={(event) => setSelected((current) => ({...current, [person.id]: {...entry, shirt_size: event.target.value || undefined}}))}
+                    >
+                      <option value="">Shirt size (use profile)</option>
+                      {SHIRT_SIZES.map((size) => <option key={size}>{size}</option>)}
+                    </select>
+                  ) : null}
                   <input
                     aria-label={`WhatsApp override for ${person.first_name}`}
                     className="input"
@@ -1385,6 +1464,7 @@ export function RealRunsView({user}: {user: SessionUser}) {
   const [joining, setJoining] = useState<RunOut | null>(null);
   const [managing, setManaging] = useState<RunOut | null>(null);
   const [viewing, setViewing] = useState<RunOut | null>(null);
+  const [editing, setEditing] = useState<RunOut | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
@@ -1412,6 +1492,10 @@ export function RealRunsView({user}: {user: SessionUser}) {
     } finally {
       setBusyId(null);
     }
+  }
+
+  function canEditRun(run: RunOut) {
+    return Number(user.id) === run.organiser_id || canManage;
   }
 
   return (
@@ -1462,6 +1546,9 @@ export function RealRunsView({user}: {user: SessionUser}) {
                 <button type="button" onClick={() => setViewing(run)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy">View participants</button>
               ) : null}
               {canManage ? <button type="button" onClick={() => setManaging(run)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy">Manage participants</button> : null}
+              {canEditRun(run) ? (
+                <button type="button" onClick={() => setEditing(run)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy">Edit run</button>
+              ) : null}
               {canDelete ? (
                 <DeleteRunButton
                   run={run}
@@ -1480,6 +1567,23 @@ export function RealRunsView({user}: {user: SessionUser}) {
           </Card>
         ))}
       </div>
+      {editing ? (
+        <RunFormDialog
+          title={`Edit ${editing.run_name || 'run'}`}
+          onClose={() => setEditing(null)}
+        >
+          <RunForm
+            user={user}
+            initial={editing}
+            submitLabel="Save run"
+            onSaved={(saved) => {
+              setEditing(null);
+              setRuns((current) => current.map((run) => run.id === saved.id ? saved : run));
+              void load();
+            }}
+          />
+        </RunFormDialog>
+      ) : null}
       {joining ? <JoinForm run={joining} onCancel={() => setJoining(null)} onDone={() => { setJoining(null); void load(); }} /> : null}
       {viewing ? <ParticipantList run={viewing} onClose={() => setViewing(null)} /> : null}
       {managing ? <ParticipantManager run={managing} /> : null}
@@ -1611,13 +1715,16 @@ export function RealApprovalsView({user}: {user: SessionUser}) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setEditingId(editingId === run.id ? null : run.id)}
+                  onClick={() => setEditingId(run.id)}
                   className="rounded-full border border-navy/15 px-4 py-2 text-xs font-semibold text-navy"
                 >
-                  {editingId === run.id ? 'Cancel editing' : 'Edit run'}
+                  Edit run
                 </button>
                 {editingId === run.id ? (
-                  <div className="border-t border-navy/10 pt-6">
+                  <RunFormDialog
+                    title={`Edit ${run.run_name || 'pending run'}`}
+                    onClose={() => setEditingId(null)}
+                  >
                     <RunForm
                       user={user}
                       initial={run}
@@ -1630,7 +1737,7 @@ export function RealApprovalsView({user}: {user: SessionUser}) {
                         void load();
                       }}
                     />
-                  </div>
+                  </RunFormDialog>
                 ) : null}
               </div>
             ) : null}

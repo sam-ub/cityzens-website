@@ -90,6 +90,7 @@ async function handler(
   const slowUpstream =
     /\/brief\/(draft|export)$/.test(upstreamPath) ||
     upstreamPath === MEDIA.uploadProjectImage ||
+    upstreamPath === MEDIA.profileImages ||
     upstreamPath === MEDIA.deviceReportImages ||
     upstreamPath === MEDIA.feedbackImages;
   const timeoutMs = slowUpstream ? BRIEF_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
