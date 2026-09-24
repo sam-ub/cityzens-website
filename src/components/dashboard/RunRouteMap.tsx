@@ -43,6 +43,9 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
   const routeLayerRef = useRef<LayerGroup | null>(null);
   const onChangeRef = useRef(onChange);
   const coordinatesRef = useRef(coordinates);
+  // Point count at the previous draw, used to tell a route that arrived all at
+  // once (loaded for editing, or imported) from one being clicked out by hand.
+  const previousCountRef = useRef(0);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   // Pan mode lets you move the map without every click dropping a point.
@@ -164,7 +167,13 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
       }
     });
 
-    if (readOnly && points.length > 1) {
+    const previousCount = previousCountRef.current;
+    previousCountRef.current = points.length;
+
+    // Frame the whole route, but only when it appears in one go. Fitting on
+    // every change would yank the view after each click while drawing.
+    const appearedAtOnce = previousCount === 0 && points.length > 1;
+    if (points.length > 1 && (readOnly || appearedAtOnce)) {
       mapRef.current?.fitBounds(points, {padding: [32, 32]});
     }
   }, [coordinates, readOnly, ready]);

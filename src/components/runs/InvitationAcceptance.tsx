@@ -12,6 +12,10 @@ import {
 
 const SHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 
+function isBangkokRun(invitation: RunInvitationDetails) {
+  return invitation.run.city?.trim().toLowerCase() === 'bangkok';
+}
+
 export function InvitationAcceptance({token}: {token: string}) {
   const t = useTranslations('RunInvitations');
   const [invitation, setInvitation] = useState<RunInvitationDetails | null>(null);
@@ -44,7 +48,10 @@ export function InvitationAcceptance({token}: {token: string}) {
     try {
       const result = await apiFetch<JoinRunOut>(RUNS.acceptInvitation(token), {
         method: 'POST',
-        body: {shirt_size: shirtSize, whatsapp_number: whatsapp},
+        body: {
+          shirt_size: invitation && isBangkokRun(invitation) ? null : shirtSize,
+          whatsapp_number: whatsapp,
+        },
       });
       setWhatsappGroupLink(result.whatsapp_group_chat_link);
     } catch (acceptError) {
@@ -81,13 +88,15 @@ export function InvitationAcceptance({token}: {token: string}) {
             </p>
             <p className="mt-2 text-sm text-navy/60">{invitation.run.run_description}</p>
             <form className="mt-6 space-y-4" onSubmit={submit}>
-              <label className="block text-xs font-medium text-navy/65">
-                {t('shirtSize')}
-                <select className="input mt-1.5" required value={shirtSize} onChange={(event) => setShirtSize(event.target.value)}>
-                  <option value="">Select size</option>
-                  {SHIRT_SIZES.map((size) => <option key={size}>{size}</option>)}
-                </select>
-              </label>
+              {!isBangkokRun(invitation) ? (
+                <label className="block text-xs font-medium text-navy/65">
+                  {t('shirtSize')}
+                  <select className="input mt-1.5" required value={shirtSize} onChange={(event) => setShirtSize(event.target.value)}>
+                    <option value="">Select size</option>
+                    {SHIRT_SIZES.map((size) => <option key={size}>{size}</option>)}
+                  </select>
+                </label>
+              ) : null}
               <label className="block text-xs font-medium text-navy/65">
                 {t('whatsapp')}
                 <input className="input mt-1.5" type="tel" required value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+234…" />

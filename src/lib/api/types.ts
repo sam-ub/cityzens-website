@@ -16,6 +16,10 @@ export type UserOut = {
   role: string;
   hub_id: number | null;
   whatsapp_number: string | null;
+  sex: string;
+  user_location_country: string | null;
+  short_bio: string | null;
+  profile_photo_url: string | null;
   runner: boolean;
   run_tracker: boolean;
   run_leader: boolean;
@@ -186,7 +190,22 @@ export type HubOut = {
   hub_city?: string | null;
   city?: string | null;
   country?: string | null;
+  hub_address?: string | null;
+  hosting_organisation?: string | null;
+  members?: RoleCounts;
 };
+
+export type RoleCounts = {
+  total: number;
+  runners: number;
+  run_trackers: number;
+  run_leaders: number;
+  hub_coordinators: number;
+  supervisors: number;
+  admins: number;
+};
+
+export type NetworkSummary = RoleCounts & {hubs: number};
 
 export type ProjectOut = {
   id: number;
@@ -206,6 +225,8 @@ export type UserListOut = {
   runner: boolean;
   run_tracker: boolean;
   run_leader: boolean;
+  last_login_at: string | null;
+  training_completed: number;
 };
 
 export type PeopleSummary = {

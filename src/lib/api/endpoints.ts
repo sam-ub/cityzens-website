@@ -34,6 +34,7 @@ export const USERS = {
 
 export const HUBS = {
   list: '/hubs',
+  networkSummary: '/hubs/network-summary',
   byId: (hubId: string) => `/hubs/${hubId}` as const,
   members: (hubId: string) => `/hubs/${hubId}/members` as const,
 } as const;
@@ -112,6 +113,7 @@ export const COMMS = {
 
 export const MEDIA = {
   runImages: '/media/run-images',
+  profileImages: '/media/profile-images',
   deviceReportImages: '/media/device-report-images',
   feedbackImages: '/media/feedback-images',
   uploadProjectImage: '/media/project-images',
