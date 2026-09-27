@@ -1,8 +1,9 @@
 import {cookies} from 'next/headers';
 import {NextRequest} from 'next/server';
-import {ACCESS_TOKEN_COOKIE, BRIEF_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, resolveApiBase} from '@/lib/api/config';
+import {BRIEF_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, REFRESH_TOKEN_COOKIE, resolveApiBase} from '@/lib/api/config';
 import {MEDIA, PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
 import {ApiError} from '@/lib/api/errors';
+import {clearSession, getAccessToken, refreshTokenPair, storeRefreshedTokens} from '@/lib/auth';
 
 /**
  * Same-origin proxy: the browser calls `/api/...`, this forwards to the
@@ -74,10 +75,9 @@ async function handler(
   headers.delete('cookie');
   headers.delete('authorization');
 
-  // No-op today — nothing sets this cookie yet. This is the seam the next
-  // pass (real login) attaches to with zero changes to this file.
-  const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
-  if (token) headers.set('authorization', `Bearer ${token}`);
+  // Renews an expired access token up front (and persists the new pair —
+  // this is a Route Handler, so cookie writes are allowed).
+  const token = await getAccessToken();
 
   const hasBody = !['GET', 'HEAD'].includes(request.method);
   // Buffer rather than stream the body. Streaming `request.body` through
@@ -95,11 +95,13 @@ async function handler(
     upstreamPath === MEDIA.feedbackImages;
   const timeoutMs = slowUpstream ? BRIEF_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(target, {
+  // The body is buffered above, so the same request can be sent twice.
+  function forward(bearer: string | null): Promise<Response> {
+    const attemptHeaders = new Headers(headers);
+    if (bearer) attemptHeaders.set('authorization', `Bearer ${bearer}`);
+    return fetch(target, {
       method: request.method,
-      headers,
+      headers: attemptHeaders,
       body,
       // Required: without this, a FastAPI trailing-slash 307 or the Google
       // OAuth redirect gets followed server-side instead of reaching the
@@ -108,6 +110,28 @@ async function handler(
       cache: 'no-store',
       signal: AbortSignal.timeout(timeoutMs),
     });
+  }
+
+  let upstream: Response;
+  try {
+    upstream = await forward(token);
+
+    // Fallback for a token the backend rejects despite looking fresh (secret
+    // rotated, clock skew): refresh once and retry. Skipped for /auth itself,
+    // where a 401 means bad credentials, not an expired session.
+    if (upstream.status === 401 && token && !upstreamPath.startsWith('/auth/')) {
+      const refreshToken = (await cookies()).get(REFRESH_TOKEN_COOKIE)?.value;
+      if (refreshToken) {
+        const result = await refreshTokenPair(refreshToken);
+        if (result.status === 'refreshed') {
+          await storeRefreshedTokens(result.tokens);
+          await upstream.body?.cancel();
+          upstream = await forward(result.tokens.access_token);
+        } else if (result.status === 'invalid') {
+          await clearSession();
+        }
+      }
+    }
   } catch (error) {
     // Never surface error.message/String(error) to the client — undici's
     // "fetch failed" carries a `cause` chain whose text includes the

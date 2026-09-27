@@ -1,11 +1,10 @@
 'use server';
 
-import {cookies} from 'next/headers';
 import {redirect} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
-import {ACCESS_TOKEN_COOKIE, apiFetch, isApiError, USERS} from '@/lib/api';
+import {apiFetch, isApiError, USERS} from '@/lib/api';
 import type {UserOut} from '@/lib/api';
-import {updateSessionUser} from '@/lib/auth';
+import {getAccessToken, updateSessionUser} from '@/lib/auth';
 import {safeRedirectPath} from '@/lib/safe-redirect';
 
 export type ChooseHubState = {
@@ -25,7 +24,7 @@ export async function chooseHubAction(
   }
 
   try {
-    const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
+    const token = await getAccessToken();
     if (!token) {
       return {error: 'Your session has expired. Please log in again.'};
     }
