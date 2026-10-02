@@ -5,6 +5,8 @@ import Image from 'next/image';
 import {
   ArrowLeft,
   Database,
+  Download,
+  Loader2,
   PanelLeftClose,
   PanelLeftOpen,
   MapPin,
@@ -13,6 +15,13 @@ import {Link, useRouter} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
 import {apiFetch, RUNS, isApiError} from '@/lib/api';
 import type {RunOut} from '@/lib/api';
+import {
+  downloadTextFile,
+  fetchAllRunObservations,
+  fetchAllRunReadings,
+  observationsToCsv,
+  readingsToCsv,
+} from '@/lib/runs/run-data';
 import {
   buildPortalCatalogue,
   firstYearWithRuns,
@@ -27,9 +36,26 @@ type CatalogueState =
   | {status: 'error'; message: string}
   | {status: 'ready'; catalogue: PortalCatalogue};
 
-export function DataPortalShell() {
+type DownloadState =
+  | {status: 'idle'}
+  | {status: 'busy'}
+  | {status: 'error'; message: string};
+
+export function DataPortalShell({
+  initialRunId = null,
+  canDownload = false,
+}: {
+  /** Run to open on load (from `/data?run=<id>`); ignored when it isn't in the catalogue. */
+  initialRunId?: number | null;
+  /**
+   * Whether the visitor is signed in (decided server-side by the page). The
+   * raw CSV download is only offered — and only runs — when this is true.
+   */
+  canDownload?: boolean;
+}) {
   const router = useRouter();
   const [state, setState] = useState<CatalogueState>({status: 'loading'});
+  const [download, setDownload] = useState<DownloadState>({status: 'idle'});
   // Draft filter values. Nothing loads until Submit copies the chosen run
   // into `activeRun` — changing a dropdown must not throw away the summary
   // the user is currently reading.
@@ -45,14 +71,31 @@ export function DataPortalShell() {
 
     void (async () => {
       try {
-        // upcoming=false: the portal is an archive of completed runs, and
-        // /runs defaults to the sign-up feed's "today or later" window.
+        // upcoming=false returns every published run. The catalogue then
+        // drops anything dated today (UTC) or later, so the filters stay
+        // an archive of completed runs.
         const runs = await apiFetch<RunOut[]>(`${RUNS.list}?upcoming=false`, {
           signal: abort.signal,
         });
         if (abort.signal.aborted) return;
         const catalogue = buildPortalCatalogue(runs);
         setState({status: 'ready', catalogue});
+
+        // Deep link: land on the requested run with its filters pre-set.
+        const preselected =
+          initialRunId != null
+            ? catalogue.runs.find((option) => option.id === initialRunId)
+            : undefined;
+        if (preselected) {
+          setHubId(preselected.hubId);
+          setYear(preselected.year);
+          setRunId(String(preselected.id));
+          setActiveRun(preselected);
+          setCollapsed(true);
+          setMobileFiltersOpen(false);
+          return;
+        }
+
         const firstHub = catalogue.hubs[0]?.id ?? '';
         setHubId(firstHub);
         setYear(firstHub ? firstYearWithRuns(catalogue, firstHub) : '');
@@ -69,7 +112,7 @@ export function DataPortalShell() {
     })();
 
     return () => abort.abort();
-  }, []);
+  }, [initialRunId]);
 
   const catalogue = state.status === 'ready' ? state.catalogue : null;
 
@@ -101,6 +144,7 @@ export function DataPortalShell() {
     const run = runOptions.find((option) => String(option.id) === runId);
     if (!run) return;
     setActiveRun(run);
+    setDownload({status: 'idle'});
     setCollapsed(true);
     setMobileFiltersOpen(false);
   }, [runOptions, runId]);
@@ -108,11 +152,36 @@ export function DataPortalShell() {
   function clearSelection() {
     setActiveRun(null);
     setRunId('');
+    setDownload({status: 'idle'});
     setCollapsed(false);
     setMobileFiltersOpen(true);
   }
 
+  const downloadRunData = useCallback(async () => {
+    // Guarded twice on purpose: the button is only rendered when signed in,
+    // and the handler refuses as well so nothing else can trigger it.
+    if (!canDownload || !activeRun || download.status === 'busy') return;
+    setDownload({status: 'busy'});
+    try {
+      const [readings, observations] = await Promise.all([
+        fetchAllRunReadings(activeRun.id),
+        fetchAllRunObservations(activeRun.id),
+      ]);
+      const prefix = `run-${activeRun.id}`;
+      downloadTextFile(`${prefix}-airbeam-readings.csv`, readingsToCsv(readings));
+      downloadTextFile(`${prefix}-observations.csv`, observationsToCsv(observations));
+      setDownload({status: 'idle'});
+    } catch (error) {
+      console.error('[data-portal] download failed', activeRun.id, error);
+      setDownload({
+        status: 'error',
+        message: isApiError(error) ? error.message : 'The data could not be downloaded.',
+      });
+    }
+  }, [canDownload, activeRun, download.status]);
+
   const canSubmit = Boolean(runId) && String(activeRun?.id ?? '') !== runId;
+  const showDownload = canDownload && activeRun !== null;
 
   const filterFields = (
     <form
@@ -212,6 +281,33 @@ export function DataPortalShell() {
         </p>
       )}
 
+      {showDownload ? (
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => void downloadRunData()}
+            disabled={download.status === 'busy'}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm font-semibold text-navy transition hover:border-orange/30 hover:bg-orange-50 disabled:cursor-wait disabled:text-navy/50"
+          >
+            {download.status === 'busy' ? (
+              <Loader2 size={15} className="animate-spin" aria-hidden />
+            ) : (
+              <Download size={15} aria-hidden />
+            )}
+            {download.status === 'busy' ? 'Preparing CSVs…' : 'Download data'}
+          </button>
+          {download.status === 'error' ? (
+            <p role="alert" className="text-xs leading-relaxed text-red-700">
+              {download.message}
+            </p>
+          ) : (
+            <p className="text-xs leading-relaxed text-navy/45">
+              Two CSV files: every AirBeam reading, and every observation.
+            </p>
+          )}
+        </div>
+      ) : null}
+
       {activeRun ? (
         <button
           type="button"
@@ -297,6 +393,22 @@ export function DataPortalShell() {
               >
                 <MapPin size={16} aria-hidden />
               </div>
+            ) : null}
+            {showDownload ? (
+              <button
+                type="button"
+                onClick={() => void downloadRunData()}
+                disabled={download.status === 'busy'}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-navy/10 text-navy/55 transition hover:border-orange/30 hover:bg-orange-50 hover:text-orange disabled:cursor-wait"
+                aria-label={download.status === 'busy' ? 'Preparing CSVs' : 'Download data'}
+                title={download.status === 'busy' ? 'Preparing CSVs…' : 'Download data'}
+              >
+                {download.status === 'busy' ? (
+                  <Loader2 size={17} className="animate-spin" aria-hidden />
+                ) : (
+                  <Download size={17} aria-hidden />
+                )}
+              </button>
             ) : null}
           </div>
         ) : (

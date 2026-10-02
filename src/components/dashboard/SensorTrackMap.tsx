@@ -4,6 +4,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import type {Map as LeafletMap} from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type {SensorReadingPoint} from '@/lib/api';
+import {addBasemap} from '@/lib/maps/basemap';
 
 type Props = {
   readings: SensorReadingPoint[];
@@ -65,11 +66,8 @@ export default function SensorTrackMap({readings, label, emptyLabel}: Props) {
         const map = L.map(container, {
           scrollWheelZoom: false,
           zoomControl: true,
-          attributionControl: false,
         });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          maxZoom: 20,
-        }).addTo(map);
+        addBasemap(L, map);
         L.polyline(track, {color: '#011343', weight: 3, opacity: 0.35}).addTo(map);
 
         points.forEach((reading, index) => {

@@ -52,7 +52,7 @@ export function ProjectCard({
           fill
           className="object-cover transition-transform duration-700 group-hover:scale-110"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-cyan-800/70 via-cyan-800/10 to-transparent" />
         <span
           className={cn(
             'absolute left-4 top-4 rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-eyebrow shadow-sm',
@@ -164,11 +164,11 @@ export function ActivationsSection({
   const locale = useLocale();
 
   return (
-    <Section tone="navy">
+    <Section tone="cyan">
       <div className="max-w-2xl">
-        <Eyebrow tone="orange">{t('activations')}</Eyebrow>
+        <Eyebrow tone="white">{t('activations')}</Eyebrow>
         <h2 className="display mt-4 text-3xl text-white md:text-5xl">{t('activationsTitle')}</h2>
-        <p className="mt-4 text-base leading-relaxed text-ink-soft">{t('activationsBody')}</p>
+        <p className="mt-4 text-base leading-relaxed text-white/85">{t('activationsBody')}</p>
       </div>
 
       <div className="mt-10 grid gap-4">
@@ -178,7 +178,7 @@ export function ActivationsSection({
             <motion.article
               key={activation.id}
               {...revealStagger(index)}
-              className="group grid overflow-hidden rounded-3xl bg-white/5 ring-1 ring-white/10 transition-colors hover:bg-white/10 md:grid-cols-[200px_1fr_auto] md:items-center"
+              className="group grid overflow-hidden rounded-3xl bg-white/15 ring-1 ring-white/25 transition-colors hover:bg-white/25 md:grid-cols-[200px_1fr_auto] md:items-center"
             >
               <Link
                 href={`/projects/${activation.projectSlug}`}
@@ -197,25 +197,25 @@ export function ActivationsSection({
                 ) : null}
               </Link>
               <div className="p-5 md:p-7">
-                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-orange">
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-white">
                   <span className="inline-flex items-center gap-1.5">
                     <CalendarDays size={14} aria-hidden />
                     {formatDate(activation.date, locale)}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-cyan">
+                  <span className="inline-flex items-center gap-1.5 text-white/85">
                     <MapPin size={14} aria-hidden />
                     {activation.location}
                   </span>
                 </div>
                 <Link href={`/projects/${activation.projectSlug}`}>
-                  <h3 className="mt-3 text-2xl font-medium text-white transition-colors group-hover:text-orange">
+                  <h3 className="mt-3 text-2xl font-medium text-white transition-colors group-hover:text-orange-50">
                     {activation.name}
                   </h3>
                 </Link>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{activation.summary}</p>
+                <p className="mt-2 text-sm leading-relaxed text-white/85">{activation.summary}</p>
                 {project ? (
-                  <p className="mt-3 text-xs text-white/45">
-                    {t('partOf')} <span className="font-bold text-white/75">{project.title}</span>
+                  <p className="mt-3 text-xs text-white/70">
+                    {t('partOf')} <span className="font-bold text-white">{project.title}</span>
                   </p>
                 ) : null}
               </div>

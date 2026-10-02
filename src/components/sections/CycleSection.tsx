@@ -65,7 +65,7 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
   const progress = (active + 1) / stages.length;
 
   return (
-    <section className="bg-navy">
+    <section className="bg-cyan">
       <div className="mx-auto max-w-6xl px-6 pb-24 pt-24 md:px-12 md:pb-32 lg:px-20">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-16 lg:gap-20">
           <div id="precision-advocacy-stages" className="order-2 md:order-1">
@@ -77,7 +77,7 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
                 }}
                 className="flex min-h-screen snap-center flex-col justify-center py-16 md:py-0"
               >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-navy-800">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cyan-600">
                   <Image
                     src={stage.image}
                     alt=""
@@ -94,14 +94,14 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
                   <span
                     className={cn(
                       'text-sm tabular-nums transition-colors duration-300',
-                      i === active ? 'text-orange' : 'text-cyan/70',
+                      i === active ? 'text-orange' : 'text-white/60',
                     )}
                   >
                     {String(stage.index).padStart(2, '0')}
                   </span>
                   <div>
                     <p className="text-lg font-medium text-white">{stage.name}</p>
-                    <p className="mt-3 text-base leading-relaxed text-ink-soft">
+                    <p className="mt-3 text-base leading-relaxed text-white/85">
                       {stage.detail}
                     </p>
                   </div>
@@ -113,7 +113,7 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
           <div className="order-1 md:order-2 md:sticky md:top-0 md:flex md:h-screen md:items-center md:self-start">
             <motion.div {...reveal} className="w-full">
               <div className="mb-6">
-                <Eyebrow tone="orange">{t('eyebrow')}</Eyebrow>
+                <Eyebrow tone="white">{t('eyebrow')}</Eyebrow>
                 <h2 className="display mt-3 text-3xl text-white md:text-4xl">
                   {t('title')}
                 </h2>
@@ -135,9 +135,9 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
                 cy={CENTER.y}
                 r={RADIUS}
                 fill="none"
-                stroke="#25A9E0"
-                strokeWidth={0.5}
-                opacity={0.4}
+                stroke="#FFFFFF"
+                strokeWidth={0.75}
+                opacity={0.45}
               />
               <circle
                 cx={CENTER.x}
@@ -159,7 +159,8 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
                 x={CENTER.x}
                 y={CENTER.y - 18}
                 textAnchor="middle"
-                className="fill-cyan text-[11px]"
+                className="fill-white text-[11px]"
+                opacity={0.85}
                 style={{ letterSpacing: '2px' }}
               >
                 {t('stage')}
@@ -176,7 +177,8 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
                 x={CENTER.x}
                 y={CENTER.y + 38}
                 textAnchor="middle"
-                className="fill-[#9FB3CE] text-xs"
+                className="fill-white text-xs"
+                opacity={0.75}
               >
                 {t('of', {total: stages.length})}
               </text>
@@ -202,19 +204,16 @@ export function CycleSection({ stages }: { stages: CycleStage[] }) {
                       cx={pos.x}
                       cy={pos.y}
                       r={isActive ? 21 : 19}
-                      fill={isActive ? '#F3722E' : '#0A2350'}
-                      stroke={isActive ? 'none' : '#25A9E0'}
-                      strokeWidth={0.5}
+                      fill={isActive ? '#F3722E' : '#1B87B5'}
+                      stroke={isActive ? 'none' : '#FFFFFF'}
+                      strokeWidth={0.75}
                       style={{ transition: 'r 300ms, fill 300ms' }}
                     />
                     <text
                       x={pos.x}
                       y={pos.y + 5}
                       textAnchor="middle"
-                      className={cn(
-                        'text-[13px] font-medium',
-                        isActive ? 'fill-white' : 'fill-cyan',
-                      )}
+                      className="fill-white text-[13px] font-medium"
                     >
                       {stage.index}
                     </text>

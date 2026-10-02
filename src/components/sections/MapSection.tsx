@@ -12,7 +12,7 @@ const HubMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[72vh] min-h-[520px] animate-pulse bg-[#e5e5e3]" />
+      <div className="h-[72vh] min-h-[520px] animate-pulse bg-cyan-100" />
     ),
   },
 );
@@ -29,13 +29,13 @@ export function MapSection({
   return (
     <section
       id="hubs"
-      className="border-t border-navy/10 bg-[#e5e5e3] py-20 md:py-28"
+      className="border-t border-cyan/20 bg-cyan-50 pt-20 md:pt-28"
     >
       <div className="mx-auto mb-10 flex max-w-6xl items-center justify-between gap-6 px-6 md:px-12 lg:px-20">
-        <Eyebrow tone="orange">{t('sectionEyebrow')}</Eyebrow>
+        <Eyebrow tone="cyan-dark">{t('sectionEyebrow')}</Eyebrow>
         <Link
           href="/hubs"
-          className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-navy/30 px-7 py-3 text-sm font-bold text-navy transition-colors hover:border-orange hover:text-orange"
+          className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-cyan px-7 py-3 text-sm font-bold text-cyan-700 transition-colors hover:border-orange hover:text-orange"
         >
           {t('seeAllHubs')}
           <ArrowRight size={16} className="ml-2" aria-hidden />
@@ -45,13 +45,19 @@ export function MapSection({
       <HubMap hubs={hubs} />
 
       <div className="mx-auto max-w-6xl px-6 md:px-12 lg:px-20">
-        <div className="mt-10 grid grid-cols-2 gap-y-8 border-t border-navy/10 pt-8 md:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-y-8 border-t border-cyan/20 pt-8 md:grid-cols-4">
           <Stat value={String(stats.live)} label={t('hubsLive')} tone="orange" />
           <Stat value={String(stats.countries)} label={t('countries')} tone="cyan" />
           <Stat value={String(stats.continents)} label={t('continents')} tone="orange" />
           <Stat value={String(stats.goal)} label={t('hubGoal')} tone="cyan" />
         </div>
       </div>
+
+      {/* Skyline strip from the original Cityzens site */}
+      <div
+        aria-hidden
+        className="mt-16 h-[110px] bg-[url('/brand/building-strip.svg')] bg-[length:auto_100%] bg-bottom bg-repeat-x md:mt-20 md:h-[150px]"
+      />
     </section>
   );
 }

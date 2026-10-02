@@ -34,6 +34,7 @@ export const USERS = {
 
 export const HUBS = {
   list: '/hubs',
+  impact: '/hubs/impact',
   networkSummary: '/hubs/network-summary',
   byId: (hubId: string) => `/hubs/${hubId}` as const,
   members: (hubId: string) => `/hubs/${hubId}/members` as const,

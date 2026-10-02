@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {LayerGroup, Map as LeafletMap} from 'leaflet';
 import {Hand} from 'lucide-react';
 import {cn} from '@/lib/utils';
+import {addBasemap} from '@/lib/maps/basemap';
 import 'leaflet/dist/leaflet.css';
 
 type Props = {
@@ -75,11 +76,7 @@ export default function RunRouteMap({coordinates, onChange, center, readOnly = f
           scrollWheelZoom: true,
           zoomControl: true,
         });
-        // Standard OpenStreetMap raster tiles — no account or API key.
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          maxZoom: 19,
-        }).addTo(map);
+        addBasemap(L, map);
         map.getContainer().style.cursor = readOnly ? 'grab' : 'crosshair';
         if (!readOnly) {
           map.on('click', (event) => {
