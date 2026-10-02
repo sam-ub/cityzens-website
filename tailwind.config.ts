@@ -14,11 +14,17 @@ const config: Config = {
           800: '#C2551D',
           900: '#7A4A30',
         },
-        // UrbanBetter — structure, data, science.
+        // UrbanBetter — the brand blue. Carries the public site.
         cyan: {
           DEFAULT: '#25A9E0',
           50: '#E9F7FD',
+          100: '#CFEBFA',
+          200: '#A8DAF3',
+          400: '#54BCE8',
+          500: '#25A9E0',
           600: '#1B87B5',
+          700: '#136B91',
+          800: '#0D4F6C',
         },
         // Ground. Text and the dark story bands.
         navy: {

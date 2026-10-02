@@ -42,15 +42,16 @@ export function resolveApiBase(): string {
  */
 export const ACCESS_TOKEN_COOKIE = 'cityzens-access-token';
 
-/** Used only by the refresh flow (not implemented yet — see note in auth.ts). */
+/**
+ * Read by `getAccessToken()` and the proxy to renew an expired access token
+ * via POST /auth/refresh — see the module note in src/lib/auth.ts.
+ */
 export const REFRESH_TOKEN_COOKIE = 'cityzens-refresh-token';
 
 /**
- * The backend's LoginResponse.user, JSON-stringified. There is no /users/me
- * endpoint, so this cookie — set once at login from the response body — is
- * the only source `getSession()` has for the signed-in user's name/role.
- * It goes stale if the user's role changes elsewhere until they log in
- * again; there's no way to refresh it without a /users/me endpoint.
+ * The backend's LoginResponse.user, JSON-stringified. Set at login from the
+ * response body and rewritten by `updateSessionUser()` after profile
+ * changes; `getSession()` reads the signed-in user's name/role from here.
  */
 export const SESSION_USER_COOKIE = 'cityzens-user';
 

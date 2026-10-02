@@ -98,7 +98,13 @@ export async function apiFetch<T = unknown>(
       method,
       headers,
       body: requestBody,
-      cache: typeof window === 'undefined' ? (rest.cache ?? 'no-store') : undefined,
+      // Next warns (and ignores `cache`) when both `cache` and
+      // `next.revalidate` are set, so a revalidating call leaves `cache`
+      // to Next; everything else stays uncached by default.
+      cache:
+        typeof window === 'undefined'
+          ? (rest.cache ?? (next?.revalidate !== undefined ? undefined : 'no-store'))
+          : undefined,
       next: typeof window === 'undefined' ? next : undefined,
       signal: ownAbort.signal,
     });

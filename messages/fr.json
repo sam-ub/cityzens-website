@@ -33,13 +33,41 @@
     "inbox": "Recevez la prochaine course dans votre boîte mail.",
     "emailPlaceholder": "nom@courriel.com",
     "signUp": "S'inscrire",
-    "copyright": "© {year} Cityzens · membre du réseau UrbanBetter"
+    "copyright": "© {year} Cityzens · membre du réseau UrbanBetter",
+    "explore": "Explorer",
+    "getInvolved": "S'impliquer",
+    "about": "À propos",
+    "emailLabel": "Adresse e-mail",
+    "links": {
+      "projects": "Projets",
+      "hubs": "Hubs",
+      "impact": "Notre impact",
+      "dataPortal": "Portail de données",
+      "becomeCityzen": "Devenir Cityzen",
+      "hostRun": "Organiser une course",
+      "hostHub": "Ouvrir un hub",
+      "howWeWork": "Notre méthode",
+      "impactReport": "Rapport d'impact"
+    }
   },
   "Hero": {
-    "eyebrow": "Mené depuis l'Afrique · santé urbaine · sciences citoyennes",
+    "eyebrow": "Mené par les jeunes · équipé de capteurs · ancré en Afrique",
+    "line1": "Parcours-la.",
+    "line2": "Mesure-la.",
+    "line3": "Change-la.",
+    "body": "Des jeunes qui mesurent l'air des rues où ils vivent.",
+    "nextRunPill": "Prochaine course : {name} · {date}",
+    "join": "Rejoindre",
     "joinNext": "Participer à la prochaine course",
+    "becomeCityzen": "Devenir Cityzen",
     "watchStory": "Découvrir notre histoire",
-    "showSlide": "Afficher : {title}"
+    "showSlide": "Afficher : {title}",
+    "pauseVideo": "Mettre la vidéo de fond en pause",
+    "playVideo": "Lire la vidéo de fond",
+    "statReadings": "mesures de qualité de l'air",
+    "statHubs": "hubs actifs",
+    "statCountries": "pays",
+    "statBriefs": "notes remises aux décideurs"
   },
   "Landing": {
     "impact": "Notre impact",
@@ -66,7 +94,16 @@
     "joinBody": "Courez avec un pôle près de chez vous, ou créez-en un là où il n'y en a pas encore.",
     "becomeCityzen": "Devenir cityzen",
     "hostRun": "Organiser une course",
-    "sponsors": "Nos sponsors"
+    "sponsors": "Nos sponsors",
+    "impactTitleOne": "Ce que les rues",
+    "impactTitleTwo": "ont permis.",
+    "impactStat": {
+      "readings": "mesures de qualité de l'air",
+      "youths": "jeunes mobilisés",
+      "runs": "courses",
+      "hubs": "hubs",
+      "countries": "pays"
+    }
   },
   "HubsPage": {
     "eyebrow": "Nos pôles",
@@ -103,12 +140,60 @@
     "activationsBody": "Des courses et marches de collecte issues des projets du réseau, menées par des jeunes, équipées de capteurs et ancrées dans les rues.",
     "partOf": "Dans le cadre de",
     "joinActivation": "Participer à la course",
-    "viewEvidence": "Voir les preuves"
+    "viewEvidence": "Voir les preuves",
+    "allRuns": "Voir toutes les courses",
+    "noRuns": "Aucune course n'a encore été publiée. Revenez bientôt.",
+    "runUpcoming": "À venir",
+    "runCompleted": "Terminée",
+    "dateTbc": "Date à confirmer"
+  },
+  "RunsPage": {
+    "eyebrow": "Courses et activations",
+    "title": "Chaque course. Chaque rue. Chaque mesure.",
+    "body": "Rejoignez une prochaine course équipée de capteurs dans votre ville, ou consultez les preuves des courses qui ont déjà parcouru les rues.",
+    "upcoming": "Courses à venir",
+    "past": "Courses passées",
+    "count": "{count, plural, =0 {Aucune course} one {# course} other {# courses}}",
+    "noUpcoming": "Aucune course ouverte pour le moment. Revenez bientôt ou suivez votre hub local.",
+    "noPast": "Aucune course terminée pour l'instant."
   },
   "ProjectsPage": {
     "eyebrow": "Nos projets",
     "title": "Des preuves en mouvement. Une action ciblée.",
-    "body": "Suivez chaque projet, de sa première question aux activations, résultats, campagnes publiques et échanges avec les décideurs."
+    "body": "Suivez chaque projet, de sa première question aux activations, résultats, campagnes publiques et échanges avec les décideurs.",
+    "titleOne": "Des preuves en mouvement.",
+    "titleTwo": "Une action ciblée.",
+    "glance": "En bref",
+    "glanceProjects": "projets",
+    "glanceLive": "en cours",
+    "glanceHubs": "hubs impliqués",
+    "glanceCountries": "pays",
+    "show": "Afficher",
+    "hub": "Hub",
+    "allHubs": "Tous les hubs",
+    "filterAll": "Tous les projets",
+    "gridTitle": {
+      "all": "Autres projets",
+      "live": "Projets en cours",
+      "upcoming": "Projets à venir",
+      "completed": "Projets terminés"
+    },
+    "count": "{count, plural, one {# projet} other {# projets}}",
+    "empty": "Aucun projet ne correspond encore à ces filtres.",
+    "liveLabel": "Projets en cours",
+    "happeningNow": "En ce moment · {count} en cours",
+    "prevLive": "Projet précédent",
+    "nextLive": "Projet suivant",
+    "follow": "Suivre le projet",
+    "cycleEyebrow": "Comment avance chaque projet",
+    "cycleTitleOne": "Un cycle.",
+    "cycleTitleTwo": "Sept étapes.",
+    "cycleCta": "Notre méthode",
+    "ctaTitleOne": "Une rue qui a",
+    "ctaTitleTwo": "besoin de preuves ?",
+    "ctaBody": "Lancez un projet dans votre ville. Nous vous aidons pour le parcours, les capteurs et le plaidoyer.",
+    "ctaHost": "Organiser une course",
+    "ctaJoin": "Devenir Cityzen"
   },
   "ProjectDetail": {
     "projectStatus": {
@@ -152,7 +237,39 @@
     "downloads": "Notes, médias et téléchargements.",
     "moveWithUs": "Faites bouger la prochaine rue avec nous.",
     "moveBody": "Participez à une activation Cityzens, collectez des preuves et contribuez à les transformer en action.",
-    "joinMovement": "Rejoindre le mouvement"
+    "joinMovement": "Rejoindre le mouvement",
+    "breadcrumb": "Fil d'Ariane",
+    "allProjects": "Projets",
+    "glance": "Le projet en bref",
+    "stagesProgress": "{current} / {total} étapes",
+    "onThisPage": "Sur cette page",
+    "nav": {
+      "overview": "Présentation",
+      "journey": "Parcours",
+      "evidence": "Preuves",
+      "gallery": "Galerie",
+      "partners": "Partenaires et ressources"
+    },
+    "whyOne": "Pourquoi ce projet.",
+    "whyTwo": "Pourquoi ici.",
+    "hub": "Hub",
+    "journeyOne": "D'une question",
+    "journeyTwo": "à l'action.",
+    "journeyPick": "Chaque étape reste visible, terminée, en cours ou à venir, pour que les partenaires voient tout le parcours. Choisissez une étape pour ouvrir son histoire.",
+    "prevStage": "Étape précédente",
+    "nextStage": "Étape suivante",
+    "streetsOne": "Des preuves venues",
+    "streetsTwo": "de la rue.",
+    "viewAll": "Voir les {count} photos",
+    "showFewer": "Voir moins",
+    "downloadsShort": "Notes et téléchargements",
+    "comingSoon": "Bientôt disponible",
+    "dataOne": "Explorez les données",
+    "dataTwo": "vous-même.",
+    "moveOne": "Faisons bouger",
+    "moveTwo": "la prochaine rue.",
+    "becomeCityzen": "Devenir Cityzen",
+    "backToProjects": "Retour aux projets"
   },
   "WhoWeAre": {
     "eyebrow": "Qui sommes-nous",
@@ -166,7 +283,12 @@
     "ariaLabel": "Cycle de plaidoyer de précision, étape {current} sur {total} : {name}",
     "stage": "ÉTAPE",
     "of": "sur {total}",
-    "learnMore": "En Savoir Plus sur le Modèle de Plaidoyer de Précision"
+    "learnMore": "En Savoir Plus sur le Modèle de Plaidoyer de Précision",
+    "titleOne": "Le cycle de",
+    "titleTwo": "plaidoyer de précision.",
+    "goTo": "Étape {index} : {name}",
+    "previous": "Étape précédente",
+    "next": "Étape suivante"
   },
   "Globe": {
     "sectionEyebrow": "Notre portée",
@@ -882,5 +1004,35 @@
     "accept": "Accepter l’invitation",
     "accepted": "Vous participez à la course.",
     "missingToken": "Le jeton manque dans ce lien d’invitation."
+  },
+  "Lived": {
+    "eyebrow": "Expérience vécue",
+    "titleOne": "Les rues,",
+    "titleTwo": "telles que nous les vivons.",
+    "body": "Voyez notre expérience à travers le regard de nos coureurs",
+    "cta": "Voir nos projets",
+    "capWalk": "Marche pour un air pur · Lagos",
+    "capSensor": "Responsable de course · capteur en main",
+    "capWarmUp": "Échauffement avant la marche",
+    "capTraders": "Échanges avec les commerçants",
+    "capVoice": "Avec ses mots",
+    "capKit": "Distribution des kits",
+    "capPlacard": "Pancarte · Marche pour un air pur, Lagos",
+    "quoteGutter": "Dirty dey kill. No dey cook beside gutter.",
+    "quoteStreets": "Concevez des rues pour les gens.",
+    "quotePollution": "La pollution tue. Agissez maintenant !",
+    "quoteSolutions": "Moins de pollution. Plus de solutions.",
+    "altPlacard": "Des Cityzens tenant une pancarte Dirty Dey Kill, No Dey Cook Beside Gutter",
+    "altDancing": "Un Cityzen qui danse vers la caméra pendant la marche",
+    "altSensor": "Une responsable de course montrant un capteur de qualité de l'air",
+    "altWarmUp": "Des Cityzens qui s'étirent sur des tapis avant le départ",
+    "altWater": "Une Cityzen qui boit de l'eau près d'un mur tagué",
+    "altStayAware": "Des Cityzens qui défilent avec des pancartes Stay Air Aware",
+    "altStreet": "Des Cityzens qui marchent dans une rue animée de Lagos",
+    "altTraders": "Des Cityzens qui parlent d'aménagement de rue avec des commerçants",
+    "altVoice": "Une jeune femme en t-shirt Run Lagos qui parle à la caméra",
+    "altCorner": "Un groupe de Cityzens avec des pancartes à un coin de rue",
+    "altKit": "Des bénévoles distribuant t-shirts et kits",
+    "altGroup": "Le groupe qui marche vers la caméra près d'un agent de circulation"
   }
 }

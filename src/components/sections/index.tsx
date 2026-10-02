@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Play } from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { anton } from '@/lib/fonts';
 import { revealStagger, useReducedMotion } from '@/lib/motion';
 import { Button, Eyebrow, Section } from '@/components/ui';
 import { hubSlug } from '@/data/hubs';
@@ -45,7 +46,7 @@ export function Hero({ beats }: { beats: HeroBeat[] }) {
   const beat = beats[active];
 
   return (
-    <section className="relative flex min-h-[92vh] items-center overflow-hidden bg-navy">
+    <section className="relative flex min-h-[92vh] items-center overflow-hidden bg-cyan">
       {beats.map((b, i) => (
         <div
           key={b.id}
@@ -85,9 +86,9 @@ export function Hero({ beats }: { beats: HeroBeat[] }) {
         </div>
       ))}
 
-      {/* Keeps the headline legible over any footage. */}
-      <div className="absolute inset-0 bg-navy/55" />
-      <div className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/30 to-transparent" />
+      {/* Keeps the headline legible over any footage without going dark. */}
+      <div className="absolute inset-0 bg-cyan/35" />
+      <div className="absolute inset-0 bg-gradient-to-r from-cyan-800/80 via-cyan-700/35 to-transparent" />
 
       <div className="relative mx-auto w-full max-w-6xl px-6 md:px-12 lg:px-20">
         <Eyebrow>{t('eyebrow')}</Eyebrow>
@@ -143,7 +144,7 @@ export function Hero({ beats }: { beats: HeroBeat[] }) {
         </h1>
         <motion.p
           key={beat.id}
-          className="mt-6 min-h-[4.5em] max-w-md text-base text-ink-soft"
+          className="mt-6 min-h-[4.5em] max-w-md text-base text-white/90"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
@@ -544,12 +545,12 @@ export function GoalSection({ live, goal }: { live: number; goal: number }) {
   const t = useTranslations('Landing');
   const pct = Math.round((live / goal) * 100);
   return (
-    <Section tone="navy">
-      <Eyebrow tone="orange">{t('goalEyebrow')}</Eyebrow>
+    <Section tone="cyan">
+      <Eyebrow tone="white">{t('goalEyebrow')}</Eyebrow>
       <h2 className="display mt-4 text-3xl text-white md:text-4xl">
         {t('goalTitle')}
       </h2>
-      <div className="mt-10 h-1.5 overflow-hidden rounded-full bg-navy-800">
+      <div className="mt-10 h-1.5 overflow-hidden rounded-full bg-white/25">
         <motion.div
           className="h-full rounded-full bg-orange"
           initial={{ width: 0 }}
@@ -558,7 +559,7 @@ export function GoalSection({ live, goal }: { live: number; goal: number }) {
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         />
       </div>
-      <div className="mt-3 flex justify-between text-xs text-ink-muted">
+      <div className="mt-3 flex justify-between text-xs text-white/80">
         <span>{t('liveToday', {count: live})}</span>
         <span>{t('byYear', {count: goal})}</span>
       </div>
@@ -572,40 +573,38 @@ export function JoinSection() {
   const t = useTranslations('Landing');
 
   return (
-    <section className="relative overflow-hidden px-6 py-28 text-center md:px-12 md:py-32">
+    <section className="relative overflow-hidden text-white">
       <Image
-        src="/hero/01-run.jpg"
+        src="/lived/group-walking.jpg"
         alt=""
         fill
+        sizes="100vw"
         className="object-cover"
-        priority={false}
       />
-      <div className="absolute inset-0 bg-orange/80" aria-hidden />
+      <div className="absolute inset-0 bg-orange/[0.86]" aria-hidden />
 
-      <div className="relative mx-auto max-w-2xl">
-        <h2 className="display text-4xl text-white md:text-5xl">
+      <div className="relative mx-auto max-w-3xl px-6 py-24 text-center md:py-28">
+        <h2 className={cn(anton.className, 'text-6xl uppercase leading-[0.92] text-[#140A04] md:text-[88px]')}>
           {t('joinTitleOne')}
           <br />
-          {t('joinTitleTwo')}
+          <span className="text-white">{t('joinTitleTwo')}</span>
         </h2>
-        <p className="mt-4 text-base text-orange-50 md:text-lg">
+        <p className="mt-5 text-lg font-semibold text-[#140A04] md:text-xl">
           {t('joinBody')}
         </p>
-        <div className="mt-12 flex flex-wrap justify-center gap-4">
-          <Button
+        <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
+          <Link
             href="/register"
-            variant="ghost-dark"
-            className="min-h-14 bg-navy px-10 py-4 text-base font-bold text-white hover:bg-navy-800"
+            className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#140A04] px-10 text-base font-extrabold text-white transition-colors hover:bg-navy md:text-lg"
           >
             {t('becomeCityzen')}
-          </Button>
-          <Button
+          </Link>
+          <Link
             href="/register?intent=host"
-            variant="on-orange"
-            className="min-h-14 px-10 py-4 text-base font-bold"
+            className="inline-flex min-h-14 items-center justify-center rounded-full bg-white px-10 text-base font-extrabold text-[#140A04] transition-colors hover:bg-orange-50 md:text-lg"
           >
             {t('hostRun')}
-          </Button>
+          </Link>
         </div>
       </div>
     </section>

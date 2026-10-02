@@ -33,13 +33,41 @@
     "inbox": "Get the next run in your inbox.",
     "emailPlaceholder": "name@email.com",
     "signUp": "Sign up",
-    "copyright": "© {year} Cityzens · part of the UrbanBetter network"
+    "copyright": "© {year} Cityzens · part of the UrbanBetter network",
+    "explore": "Explore",
+    "getInvolved": "Get involved",
+    "about": "About",
+    "emailLabel": "Email address",
+    "links": {
+      "projects": "Projects",
+      "hubs": "Hubs",
+      "impact": "Our impact",
+      "dataPortal": "Data portal",
+      "becomeCityzen": "Become a Cityzen",
+      "hostRun": "Host a run",
+      "hostHub": "Host a hub",
+      "howWeWork": "How we work",
+      "impactReport": "Impact report"
+    }
   },
   "Hero": {
-    "eyebrow": "Africa-led · urban health · citizen science",
+    "eyebrow": "Youth-led · sensor-equipped · Africa-rooted",
+    "line1": "Run it.",
+    "line2": "Measure it.",
+    "line3": "Change it.",
+    "body": "Young people measuring the air on the streets they live on.",
+    "nextRunPill": "Next run: {name} · {date}",
+    "join": "Join",
     "joinNext": "Join the next run",
+    "becomeCityzen": "Become a Cityzen",
     "watchStory": "Watch our story",
-    "showSlide": "Show: {title}"
+    "showSlide": "Show: {title}",
+    "pauseVideo": "Pause background video",
+    "playVideo": "Play background video",
+    "statReadings": "air-quality readings",
+    "statHubs": "hubs live",
+    "statCountries": "countries",
+    "statBriefs": "briefs to decision-makers"
   },
   "Landing": {
     "impact": "Our Impact",
@@ -66,7 +94,16 @@
     "joinBody": "Run with a hub near you, or start one where there isn't one yet.",
     "becomeCityzen": "Become a cityzen",
     "hostRun": "Host a run",
-    "sponsors": "Our sponsors"
+    "sponsors": "Our sponsors",
+    "impactTitleOne": "What the streets",
+    "impactTitleTwo": "have added up to.",
+    "impactStat": {
+      "readings": "air quality readings",
+      "youths": "youths mobilised",
+      "runs": "runs",
+      "hubs": "hubs",
+      "countries": "countries"
+    }
   },
   "HubsPage": {
     "eyebrow": "Our hubs",
@@ -103,12 +140,60 @@
     "activationsBody": "Named runs and data walks from projects across the network — youth-led, sensor-equipped and rooted in local streets.",
     "partOf": "Part of",
     "joinActivation": "Join this run",
-    "viewEvidence": "View evidence"
+    "viewEvidence": "View evidence",
+    "allRuns": "See all runs",
+    "noRuns": "No runs have been published yet. Check back soon.",
+    "runUpcoming": "Upcoming",
+    "runCompleted": "Completed",
+    "dateTbc": "Date TBC"
+  },
+  "RunsPage": {
+    "eyebrow": "Runs & activations",
+    "title": "Every run. Every street. Every reading.",
+    "body": "Join an upcoming sensor run in your city, or open the evidence from runs that have already moved through the streets.",
+    "upcoming": "Upcoming runs",
+    "past": "Past runs",
+    "count": "{count, plural, =0 {No runs} one {# run} other {# runs}}",
+    "noUpcoming": "No upcoming runs are open right now. Check back soon or follow your local hub.",
+    "noPast": "No completed runs yet."
   },
   "ProjectsPage": {
     "eyebrow": "Our projects",
     "title": "Evidence in motion. Action with a destination.",
-    "body": "Follow each project from its first question to field activations, findings, public campaigns and conversations with decision-makers."
+    "body": "Follow each project from its first question to field activations, findings, public campaigns and conversations with decision-makers.",
+    "titleOne": "Evidence in motion.",
+    "titleTwo": "Action with a destination.",
+    "glance": "At a glance",
+    "glanceProjects": "projects",
+    "glanceLive": "live now",
+    "glanceHubs": "hubs involved",
+    "glanceCountries": "countries",
+    "show": "Show",
+    "hub": "Hub",
+    "allHubs": "All hubs",
+    "filterAll": "All projects",
+    "gridTitle": {
+      "all": "More projects",
+      "live": "Live projects",
+      "upcoming": "Upcoming projects",
+      "completed": "Completed projects"
+    },
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "empty": "No projects match these filters yet.",
+    "liveLabel": "Live projects",
+    "happeningNow": "Happening now · {count} live",
+    "prevLive": "Previous live project",
+    "nextLive": "Next live project",
+    "follow": "Follow the project",
+    "cycleEyebrow": "How every project moves",
+    "cycleTitleOne": "One cycle.",
+    "cycleTitleTwo": "Seven stages.",
+    "cycleCta": "See how we work",
+    "ctaTitleOne": "Got a street that",
+    "ctaTitleTwo": "needs evidence?",
+    "ctaBody": "Bring a project to your city. We'll help with the route, the sensors and the ask.",
+    "ctaHost": "Host a run",
+    "ctaJoin": "Become a Cityzen"
   },
   "ProjectDetail": {
     "projectStatus": {
@@ -152,7 +237,39 @@
     "downloads": "Briefs, media and downloads.",
     "moveWithUs": "Move the next street with us.",
     "moveBody": "Join a Cityzens activation, collect evidence and help carry it into action.",
-    "joinMovement": "Join the movement"
+    "joinMovement": "Join the movement",
+    "breadcrumb": "Breadcrumb",
+    "allProjects": "Projects",
+    "glance": "Project at a glance",
+    "stagesProgress": "{current} / {total} stages",
+    "onThisPage": "On this page",
+    "nav": {
+      "overview": "Overview",
+      "journey": "Journey",
+      "evidence": "Evidence",
+      "gallery": "Gallery",
+      "partners": "Partners & resources"
+    },
+    "whyOne": "Why this project.",
+    "whyTwo": "Why here.",
+    "hub": "Hub",
+    "journeyOne": "From a question",
+    "journeyTwo": "to action.",
+    "journeyPick": "Every stage stays visible, done, live and next, so partners can see the whole route. Pick a stage to open its story.",
+    "prevStage": "Previous stage",
+    "nextStage": "Next stage",
+    "streetsOne": "Evidence from",
+    "streetsTwo": "the streets.",
+    "viewAll": "View all {count} photos",
+    "showFewer": "Show fewer",
+    "downloadsShort": "Briefs & downloads",
+    "comingSoon": "Coming soon",
+    "dataOne": "Explore the data",
+    "dataTwo": "yourself.",
+    "moveOne": "Move the next",
+    "moveTwo": "street with us.",
+    "becomeCityzen": "Become a Cityzen",
+    "backToProjects": "Back to all projects"
   },
   "WhoWeAre": {
     "eyebrow": "Who we are",
@@ -166,7 +283,12 @@
     "ariaLabel": "Precision advocacy cycle, stage {current} of {total}: {name}",
     "stage": "STAGE",
     "of": "of {total}",
-    "learnMore": "Learn More About the Precision Advocacy Model"
+    "learnMore": "Learn More About the Precision Advocacy Model",
+    "titleOne": "The Precision",
+    "titleTwo": "Advocacy Cycle.",
+    "goTo": "Stage {index}: {name}",
+    "previous": "Previous stage",
+    "next": "Next stage"
   },
   "Globe": {
     "sectionEyebrow": "Our reach",
@@ -984,5 +1106,35 @@
     "accept": "Accept invitation",
     "accepted": "You’re joining the run.",
     "missingToken": "This invitation link is missing its token."
+  },
+  "Lived": {
+    "eyebrow": "Lived experience",
+    "titleOne": "The streets,",
+    "titleTwo": "as we live them.",
+    "body": "View our experience from the lens of our runners",
+    "cta": "See our projects",
+    "capWalk": "Clean Air walk · Lagos",
+    "capSensor": "Run leader · sensor in hand",
+    "capWarmUp": "Warm-up before the walk",
+    "capTraders": "Talking to traders",
+    "capVoice": "In her words",
+    "capKit": "Kit handout",
+    "capPlacard": "Placard · Clean Air walk, Lagos",
+    "quoteGutter": "Dirty dey kill. No dey cook beside gutter.",
+    "quoteStreets": "Design streets for people.",
+    "quotePollution": "Pollution kills. Action now!",
+    "quoteSolutions": "Less air pollution. More solutions.",
+    "altPlacard": "Cityzens holding a placard reading Dirty Dey Kill, No Dey Cook Beside Gutter",
+    "altDancing": "A Cityzen dancing towards the camera during the walk",
+    "altSensor": "A run leader holding up an air-quality sensor",
+    "altWarmUp": "Cityzens stretching on mats before setting off",
+    "altWater": "A Cityzen drinking water beside a graffiti wall",
+    "altStayAware": "Cityzens marching with Stay Air Aware placards",
+    "altStreet": "Cityzens walking down a busy Lagos street",
+    "altTraders": "Cityzens talking with local traders about street design",
+    "altVoice": "A young woman in a Run Lagos t-shirt speaking to camera",
+    "altCorner": "A crowd of Cityzens with placards on a street corner",
+    "altKit": "Volunteers handing out t-shirts and kits",
+    "altGroup": "The group walking towards the camera past a traffic officer"
   }
 }

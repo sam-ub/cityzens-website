@@ -35,23 +35,23 @@ export default async function HubDetailPage({
     <>
       <Nav />
       <main>
-        <section className="relative min-h-[50vh] overflow-hidden bg-navy">
+        <section className="relative min-h-[50vh] overflow-hidden bg-cyan">
           <Image
             src={hub.image}
             alt=""
             fill
             priority
-            className="object-cover opacity-55"
+            className="object-cover opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/70 to-navy/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-cyan-800/90 via-cyan-700/55 to-cyan/25" />
           <div className="relative mx-auto flex min-h-[50vh] max-w-6xl flex-col justify-end px-6 pb-14 pt-28 md:px-12 lg:px-20">
             <Link
               href="/hubs"
-              className="mb-6 w-fit text-sm text-ink-soft transition-colors hover:text-white"
+              className="mb-6 w-fit text-sm text-white/85 transition-colors hover:text-white"
             >
               {t('back')}
             </Link>
-            <Eyebrow tone="orange">{location || t('hub')}</Eyebrow>
+            <Eyebrow tone="white">{location || t('hub')}</Eyebrow>
             <h1 className="display mt-3 text-4xl text-white md:text-6xl">
               {hub.name}
             </h1>

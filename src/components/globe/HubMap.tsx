@@ -1,49 +1,23 @@
 'use client';
 
 import {useEffect, useRef} from 'react';
-import * as maplibregl from 'maplibre-gl';
-import type {Map as MapLibreMap, Marker} from 'maplibre-gl';
+import L from 'leaflet';
+import type {Map as LeafletMap, Marker} from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import {useRouter} from '@/i18n/navigation';
 import {hubSlug} from '@/data/hubs';
 import type {Hub} from '@/data/types';
+import {addBasemap} from '@/lib/maps/basemap';
 
-const MAP_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    'carto-light': {
-      type: 'raster',
-      tiles: [
-        'https://a.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png',
-        'https://b.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png',
-        'https://c.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png',
-      ],
-      tileSize: 256,
-      attribution:
-        '&copy; OpenStreetMap contributors &copy; CARTO',
-    },
-  },
-  layers: [
-    {
-      id: 'map-background',
-      type: 'background',
-      paint: {
-        'background-color': '#e5e5e3',
-      },
-    },
-    {
-      id: 'carto-light',
-      type: 'raster',
-      source: 'carto-light',
-      paint: {
-        'raster-opacity': 0.78,
-        'raster-saturation': -1,
-        'raster-contrast': 0.08,
-        'raster-brightness-min': 0.3,
-        'raster-brightness-max': 0.96,
-      },
-    },
-  ],
+/** Used only when no live hub has coordinates to frame. */
+const FALLBACK_VIEW: {center: [number, number]; zoom: number} = {
+  center: [6, 28],
+  zoom: 2,
 };
+/** Keeps a single-hub network from framing one city at street level. */
+const MAX_FIT_ZOOM = 5;
+const FIT_PADDING: [number, number] = [64, 64];
+const PIN_SIZE = 28;
 
 const LABEL_POSITIONS: Partial<Record<string, 'left' | 'right'>> = {
   'cape-town': 'left',
@@ -68,7 +42,7 @@ function createHubMarker(
   const label = document.createElement('div');
   const labelPosition = LABEL_POSITIONS[hub.id];
   label.className = [
-    'pointer-events-none absolute z-10 whitespace-nowrap rounded-full border border-white/20 bg-navy/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg backdrop-blur-sm',
+    'pointer-events-none absolute z-10 whitespace-nowrap rounded-full border border-white/30 bg-cyan-700/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg backdrop-blur-sm',
     labelPosition === 'left'
       ? 'right-[calc(100%+0.65rem)] top-1/2 -translate-y-1/2'
       : labelPosition === 'right'
@@ -106,45 +80,65 @@ function createHubMarker(
 
 export function HubMap({hubs}: {hubs: Hub[]}) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MapLibreMap | null>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: MAP_STYLE,
-      center: [28, 6],
-      zoom: 1.55,
-      pitch: 55,
-      bearing: -6,
-      minZoom: 0.75,
-      maxZoom: 6,
-      renderWorldCopies: false,
-      attributionControl: false,
-      interactive: false,
+    // An overview, not a tool: the pins are the only thing to interact with,
+    // so every pan/zoom gesture is off and the view is framed to the network.
+    const map = L.map(container, {
+      center: FALLBACK_VIEW.center,
+      zoom: FALLBACK_VIEW.zoom,
+      zoomControl: false,
+      dragging: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      touchZoom: false,
+      boxZoom: false,
+      keyboard: false,
     });
     mapRef.current = map;
+    // noWrap: one copy of the world, so a hub never appears twice.
+    addBasemap(L, map, {noWrap: true});
 
-    map.addControl(new maplibregl.AttributionControl({compact: true}));
-
+    const live = hubs.filter((hub) => hub.status === 'live');
     const onSelect = (hub: Hub) => {
       router.push(`/hubs/${hubSlug(hub.id)}`);
     };
 
-    const markers: Marker[] = hubs
-      .filter((hub) => hub.status === 'live')
-      .map((hub) =>
-        new maplibregl.Marker({
-          element: createHubMarker(hub, onSelect),
-          anchor: 'bottom',
-        })
-          .setLngLat([hub.lng, hub.lat])
-          .addTo(map),
-      );
+    const markers: Marker[] = live.map((hub) =>
+      L.marker([hub.lat, hub.lng], {
+        icon: L.divIcon({
+          // Overriding className drops Leaflet's default white `leaflet-div-icon` box.
+          className: 'cz-hub-pin',
+          html: createHubMarker(hub, onSelect),
+          iconSize: [PIN_SIZE, PIN_SIZE],
+          iconAnchor: [PIN_SIZE / 2, PIN_SIZE],
+        }),
+        keyboard: false,
+      }).addTo(map),
+    );
+
+    const bounds = L.latLngBounds(live.map((hub) => [hub.lat, hub.lng]));
+    // Leaflet measures the container on creation, which in Next.js happens
+    // before the section has settled its height — reframe once it has, and
+    // again whenever it changes.
+    const frame = () => {
+      map.invalidateSize();
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, {padding: FIT_PADDING, maxZoom: MAX_FIT_ZOOM});
+      }
+    };
+    const raf = requestAnimationFrame(frame);
+    const observer = new ResizeObserver(frame);
+    observer.observe(container);
 
     return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
       markers.forEach((marker) => marker.remove());
       map.remove();
       mapRef.current = null;
@@ -153,7 +147,14 @@ export function HubMap({hubs}: {hubs: Hub[]}) {
 
   return (
     <div className="relative h-[72vh] min-h-[520px] w-full overflow-hidden bg-[#e5e5e3]">
-      <div ref={containerRef} className="absolute inset-0" />
+      {/* OpenStreetMap's standard tiles carry more colour and labelling than
+          this section's palette; desaturating the tile pane keeps the orange
+          and cyan hub pins dominant. */}
+      <style>{`
+        .cz-hub-map .leaflet-container { background: #e5e5e3; }
+        .cz-hub-map .leaflet-tile-pane { filter: saturate(.3) brightness(1.06); }
+      `}</style>
+      <div ref={containerRef} className="cz-hub-map absolute inset-0" />
       <p className="sr-only">
         {hubs
           .filter((hub) => hub.status === 'live')

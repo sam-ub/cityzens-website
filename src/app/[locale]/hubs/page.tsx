@@ -24,17 +24,17 @@ export default async function HubsPage({
     <>
       <Nav />
       <main>
-        <section className="bg-navy px-6 pb-16 pt-28 md:px-12 md:pt-32 lg:px-20">
+        <section className="bg-cyan px-6 pb-16 pt-28 md:px-12 md:pt-32 lg:px-20">
           <div className="mx-auto max-w-6xl">
-            <Eyebrow tone="orange">{t('eyebrow')}</Eyebrow>
+            <Eyebrow tone="white">{t('eyebrow')}</Eyebrow>
             <h1 className="display mt-4 text-3xl text-white md:text-5xl">
               {t('title')}
             </h1>
-            <p className="mt-4 max-w-2xl text-base text-ink-soft">{t('body')}</p>
+            <p className="mt-4 max-w-2xl text-base text-white/90">{t('body')}</p>
           </div>
         </section>
 
-        <Section tone="cream">
+        <Section tone="cyan-soft">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {hubs.map((hub) => {
               const location = [hub.city, hub.country].filter(Boolean).join(', ');
@@ -61,7 +61,7 @@ export default async function HubsPage({
                   {location ? (
                     <p className="mt-1 text-sm text-navy/55">{location}</p>
                   ) : null}
-                  <p className="mt-2 text-sm text-orange-900">{hub.summary}</p>
+                  <p className="mt-2 text-sm text-navy/65">{hub.summary}</p>
                 </Link>
               );
             })}

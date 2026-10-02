@@ -5,7 +5,8 @@
  * There is no hubs endpoint yet, so hubs are derived from `runs.city` —
  * matching how the backend links a run to a hub (`runs.city` -> `hubs.hub_city`).
  * Runs with no city or no date still get an option rather than silently
- * disappearing from the catalogue.
+ * disappearing from the catalogue. Runs dated today (UTC) or later are
+ * upcoming sign-ups, not archive data, so they are left out of the filters.
  */
 import type {RunOut} from '@/lib/api';
 
@@ -51,6 +52,11 @@ function formatDateLabel(date: string | null): string {
   });
 }
 
+/** Same clock the backend uses for its `upcoming` filter (UTC calendar day). */
+function todayUtcIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 function toRunOption(run: RunOut): PortalRunOption {
   const city = run.city?.trim() ?? '';
   const dateLabel = formatDateLabel(run.date);
@@ -65,10 +71,12 @@ function toRunOption(run: RunOut): PortalRunOption {
 }
 
 export function buildPortalCatalogue(runs: RunOut[]): PortalCatalogue {
+  const today = todayUtcIso();
+  const completed = runs.filter((run) => !(run.date && run.date >= today));
   const hubLabels = new Map<string, string>();
   const years = new Set<string>();
 
-  const options = runs.map((run) => {
+  const options = completed.map((run) => {
     const option = toRunOption(run);
     if (!hubLabels.has(option.hubId)) {
       hubLabels.set(

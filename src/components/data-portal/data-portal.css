@@ -232,6 +232,14 @@
   background: var(--bg) !important;
 }
 
+/* OpenStreetMap's standard tiles are far busier than the pale basemap this
+   dashboard was drawn against. Desaturating the tile pane (and only the tile
+   pane — routes, markers and popups live in their own panes) keeps the AQI
+   colours legible on top. */
+.data-portal .leaflet-tile-pane {
+  filter: saturate(0.3) brightness(1.08);
+}
+
 /* ---- Map category filter (left overlay) ---- */
 .data-portal .map-filter {
   position: absolute;

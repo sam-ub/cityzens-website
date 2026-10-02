@@ -7,13 +7,9 @@ import type {
   Marker,
   MarkerClusterGroup,
 } from 'leaflet';
-import {apiFetch, RUNS} from '@/lib/api';
-import type {
-  ObservationOut,
-  RunObservationsOut,
-  RunReadingsOut,
-  SessionReadingsOut,
-} from '@/lib/api';
+import type {ObservationOut, SessionReadingsOut} from '@/lib/api';
+import {addBasemap} from '@/lib/maps/basemap';
+import {fetchAllRunObservations, fetchAllRunReadings} from '@/lib/runs/run-data';
 
 type AqiBand = {
   min: number;
@@ -40,9 +36,9 @@ type Session = {
   pts: Array<{t: number; lat: number; lon: number; pm: number}>;
   track: Array<[number, number]>;
   dist: number;
-  /** Points actually plotted, after sampling. */
+  /** Points plotted: every reading with a usable position and PM2.5 value. */
   count: number;
-  /** Readings the sensor recorded, before sampling. */
+  /** Readings the sensor recorded, including ones without a usable position. */
   total: number;
   id?: string;
 };
@@ -106,13 +102,6 @@ const TOOLTIP_MATCH_MS = 60_000;
 /** Where the map rests before a run is submitted — the whole hub network in frame. */
 const IDLE_VIEW: {center: LatLngTuple; zoom: number} = {center: [2, 18], zoom: 3};
 const RUN_FLY_SECONDS = 1.5;
-/**
- * Per sensor, not per run: a run can carry 11 AirBeams and 23k readings, and
- * a shared page would leave most sensors empty. Sampling each session keeps
- * every sensor on the chart at a payload the browser can plot.
- */
-const READINGS_PER_SENSOR = 750;
-const OBSERVATIONS_LIMIT = 2000;
 /** Spotteron stores media as a bare path; this is the CDN prefix that serves it. */
 const SPOTTERON_MEDIA_BASE = 'https://dl.spotteron.com/m/s/';
 
@@ -507,14 +496,17 @@ export async function initDataPortal(
   resetMapContainer(mapEl);
   if (signal?.aborted) return noop;
 
-  const map: LeafletMap = L.map(mapEl, {zoomControl: true, scrollWheelZoom: true});
-  // CARTO Positron: keyless raster tiles, and pale enough that the AQI route
-  // colours and observation markers stay the brightest thing on the map.
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
-    maxZoom: 20,
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-  }).addTo(map);
+  // preferCanvas: every reading is drawn as its own circle marker, and a run
+  // can carry tens of thousands of them. One canvas layer stays responsive
+  // where an SVG node per reading does not.
+  const map: LeafletMap = L.map(mapEl, {
+    zoomControl: true,
+    scrollWheelZoom: true,
+    preferCanvas: true,
+  });
+  // The tile pane is desaturated in data-portal.css so the AQI route colours
+  // and observation markers stay the brightest thing on the map.
+  addBasemap(L, map);
   map.setView(IDLE_VIEW.center, IDLE_VIEW.zoom);
 
   let mapRemoved = false;
@@ -1333,10 +1325,9 @@ export async function initDataPortal(
     let stage = 'startup';
     try {
       stage = 'fetch air quality readings';
-      const payload = await apiFetch<RunReadingsOut>(
-        `${RUNS.readings(runId)}?per_session=${READINGS_PER_SENSOR}`,
-        {signal}
-      );
+      // Every reading from every AirBeam, paged to completion — the chart,
+      // route and KPIs are computed from the full record, not a sample.
+      const payload = await fetchAllRunReadings(runId, {signal});
       if (signal?.aborted || mapRemoved) return [];
 
       stage = 'parse sensor sessions';
@@ -1375,10 +1366,7 @@ export async function initDataPortal(
     let stage = 'startup';
     try {
       stage = 'fetch observations';
-      const payload = await apiFetch<RunObservationsOut>(
-        `${RUNS.observations(runId)}?limit=${OBSERVATIONS_LIMIT}`,
-        {signal}
-      );
+      const payload = await fetchAllRunObservations(runId, {signal});
       if (signal?.aborted || mapRemoved) return [];
 
       stage = 'parse observations';

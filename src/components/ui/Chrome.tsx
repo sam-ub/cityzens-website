@@ -8,6 +8,7 @@ import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import { hubsAlphabetical, hubSlug } from '@/data/hubs';
 import { cn } from '@/lib/utils';
+import { anton } from '@/lib/fonts';
 import { Button } from '@/components/ui';
 
 const NAV_LINKS = [
@@ -44,7 +45,7 @@ export function LanguageSwitcher({
         className={cn(
           'rounded-full px-3 py-2 text-sm',
           tone === 'dark'
-            ? 'border border-white/30 bg-navy text-white'
+            ? 'border border-white/40 bg-cyan-600 text-white'
             : 'border border-navy/10 bg-white text-navy',
           compact && 'w-full'
         )}
@@ -89,7 +90,7 @@ function HubsDropdown({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center gap-1 text-sm text-ink-soft transition-colors hover:text-white"
+        className="inline-flex items-center gap-1 text-sm text-white/85 transition-colors hover:text-white"
       >
         {t('hubs')}
         <ChevronDown
@@ -101,7 +102,7 @@ function HubsDropdown({
       {open ? (
         <div
           role="menu"
-          className="absolute left-0 top-full z-50 mt-3 max-h-80 w-56 overflow-y-auto rounded-xl border border-white/10 bg-navy py-2 shadow-xl"
+          className="absolute left-0 top-full z-50 mt-3 max-h-80 w-56 overflow-y-auto rounded-xl border border-navy/10 bg-white py-2 shadow-xl"
         >
           <Link
             href="/hubs"
@@ -110,11 +111,11 @@ function HubsDropdown({
               setOpen(false);
               onNavigate?.();
             }}
-            className="block px-4 py-2 text-sm font-medium text-orange hover:bg-white/5"
+            className="block px-4 py-2 text-sm font-medium text-orange-800 hover:bg-cyan-50"
           >
             {t('allHubs')}
           </Link>
-          <div className="my-1 border-t border-white/10" />
+          <div className="my-1 border-t border-navy/10" />
           {hubsAlphabetical.map((hub) => (
             <Link
               key={hub.id}
@@ -124,7 +125,7 @@ function HubsDropdown({
                 setOpen(false);
                 onNavigate?.();
               }}
-              className="block px-4 py-2 text-sm text-ink-soft transition-colors hover:bg-white/5 hover:text-white"
+              className="block px-4 py-2 text-sm text-navy/70 transition-colors hover:bg-cyan-50 hover:text-navy"
             >
               {hub.name}
             </Link>
@@ -156,7 +157,7 @@ export function Nav() {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-colors duration-300',
-        solid || open ? 'bg-navy/95 backdrop-blur' : 'bg-transparent',
+        solid || open ? 'bg-cyan/95 backdrop-blur' : 'bg-transparent',
       )}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-8 lg:px-12">
@@ -180,12 +181,12 @@ export function Nav() {
               {link.href ? (
                 <Link
                   href={link.href}
-                  className="whitespace-nowrap text-sm text-ink-soft transition-colors hover:text-white"
+                  className="whitespace-nowrap text-sm text-white/85 transition-colors hover:text-white"
                 >
                   {t(link.key)}
                 </Link>
               ) : (
-                <span className="cursor-default whitespace-nowrap text-sm text-ink-soft">
+                <span className="cursor-default whitespace-nowrap text-sm text-white/60">
                   {t(link.key)}
                 </span>
               )}
@@ -198,7 +199,7 @@ export function Nav() {
           <Button href="/register" className="px-5 py-2 text-sm">
             {t('register')}
           </Button>
-          <Link href="/login" className="whitespace-nowrap text-sm text-ink-soft hover:text-white">
+          <Link href="/login" className="whitespace-nowrap text-sm text-white/85 hover:text-white">
             {t('login')}
           </Link>
         </div>
@@ -213,13 +214,13 @@ export function Nav() {
       </nav>
 
       {open && (
-        <div className="max-h-[80vh] overflow-y-auto border-t border-navy-600 bg-navy px-6 py-6 lg:hidden">
+        <div className="max-h-[80vh] overflow-y-auto border-t border-white/25 bg-cyan px-6 py-6 lg:hidden">
           <ul className="space-y-1">
             <li>
               <button
                 type="button"
                 onClick={() => setHubsOpen((value) => !value)}
-                className="flex w-full items-center justify-between py-2 text-base text-ink-soft"
+                className="flex w-full items-center justify-between py-2 text-base text-white/90"
               >
                 {t('hubs')}
                 <ChevronDown
@@ -228,12 +229,12 @@ export function Nav() {
                 />
               </button>
               {hubsOpen ? (
-                <ul className="mb-2 space-y-1 border-l border-white/10 pl-4">
+                <ul className="mb-2 space-y-1 border-l border-white/25 pl-4">
                   <li>
                     <Link
                       href="/hubs"
                       onClick={() => setOpen(false)}
-                      className="block py-1.5 text-sm font-medium text-orange"
+                      className="block py-1.5 text-sm font-bold text-white"
                     >
                       {t('allHubs')}
                     </Link>
@@ -243,7 +244,7 @@ export function Nav() {
                       <Link
                         href={`/hubs/${hubSlug(hub.id)}`}
                         onClick={() => setOpen(false)}
-                        className="block py-1.5 text-sm text-ink-soft"
+                        className="block py-1.5 text-sm text-white/85"
                       >
                         {hub.name}
                       </Link>
@@ -258,12 +259,12 @@ export function Nav() {
                   <Link
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="block py-2 text-base text-ink-soft"
+                    className="block py-2 text-base text-white/90"
                   >
                     {t(link.key)}
                   </Link>
                 ) : (
-                  <span className="block py-2 text-base text-ink-soft">
+                  <span className="block py-2 text-base text-white/60">
                     {t(link.key)}
                   </span>
                 )}
@@ -287,54 +288,105 @@ export function Nav() {
   );
 }
 
+const FOOTER_COLUMNS: { key: 'explore' | 'getInvolved' | 'about'; links: { href: string; key: string }[] }[] = [
+  {
+    key: 'explore',
+    links: [
+      { href: '/projects', key: 'projects' },
+      { href: '/hubs', key: 'hubs' },
+      { href: '/#impact', key: 'impact' },
+      { href: '/data', key: 'dataPortal' },
+    ],
+  },
+  {
+    key: 'getInvolved',
+    links: [
+      { href: '/register', key: 'becomeCityzen' },
+      { href: '/register?intent=host', key: 'hostRun' },
+      { href: '/register?intent=host', key: 'hostHub' },
+    ],
+  },
+  {
+    key: 'about',
+    links: [
+      { href: '/#about', key: 'howWeWork' },
+      { href: '/impact-report', key: 'impactReport' },
+    ],
+  },
+];
+
 export function Footer() {
   const t = useTranslations('Footer');
 
   return (
-    <footer className="bg-navy px-6 py-12 md:px-12 lg:px-20">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-start md:justify-between">
-        <div>
-          <Image
-            src="/logos/cityzens_logo.png"
-            alt="UrbanBetter Cityzens"
-            width={988}
-            height={414}
-            className="h-auto w-36"
-          />
-          <p className="mt-1 text-xs text-ink-dim">{t('initiative')}</p>
+    <footer className="bg-cyan px-4 pb-8 pt-16 text-[#04121C] md:px-8 md:pt-20 lg:px-12">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.6fr]">
+        <div className="col-span-2 flex flex-col gap-3 md:col-span-4 lg:col-span-1">
+          <div className="self-start rounded-xl bg-white px-3.5 py-2.5">
+            <Image
+              src="/logos/cityzens_logo.png"
+              alt="UrbanBetter Cityzens"
+              width={988}
+              height={414}
+              className="h-auto w-36"
+            />
+          </div>
+          <p className="text-sm font-semibold">{t('initiative')}</p>
+          <div className="mt-2 flex gap-2.5">
+            <a
+              href="https://instagram.com"
+              aria-label="Instagram"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#04121C] transition-colors hover:bg-[#04121C] hover:text-cyan"
+            >
+              <Instagram size={18} aria-hidden />
+            </a>
+            <a
+              href="https://youtube.com"
+              aria-label="YouTube"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#04121C] transition-colors hover:bg-[#04121C] hover:text-cyan"
+            >
+              <Youtube size={18} aria-hidden />
+            </a>
+          </div>
         </div>
 
-        <div className="max-w-sm">
-          <p className="text-sm text-ink-soft">
+        {FOOTER_COLUMNS.map((col) => (
+          <nav key={col.key} aria-label={t(col.key)} className="flex flex-col gap-3 text-[15px]">
+            <p className="font-mono text-xs font-bold uppercase tracking-eyebrow">{t(col.key)}</p>
+            {col.links.map((l) => (
+              <Link key={l.key} href={l.href} className="w-fit hover:underline">
+                {t(`links.${l.key}`)}
+              </Link>
+            ))}
+          </nav>
+        ))}
+
+        <div className="col-span-2 flex flex-col gap-3 md:col-span-4 lg:col-span-1">
+          <p className={cn(anton.className, 'text-2xl uppercase leading-none md:text-3xl')}>
             {t('inbox')}
           </p>
-          <form className="mt-3 flex gap-2">
+          <form className="mt-2 flex gap-2">
+            <label htmlFor="footer-email" className="sr-only">
+              {t('emailLabel')}
+            </label>
             <input
+              id="footer-email"
               type="email"
               required
               placeholder={t('emailPlaceholder')}
-              className="min-w-0 flex-1 rounded-full border border-navy-600 bg-navy-800 px-4 py-2 text-sm text-white placeholder:text-ink-dim"
+              className="min-h-12 min-w-0 flex-1 rounded-full border-2 border-[#04121C] bg-white px-5 text-[15px] text-[#04121C] placeholder:text-[#04121C]/50"
             />
             <button
               type="submit"
-              className="rounded-full bg-orange px-5 py-2 text-sm font-medium text-white"
+              className="min-h-12 rounded-full bg-orange px-6 text-[15px] font-extrabold text-[#1A0A02] transition-colors hover:bg-orange-600"
             >
               {t('signUp')}
             </button>
           </form>
         </div>
-
-        <div className="flex gap-4 text-ink-muted">
-          <a href="https://instagram.com" aria-label="Instagram">
-            <Instagram size={18} />
-          </a>
-          <a href="https://youtube.com" aria-label="YouTube">
-            <Youtube size={18} />
-          </a>
-        </div>
       </div>
 
-      <p className="mx-auto mt-10 max-w-6xl text-[11px] text-ink-dim">
+      <p className="mx-auto mt-14 max-w-7xl border-t border-[#04121C]/25 pt-5 text-[13px]">
         {t('copyright', {year: new Date().getFullYear()})}
       </p>
     </footer>

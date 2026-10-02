@@ -1,14 +1,13 @@
 import {setRequestLocale} from 'next-intl/server';
-import {cookies} from 'next/headers';
 import type {Locale} from '@/i18n/routing';
-import {ACCESS_TOKEN_COOKIE, apiFetch, USERS} from '@/lib/api';
+import {apiFetch, USERS} from '@/lib/api';
 import type {UserStats} from '@/lib/api';
-import {getSession} from '@/lib/auth';
+import {getAccessToken, getSession} from '@/lib/auth';
 import {getHubs} from '@/lib/content';
 import {DashboardHome as DashboardHomeView} from '@/components/dashboard/DashboardHome';
 
 async function loadStats(): Promise<UserStats | null> {
-  const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
+  const token = await getAccessToken();
   if (!token) return null;
   try {
     return await apiFetch<UserStats>(USERS.meStats, {token});

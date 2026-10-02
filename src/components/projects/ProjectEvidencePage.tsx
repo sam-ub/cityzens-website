@@ -46,7 +46,7 @@ function MediaTile({
 }) {
   if (media.type === 'video') {
     return (
-      <div className={cn('relative overflow-hidden rounded-3xl bg-navy', className)}>
+      <div className={cn('relative overflow-hidden rounded-3xl bg-cyan-800', className)}>
         <video controls preload="metadata" className="h-full w-full object-cover" aria-label={media.alt}>
           <source src={media.src} />
         </video>
@@ -70,9 +70,9 @@ function MediaTile({
         sizes="(max-width: 768px) 50vw, 33vw"
         className="object-cover transition-transform duration-700 group-hover:scale-110"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-navy/45 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+      <div className="absolute inset-0 bg-gradient-to-t from-cyan-800/45 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       {media.caption ? (
-        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 to-transparent px-4 pb-4 pt-14 text-xs font-medium text-white">
+        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-cyan-800/90 to-transparent px-4 pb-4 pt-14 text-xs font-medium text-white">
           {media.caption}
         </figcaption>
       ) : null}
@@ -138,7 +138,7 @@ function ActivationEvidence({activation}: {activation: Activation}) {
     <motion.div
       {...reveal}
       id={activation.id}
-      className="mt-10 overflow-hidden rounded-[2rem] bg-navy text-white shadow-xl"
+      className="mt-10 overflow-hidden rounded-[2rem] bg-cyan text-white shadow-xl"
     >
       <div className="grid md:grid-cols-[minmax(0,1fr)_300px]">
         <div className="relative p-7 md:p-10">
@@ -149,14 +149,14 @@ function ActivationEvidence({activation}: {activation: Activation}) {
               {t('activationEvidence')}
             </span>
             <h4 className="display mt-5 text-3xl md:text-4xl">{activation.name}</h4>
-            <p className="mt-2 text-sm text-ink-soft">{activation.location}</p>
+            <p className="mt-2 text-sm text-white/85">{activation.location}</p>
 
             <div className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
               {metrics.map((metric) => (
                 <div key={metric.label}>
-                  <metric.icon size={18} className="text-orange" aria-hidden />
+                  <metric.icon size={18} className="text-white" aria-hidden />
                   <p className="mt-2 text-xl font-medium leading-tight">{metric.value}</p>
-                  <p className="mt-1 text-xs text-ink-muted">{metric.label}</p>
+                  <p className="mt-1 text-xs text-white/75">{metric.label}</p>
                 </div>
               ))}
             </div>
@@ -165,7 +165,7 @@ function ActivationEvidence({activation}: {activation: Activation}) {
               {activation.portalRunId ? (
                 <Link
                   href={`/data?run=${activation.portalRunId}`}
-                  className="inline-flex min-h-11 items-center rounded-full bg-cyan px-6 text-sm font-bold text-white transition-colors hover:bg-cyan-600"
+                  className="inline-flex min-h-11 items-center rounded-full bg-white px-6 text-sm font-bold text-cyan-700 transition-colors hover:bg-cyan-50"
                 >
                   {t('openData')}
                   <ArrowUpRight size={16} className="ml-2" aria-hidden />
@@ -181,7 +181,7 @@ function ActivationEvidence({activation}: {activation: Activation}) {
         </div>
         <div className="relative min-h-56 md:min-h-full">
           <Image src={activation.image} alt="" fill className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/25 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-cyan via-cyan/25 to-transparent" />
         </div>
       </div>
     </motion.div>
@@ -212,7 +212,7 @@ function StageChapter({
         aria-hidden
         className={cn(
           'pointer-events-none absolute -top-8 select-none text-[10rem] font-bold leading-none md:text-[16rem]',
-          flipped ? 'right-4 text-orange/10' : 'left-4 text-navy/[0.05]',
+          flipped ? 'right-4 text-orange/10' : 'left-4 text-cyan/[0.12]',
         )}
       >
         {String(stage.order).padStart(2, '0')}
@@ -227,7 +227,7 @@ function StageChapter({
         >
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-navy px-4 py-1.5 text-[10px] font-bold uppercase tracking-eyebrow text-white">
+              <span className="rounded-full bg-cyan px-4 py-1.5 text-[10px] font-bold uppercase tracking-eyebrow text-white">
                 {t('stageNumber', {number: String(stage.order).padStart(2, '0')})}
               </span>
               <span
@@ -308,12 +308,12 @@ export function ProjectEvidencePage({
 
   return (
     <main className="overflow-x-hidden">
-      <section className="relative min-h-[92vh] overflow-hidden bg-navy">
+      <section className="relative min-h-[92vh] overflow-hidden bg-cyan">
         <Image src={project.heroImage} alt="" fill priority className="object-cover" />
-        <div className="absolute inset-0 bg-navy/70" />
-        <div className="absolute inset-0 bg-gradient-to-tr from-navy via-navy/60 to-orange/30" />
+        <div className="absolute inset-0 bg-cyan/45" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-cyan-800/85 via-cyan-700/50 to-orange/30" />
         <div className="absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-orange/30 blur-3xl" />
-        <div className="absolute -right-20 top-10 h-72 w-72 rounded-full bg-cyan/25 blur-3xl" />
+        <div className="absolute -right-20 top-10 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
 
         <div className="relative mx-auto flex min-h-[92vh] max-w-6xl flex-col justify-end px-6 pb-12 pt-32 md:px-12 md:pb-16 lg:px-20">
           <div className="flex flex-wrap items-center gap-3">
@@ -341,7 +341,7 @@ export function ProjectEvidencePage({
           <p className="mt-3 max-w-3xl text-2xl font-medium text-orange md:text-3xl">
             {project.subtitle}
           </p>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft md:text-lg">
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
             {project.summary}
           </p>
 
@@ -394,7 +394,7 @@ export function ProjectEvidencePage({
                         stage.status === 'upcoming' ? 'bg-white/40' : 'bg-orange',
                       )}
                     />
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-white/50">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-white/75">
                       {stage.dateLabel}
                     </span>
                   </div>
@@ -483,14 +483,14 @@ export function ProjectEvidencePage({
 
       <section
         id="journey"
-        className="relative scroll-mt-20 overflow-hidden bg-navy px-6 py-20 text-white md:px-12 md:py-28 lg:px-20"
+        className="relative scroll-mt-20 overflow-hidden bg-cyan px-6 py-20 text-white md:px-12 md:py-28 lg:px-20"
       >
-        <div className="absolute -right-32 top-0 h-96 w-96 rounded-full bg-orange/15 blur-3xl" />
+        <div className="absolute -right-32 top-0 h-96 w-96 rounded-full bg-orange/20 blur-3xl" />
         <div className="relative mx-auto max-w-6xl">
-          <Eyebrow tone="orange">{t('theJourney')}</Eyebrow>
+          <Eyebrow tone="white">{t('theJourney')}</Eyebrow>
           <div className="mt-4 grid gap-8 md:grid-cols-2 md:items-end">
             <h2 className="display text-4xl text-white md:text-6xl">{t('journeyTitle')}</h2>
-            <p className="text-base leading-relaxed text-ink-soft">{t('journeyBody')}</p>
+            <p className="text-base leading-relaxed text-white/85">{t('journeyBody')}</p>
           </div>
 
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -501,8 +501,8 @@ export function ProjectEvidencePage({
                   className={cn(
                     'group flex h-full flex-col rounded-3xl border p-6 transition-colors',
                     stage.status === 'live'
-                      ? 'border-orange bg-orange/15'
-                      : 'border-white/15 bg-white/5 hover:border-orange',
+                      ? 'border-orange bg-orange/20'
+                      : 'border-white/25 bg-white/15 hover:border-orange',
                   )}
                 >
                   <div className="flex items-center justify-between">
@@ -513,7 +513,7 @@ export function ProjectEvidencePage({
                           ? 'bg-orange text-white'
                           : stage.status === 'live'
                             ? 'bg-white text-orange-800'
-                            : 'border border-white/25 text-white/55',
+                            : 'border border-white/40 text-white/80',
                       )}
                     >
                       {stage.status === 'done' ? (
@@ -522,18 +522,18 @@ export function ProjectEvidencePage({
                         String(stage.order).padStart(2, '0')
                       )}
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-eyebrow text-white/45">
+                    <span className="text-[10px] font-bold uppercase tracking-eyebrow text-white/70">
                       {t(`stageStatus.${stage.status}`)}
                     </span>
                   </div>
-                  <p className="mt-5 text-xs font-medium text-orange">{stage.dateLabel}</p>
+                  <p className="mt-5 text-xs font-medium text-orange-50">{stage.dateLabel}</p>
                   <p className="mt-1 text-xl font-medium text-white transition-colors group-hover:text-orange">
                     {stage.title}
                   </p>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-white/55">{stage.summary}</p>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-white/85">{stage.summary}</p>
                   <ArrowDown
                     size={16}
-                    className="mt-5 text-white/35 transition-transform group-hover:translate-y-1 group-hover:text-orange"
+                    className="mt-5 text-white/60 transition-transform group-hover:translate-y-1 group-hover:text-orange"
                     aria-hidden
                   />
                 </Link>
@@ -565,7 +565,7 @@ export function ProjectEvidencePage({
           <div className="flex md:justify-end">
             <Link
               href={portalRunId ? `/data?run=${portalRunId}` : '/data'}
-              className="inline-flex min-h-14 items-center rounded-full bg-navy px-9 text-base font-bold text-white transition-colors hover:bg-navy-800"
+              className="inline-flex min-h-14 items-center rounded-full bg-white px-9 text-base font-bold text-cyan-700 transition-colors hover:bg-cyan-50"
             >
               <BarChart3 size={18} className="mr-2" aria-hidden />
               {t('openPortal')}
@@ -576,22 +576,22 @@ export function ProjectEvidencePage({
       </section>
 
       {upcomingStages.length > 0 ? (
-        <Section tone="navy">
-          <Eyebrow tone="orange">{t('upNext')}</Eyebrow>
+        <Section tone="cyan-soft">
+          <Eyebrow tone="cyan-dark">{t('upNext')}</Eyebrow>
           <div className="mt-4 grid gap-8 md:grid-cols-[0.8fr_1.2fr]">
-            <h2 className="display text-3xl text-white md:text-5xl">{t('whatComing')}</h2>
+            <h2 className="display text-3xl text-navy md:text-5xl">{t('whatComing')}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {upcomingStages.map((stage, index) => (
                 <motion.div key={stage.id} {...revealStagger(index)}>
                   <Link
                     href={`#${stage.id}`}
-                    className="flex h-full flex-col rounded-3xl border border-dashed border-white/25 bg-white/5 p-5 transition-colors hover:border-orange"
+                    className="flex h-full flex-col rounded-3xl border border-dashed border-cyan/40 bg-white p-5 transition-colors hover:border-orange"
                   >
-                    <p className="text-xs font-bold uppercase tracking-eyebrow text-orange">
+                    <p className="text-xs font-bold uppercase tracking-eyebrow text-orange-800">
                       {stage.dateLabel}
                     </p>
-                    <p className="mt-3 flex-1 text-lg font-medium text-white">{stage.title}</p>
-                    <ArrowRight size={16} className="mt-5 text-white/45" aria-hidden />
+                    <p className="mt-3 flex-1 text-lg font-medium text-navy">{stage.title}</p>
+                    <ArrowRight size={16} className="mt-5 text-cyan" aria-hidden />
                   </Link>
                 </motion.div>
               ))}
@@ -664,7 +664,7 @@ export function ProjectEvidencePage({
           <Button
             href="/register"
             variant="ghost-dark"
-            className="mt-9 min-h-14 bg-navy px-10 text-base font-bold text-white hover:bg-navy-800"
+            className="mt-9 min-h-14 border-transparent bg-cyan px-10 text-base font-bold text-white hover:bg-cyan-600"
           >
             {t('joinMovement')}
           </Button>

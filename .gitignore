@@ -11,6 +11,10 @@ out/
 !.env.example
 sync.ps1
 
+# hero video is served from CloudFront, not the repo
+public/hero/video/*.mp4
+public/hero/video/*.webm
+
 # misc
 .DS_Store
 *.pem
