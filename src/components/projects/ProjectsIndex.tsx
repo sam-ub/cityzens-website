@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { anton } from '@/lib/fonts';
+import { anton, sectionTitle, sectionTitleSm } from '@/lib/fonts';
 import { useReducedMotion } from '@/lib/motion';
 import type { CycleStage, Hub, Project, ProjectStatus } from '@/data/types';
 
@@ -90,7 +90,7 @@ export function ProjectsIndex({
         <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-36 pt-32 md:px-8 md:pb-44 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center lg:px-12 lg:pt-40">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-orange md:text-sm">{t('eyebrow')}</p>
-            <h1 className={cn(anton.className, 'mt-3 text-5xl uppercase leading-[0.92] md:text-7xl lg:text-[72px] xl:text-[80px]')}>
+            <h1 className={cn(anton.className, 'mt-3 text-5xl uppercase leading-[0.92] md:text-6xl lg:text-[64px] xl:text-[72px]')}>
               {t('titleOne')}
               <br />
               <span className="text-cyan">{t('titleTwo')}</span>
@@ -120,7 +120,7 @@ export function ProjectsIndex({
       {/* Filter bar */}
       <div className="sticky top-[72px] z-30 border-b border-[#E3EEF3] bg-white/95 shadow-[0_6px_20px_rgba(1,19,67,0.06)] backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2.5 px-4 py-4 md:px-8 lg:px-12">
-          <span className="mr-1 hidden font-mono text-xs font-bold uppercase tracking-eyebrow text-ink-body sm:inline">
+          <span className="mr-1 hidden text-sm font-semibold text-ink-body sm:inline">
             {t('show')}
           </span>
           <div className="no-scrollbar flex gap-2 overflow-x-auto">
@@ -144,7 +144,7 @@ export function ProjectsIndex({
             ))}
           </div>
           <span className="flex-1" />
-          <label htmlFor="projects-hub" className="font-mono text-xs font-bold uppercase tracking-eyebrow text-ink-body">
+          <label htmlFor="projects-hub" className="text-sm font-semibold text-ink-body">
             {t('hub')}
           </label>
           <select
@@ -169,7 +169,7 @@ export function ProjectsIndex({
       <section className="bg-cyan-50 px-4 pb-24 pt-14 md:px-8 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="flex items-end justify-between gap-4">
-            <h2 className={cn(anton.className, 'text-4xl uppercase leading-[0.95] text-navy md:text-[56px]')}>
+            <h2 className={cn(sectionTitle, 'text-navy')}>
               {t(`gridTitle.${filter}`)}
             </h2>
             <p className="font-mono text-sm text-ink-body">{t('count', { count: grid.length })}</p>
@@ -192,7 +192,7 @@ export function ProjectsIndex({
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-navy md:text-sm">{t('cycleEyebrow')}</p>
-              <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase leading-[0.95] text-navy md:text-6xl')}>
+              <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
                 {t('cycleTitleOne')}
                 <br />
                 <span className="text-white">{t('cycleTitleTwo')}</span>
@@ -226,7 +226,7 @@ export function ProjectsIndex({
         <Image src="/lived/group-walking.jpg" alt="" fill sizes="100vw" className="object-cover" />
         <div aria-hidden className="absolute inset-0 bg-orange/[0.88]" />
         <div className="relative mx-auto max-w-3xl">
-          <h2 className={cn(anton.className, 'text-5xl uppercase leading-[0.92] text-[#140A04] md:text-[76px]')}>
+          <h2 className={cn(anton.className, 'text-5xl uppercase leading-[0.92] text-[#140A04] md:text-6xl')}>
             {t('ctaTitleOne')}
             <br />
             <span className="text-white">{t('ctaTitleTwo')}</span>
@@ -372,7 +372,7 @@ function LiveSlider({ projects }: { projects: Project[] }) {
         >
           <div className="relative min-h-[280px] lg:min-h-[560px]">
             <Image src={p.heroImage} alt="" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
-            <span className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-emerald-400 px-3.5 py-1.5 font-mono text-xs font-bold uppercase">
+            <span className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-emerald-400 px-3.5 py-1.5 font-mono text-xs font-bold">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#04121C]" aria-hidden />
               {tp('status.live')}
             </span>
@@ -383,11 +383,11 @@ function LiveSlider({ projects }: { projects: Project[] }) {
             ) : null}
           </div>
           <div className="flex flex-col gap-5 p-6 md:p-10">
-            <p className="font-mono text-xs font-bold uppercase tracking-wide text-navy">
+            <p className="text-sm font-bold text-navy">
               {p.location} · {dateRange(p, locale)}
             </p>
             <div>
-              <h2 className={cn(anton.className, 'text-5xl uppercase leading-[0.95] text-navy md:text-[64px]')}>{p.title}</h2>
+              <h2 className={cn(sectionTitle, 'text-navy')}>{p.title}</h2>
               <p className="mt-1.5 text-lg font-bold text-white">{p.subtitle}</p>
             </div>
             <p className="max-w-xl text-base leading-relaxed md:text-[17px]">{p.summary}</p>
@@ -484,7 +484,7 @@ function ProjectTile({ project: p }: { project: Project }) {
           sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <span className={cn('absolute left-4 top-4 rounded-full px-3 py-1.5 font-mono text-[11px] font-bold uppercase', STATUS_PILL[p.status])}>
+        <span className={cn('absolute left-4 top-4 rounded-full px-3 py-1.5 font-mono text-[11px] font-bold', STATUS_PILL[p.status])}>
           {tp(`status.${p.status}`)}
         </span>
       </Link>
@@ -492,7 +492,7 @@ function ProjectTile({ project: p }: { project: Project }) {
         <p className="font-mono text-xs font-bold text-cyan-600">
           {p.location} · {dateRange(p, locale)}
         </p>
-        <h3 className={cn(anton.className, 'text-4xl uppercase leading-none text-navy')}>
+        <h3 className={cn(sectionTitleSm, 'text-navy')}>
           <Link href={`/projects/${p.slug}`} className="hover:text-cyan-600">
             {p.title}
           </Link>

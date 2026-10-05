@@ -4,7 +4,7 @@ import {useCallback, useEffect, useState} from 'react';
 import Image from 'next/image';
 import {
   Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, FolderKanban, GraduationCap,
-  Home, ImageIcon, LogOut, MailPlus, Menu, MessageSquareText, Network, Newspaper, PanelLeftClose, PanelLeftOpen,
+  Handshake, Home, ImageIcon, LogOut, MailPlus, Menu, MessageSquareText, Network, Newspaper, PanelLeftClose, PanelLeftOpen,
   Radio, Settings, UserCircle, Users, X
 } from 'lucide-react';
 import {useLocale, useTranslations} from 'next-intl';
@@ -23,6 +23,7 @@ const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
   dashboard: {href: '/dashboard', icon: Home},
   runs: {href: '/dashboard/runs', icon: CalendarDays},
   projects: {href: '/dashboard/projects', icon: FolderKanban},
+  partners: {href: '/dashboard/partners', icon: Handshake},
   training: {href: '/dashboard/training', icon: GraduationCap},
   blog: {href: '/dashboard/blog', icon: Newspaper},
   approvals: {href: '/dashboard/approvals', icon: CheckSquare},

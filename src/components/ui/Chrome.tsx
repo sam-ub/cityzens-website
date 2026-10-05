@@ -8,7 +8,6 @@ import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import { hubsAlphabetical, hubSlug } from '@/data/hubs';
 import { cn } from '@/lib/utils';
-import { anton } from '@/lib/fonts';
 import { Button } from '@/components/ui';
 
 const NAV_LINKS = [
@@ -362,7 +361,7 @@ export function Footer() {
         ))}
 
         <div className="col-span-2 flex flex-col gap-3 md:col-span-4 lg:col-span-1">
-          <p className={cn(anton.className, 'text-2xl uppercase leading-none md:text-3xl')}>
+          <p className="text-xl font-extrabold leading-tight md:text-2xl">
             {t('inbox')}
           </p>
           <form className="mt-2 flex gap-2">

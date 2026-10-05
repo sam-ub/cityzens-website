@@ -15,6 +15,7 @@ import {
   getActivations
 } from '@/lib/content';
 import {getPublicImpact, toImpactFigures} from '@/lib/public-impact';
+import {getPublicPartners} from '@/lib/public-partners';
 import {getPublicRuns} from '@/lib/public-runs';
 import type {Locale} from '@/i18n/routing';
 
@@ -32,7 +33,7 @@ export default async function LandingPage({
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
 
-  const [stages, hubs, hubStats, impact, projects, runFeed, allActivations] =
+  const [stages, hubs, hubStats, impact, projects, runFeed, allActivations, partners] =
     await Promise.all([
       getCycleStages(locale),
       getHubs(locale),
@@ -40,7 +41,8 @@ export default async function LandingPage({
       getPublicImpact(),
       getProjects(4),
       getPublicRuns(),
-      getActivations()
+      getActivations(),
+      getPublicPartners(),
     ]);
   // Live runs from the backend: upcoming first, then the most recent past runs.
   const runs = runFeed.all.slice(0, 4);
@@ -58,7 +60,7 @@ export default async function LandingPage({
         <HowWeWork stages={stages} />
         <MapSection hubs={hubs} stats={hubStats} />
         <JoinSection />
-        <SponsorsSection />
+        <SponsorsSection partners={partners} />
       </main>
       <Footer />
     </>

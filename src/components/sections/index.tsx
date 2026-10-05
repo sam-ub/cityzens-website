@@ -20,6 +20,8 @@ import type {
   Person,
   Post,
 } from '@/data/types';
+import {canOptimize} from '@/components/runs/RunCard';
+import type {PublicPartner} from '@/lib/public-partners';
 
 /** How long each hero beat holds before advancing. */
 const BEAT_MS = 6500;
@@ -502,35 +504,46 @@ export function PeopleSection({ people }: { people: Person[] }) {
 
 /* ─────────────────────────  Sponsors  ───────────────────────── */
 
-const SPONSOR_PLACEHOLDERS = [
-  'UrbanBetter',
-  'Partner One',
-  'Partner Two',
-  'Partner Three',
-  'Partner Four',
-  'Partner Five',
-  'Partner Six',
-  'Partner Seven',
-];
+function SponsorLogo({partner, decorative = false}: {partner: PublicPartner; decorative?: boolean}) {
+  const frame = 'flex h-24 w-56 shrink-0 items-center justify-center rounded-lg border border-navy/10 bg-white px-6';
+  const label = decorative ? '' : partner.name;
+  const image = partner.logoUrl ? (
+    canOptimize(partner.logoUrl) ? (
+      <Image src={partner.logoUrl} alt={label} width={200} height={64} className="h-16 w-auto max-w-[12rem] object-contain" />
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={partner.logoUrl} alt={label} className="h-16 w-auto max-w-[12rem] object-contain" />
+    )
+  ) : (
+    <span className="text-sm font-medium tracking-wide text-navy/45">{partner.name}</span>
+  );
+  if (!partner.websiteUrl) return <div className={frame}>{image}</div>;
+  return (
+    <a
+      href={partner.websiteUrl}
+      className={frame}
+      target="_blank"
+      rel="noreferrer"
+      tabIndex={decorative ? -1 : undefined}
+    >
+      {image}
+    </a>
+  );
+}
 
-export function SponsorsSection() {
+export function SponsorsSection({partners}: {partners: PublicPartner[]}) {
   const t = useTranslations('Landing');
-  const logos = [...SPONSOR_PLACEHOLDERS, ...SPONSOR_PLACEHOLDERS];
+  if (!partners.length) return null;
+  const logos = [...partners, ...partners];
 
   return (
     <Section tone="cream">
       <Eyebrow tone="orange-dark">{t('sponsors')}</Eyebrow>
       <div className="mt-10 overflow-hidden">
         <div className="animate-marquee flex w-max items-center gap-10">
-          {logos.map((name, i) => (
-            <div
-              key={`${name}-${i}`}
-              className="flex h-16 w-40 shrink-0 items-center justify-center rounded-lg border border-navy/10 bg-white px-4"
-              aria-hidden={i >= SPONSOR_PLACEHOLDERS.length}
-            >
-              <span className="text-sm font-medium tracking-wide text-navy/45">
-                {name}
-              </span>
+          {logos.map((partner, i) => (
+            <div key={`${partner.id}-${i}`} aria-hidden={i >= partners.length}>
+              <SponsorLogo partner={partner} decorative={i >= partners.length} />
             </div>
           ))}
         </div>
@@ -584,7 +597,7 @@ export function JoinSection() {
       <div className="absolute inset-0 bg-orange/[0.86]" aria-hidden />
 
       <div className="relative mx-auto max-w-3xl px-6 py-24 text-center md:py-28">
-        <h2 className={cn(anton.className, 'text-6xl uppercase leading-[0.92] text-[#140A04] md:text-[88px]')}>
+        <h2 className={cn(anton.className, 'text-5xl uppercase leading-[0.92] text-[#140A04] md:text-7xl')}>
           {t('joinTitleOne')}
           <br />
           <span className="text-white">{t('joinTitleTwo')}</span>
