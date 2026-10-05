@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { anton } from '@/lib/fonts';
+import { sectionTitle } from '@/lib/fonts';
 import { RunCard } from '@/components/runs/RunCard';
 import type { PublicRun } from '@/lib/public-runs';
 import type { Project } from '@/data/types';
@@ -28,7 +28,7 @@ function SectionHead({
     <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
       <div>
         <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{eyebrow}</p>
-        <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase leading-[0.95] text-navy md:text-[72px]', titleWidth)}>
+        <h2 className={cn(sectionTitle, 'mt-2 text-navy', titleWidth)}>
           {title}
         </h2>
       </div>
@@ -117,7 +117,7 @@ export function HomeProjectsSection({ projects }: { projects: Project[] }) {
                   />
                   <span
                     className={cn(
-                      'absolute left-3 top-3 rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase',
+                      'absolute left-3 top-3 rounded-full px-3 py-1 font-mono text-[11px] font-bold',
                       STATUS_STYLES[p.status],
                     )}
                   >

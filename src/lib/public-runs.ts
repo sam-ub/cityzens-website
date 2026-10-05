@@ -37,7 +37,7 @@ export type PublicRunFeed = {
 const EMPTY_FEED: PublicRunFeed = {upcoming: [], past: [], all: []};
 
 /** Same clock the backend uses for its `upcoming` filter (UTC calendar day). */
-function todayUtcIso(): string {
+export function todayUtcIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
@@ -54,7 +54,7 @@ function locationOf(run: RunOut): string {
   return run.hub_name?.trim() || run.starting_address?.trim() || '';
 }
 
-function toPublicRun(run: RunOut, today: string): PublicRun {
+export function toPublicRun(run: RunOut, today: string): PublicRun {
   return {
     id: run.id,
     slug: run.public_slug,

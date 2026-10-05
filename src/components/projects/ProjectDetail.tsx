@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Download } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { anton } from '@/lib/fonts';
+import { anton, sectionTitle, sectionTitleSm } from '@/lib/fonts';
 import type { Activation, Hub, Project, ProjectMedia, ProjectStage } from '@/data/types';
 
 const SKYLINE = "bg-[url('/brand/building-strip.svg')] bg-[length:auto_100%] bg-bottom bg-repeat-x";
@@ -105,14 +105,14 @@ export function ProjectDetail({
           <div className="mt-10 grid gap-10 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-xs font-bold uppercase', statusPill)}>
+                <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-xs font-bold', statusPill)}>
                   {p.status === 'live' ? <span className="h-2 w-2 animate-pulse rounded-full bg-[#04121C]" aria-hidden /> : null}
                   {t(`projectStatus.${p.status}`)}
                 </span>
                 <span className="font-mono text-xs font-bold uppercase tracking-eyebrow text-orange md:text-[13px]">{p.location}</span>
               </div>
-              <h1 className={cn(anton.className, 'mt-4 text-7xl uppercase leading-[0.88] md:text-[120px] lg:text-[150px]')}>{p.title}</h1>
-              <p className={cn(anton.className, 'mt-2 text-2xl uppercase leading-none text-cyan md:text-4xl')}>{p.subtitle}</p>
+              <h1 className={cn(anton.className, 'mt-4 text-6xl uppercase leading-[0.9] md:text-[88px] lg:text-[104px]')}>{p.title}</h1>
+              <p className="mt-3 text-xl font-bold leading-snug text-cyan md:text-2xl">{p.subtitle}</p>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90 md:text-lg">{p.summary}</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a
@@ -144,7 +144,7 @@ export function ProjectDetail({
                     </div>
                   ))}
                 </dl>
-                <p className="mt-5 flex justify-between border-t-2 border-navy pt-4 font-mono text-xs font-bold uppercase">
+                <p className="mt-5 flex justify-between border-t-2 border-navy pt-4 font-mono text-xs font-bold">
                   <span>{dates}</span>
                   <span>{t('stagesProgress', { current: reached, total: p.stages.length })}</span>
                 </p>
@@ -161,7 +161,7 @@ export function ProjectDetail({
         className="sticky top-[76px] z-30 border-b border-[#E3EEF3] bg-white/95 shadow-[0_6px_20px_rgba(1,19,67,0.06)] backdrop-blur"
       >
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 md:px-8 lg:px-12">
-          <span className={cn(anton.className, 'mr-3 hidden text-2xl uppercase text-navy lg:inline')}>{p.title}</span>
+          <span className="mr-3 hidden text-lg font-extrabold text-navy lg:inline">{p.title}</span>
           <div className="no-scrollbar flex gap-1 overflow-x-auto">
             {SECTION_LINKS.map((id) => (
               <a
@@ -201,7 +201,7 @@ export function ProjectDetail({
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('theProject')}</p>
-            <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase leading-[0.92] text-navy md:text-[72px]')}>
+            <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
               {t('whyOne')}
               <br />
               <span className="text-cyan">{t('whyTwo')}</span>
@@ -254,7 +254,7 @@ export function ProjectDetail({
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('theJourney')}</p>
-              <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase leading-[0.92] text-navy md:text-[72px]')}>
+              <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
                 {t('journeyOne')}
                 <br />
                 <span className="text-cyan">{t('journeyTwo')}</span>
@@ -339,15 +339,15 @@ export function ProjectDetail({
                   </span>
                   <span
                     className={cn(
-                      'rounded-full px-3 py-1.5 font-mono text-xs font-bold uppercase',
+                      'rounded-full px-3 py-1.5 font-mono text-xs font-bold',
                       stage.status === 'live' ? 'bg-orange text-[#1A0A02]' : stage.status === 'done' ? 'bg-cyan-50 text-cyan-700' : 'bg-[#F4F7FB] text-ink-body',
                     )}
                   >
                     {t(`stageStatus.${stage.status}`)}
                   </span>
-                  <span className="font-mono text-xs font-bold uppercase text-orange-800">{stage.dateLabel}</span>
+                  <span className="font-mono text-xs font-bold text-orange-800">{stage.dateLabel}</span>
                 </div>
-                <h3 className={cn(anton.className, 'text-5xl uppercase leading-[0.95] text-navy md:text-[64px]')}>{stage.title}</h3>
+                <h3 className={cn(sectionTitle, 'text-navy')}>{stage.title}</h3>
                 <p className="text-lg font-bold leading-snug text-navy md:text-[21px]">{stage.summary}</p>
                 <p className="text-base leading-relaxed text-ink-body md:text-[17px]">{stage.body}</p>
                 {stage.finding ? (
@@ -404,11 +404,11 @@ export function ProjectDetail({
                 <div id={stageActivation.id} className="overflow-hidden rounded-3xl bg-cyan px-6 pt-7 text-[#04121C] md:px-8 lg:col-span-2">
                   <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                     <div className="flex flex-col gap-1.5">
-                      <span className="self-start rounded-full bg-orange px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#1A0A02]">
+                      <span className="self-start rounded-full bg-orange px-3 py-1.5 font-mono text-xs font-bold text-[#1A0A02]">
                         {t('activationEvidence')}
                       </span>
-                      <span className={cn(anton.className, 'text-3xl uppercase leading-none text-navy md:text-[40px]')}>{stageActivation.name}</span>
-                      <span className="font-mono text-xs font-bold uppercase md:text-[13px]">
+                      <span className={cn(sectionTitleSm, 'text-navy')}>{stageActivation.name}</span>
+                      <span className="font-mono text-xs font-bold md:text-[13px]">
                         {fmt(stageActivation.date, locale, { day: 'numeric', month: 'short', year: 'numeric' })} · {stageActivation.location}
                       </span>
                     </div>
@@ -452,7 +452,7 @@ export function ProjectDetail({
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
                 <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('gallery')}</p>
-                <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase leading-[0.92] text-navy md:text-[72px]')}>
+                <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
                   {t('streetsOne')}
                   <br />
                   <span className="text-cyan">{t('streetsTwo')}</span>
@@ -491,7 +491,7 @@ export function ProjectDetail({
             {p.sponsors.length ? (
               <div>
                 <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('backedBy')}</p>
-                <h2 className={cn(anton.className, 'mt-2 text-4xl uppercase leading-[0.95] text-navy md:text-5xl')}>{t('partners')}</h2>
+                <h2 className={cn(sectionTitleSm, 'mt-2 text-navy')}>{t('partners')}</h2>
                 <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {p.sponsors.map((s) => (
                     <li key={s.name} className="flex items-center gap-4 rounded-2xl bg-white p-4">
@@ -502,7 +502,7 @@ export function ProjectDetail({
                       ) : null}
                       <span className="flex flex-col gap-1">
                         <b className="text-base text-navy">{s.name}</b>
-                        <span className="font-mono text-[11px] font-bold uppercase text-orange-800">{s.role}</span>
+                        <span className="text-xs font-semibold text-orange-800">{s.role}</span>
                       </span>
                     </li>
                   ))}
@@ -512,7 +512,7 @@ export function ProjectDetail({
             {p.downloads.length ? (
               <div>
                 <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('resources')}</p>
-                <h2 className={cn(anton.className, 'mt-2 text-4xl uppercase leading-[0.95] text-navy md:text-5xl')}>{t('downloadsShort')}</h2>
+                <h2 className={cn(sectionTitleSm, 'mt-2 text-navy')}>{t('downloadsShort')}</h2>
                 <ul className="mt-6 flex flex-col gap-2.5">
                   {p.downloads.map((d) => {
                     const inner = (
@@ -527,7 +527,7 @@ export function ProjectDetail({
                         {d.href ? (
                           <ArrowUpRight size={18} className="text-cyan-700" aria-hidden />
                         ) : (
-                          <span className="rounded-full bg-[#F4F7FB] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-ink-body">
+                          <span className="rounded-full bg-[#F4F7FB] px-2.5 py-1 font-mono text-[11px] font-bold text-ink-body">
                             {t('comingSoon')}
                           </span>
                         )}
@@ -557,7 +557,7 @@ export function ProjectDetail({
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:px-8 lg:px-12">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-navy md:text-sm">{t('dataEyebrow')}</p>
-            <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase leading-[0.95] text-navy md:text-[64px]')}>
+            <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
               {t('dataOne')}
               <br />
               <span className="text-white">{t('dataTwo')}</span>
@@ -580,7 +580,7 @@ export function ProjectDetail({
         <Image src={p.heroImage} alt="" fill sizes="100vw" className="object-cover" />
         <div aria-hidden className="absolute inset-0 bg-orange/[0.88]" />
         <div className="relative mx-auto max-w-3xl">
-          <h2 className={cn(anton.className, 'text-5xl uppercase leading-[0.92] text-[#140A04] md:text-[76px]')}>
+          <h2 className={cn(anton.className, 'text-5xl uppercase leading-[0.92] text-[#140A04] md:text-6xl')}>
             {t('moveOne')}
             <br />
             <span className="text-white">{t('moveTwo')}</span>

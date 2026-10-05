@@ -4,6 +4,7 @@ export type Capability =
   | 'create-run'
   | 'create-project'
   | 'view-projects'
+  | 'manage-partners'
   | 'approve-run'
   | 'delete-run'
   | 'manage-hubs'
@@ -21,6 +22,7 @@ export type NavKey =
   | 'dashboard'
   | 'runs'
   | 'projects'
+  | 'partners'
   | 'training'
   | 'blog'
   | 'approvals'
@@ -56,6 +58,8 @@ export function can(user: SessionUser, capability: Capability): boolean {
       return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
     case 'view-projects':
       return hasLevel(user, 'run-tracker') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
+    case 'manage-partners':
+      return false;
     case 'approve-run':
       return hasStaffRole(user, 'hub-coordinator', 'supervisor');
     case 'delete-run':
@@ -86,6 +90,7 @@ export function can(user: SessionUser, capability: Capability): boolean {
 export function navFor(user: SessionUser): NavKey[] {
   const keys: NavKey[] = ['dashboard', 'runs'];
   if (can(user, 'view-projects')) keys.push('projects');
+  if (can(user, 'manage-partners')) keys.push('partners');
   keys.push('training', 'blog');
   if (can(user, 'approve-run')) keys.push('approvals');
   if (can(user, 'manage-hubs')) keys.push('hubs');

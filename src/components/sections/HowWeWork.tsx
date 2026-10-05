@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { anton } from '@/lib/fonts';
+import { anton, sectionTitle, sectionTitleSm } from '@/lib/fonts';
 import { useReducedMotion } from '@/lib/motion';
 import type { CycleStage } from '@/data/types';
 
@@ -49,7 +49,7 @@ export function HowWeWork({ stages }: { stages: CycleStage[] }) {
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">
               {t('eyebrow')}
             </p>
-            <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase leading-[0.92] md:text-6xl lg:text-[76px]')}>
+            <h2 className={cn(sectionTitle, 'mt-2')}>
               {t('titleOne')}
               <br />
               <span className="text-cyan">{t('titleTwo')}</span>
@@ -155,7 +155,7 @@ export function HowWeWork({ stages }: { stages: CycleStage[] }) {
               </span>
             </div>
             <div className="min-h-[9.5rem]">
-              <h3 className={cn(anton.className, 'text-4xl uppercase leading-none md:text-5xl')}>{stage.name}</h3>
+              <h3 className={cn(sectionTitleSm)}>{stage.name}</h3>
               <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-body md:text-lg">{stage.detail}</p>
             </div>
             <div className="flex items-center gap-3">

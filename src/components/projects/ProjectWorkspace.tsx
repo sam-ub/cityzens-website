@@ -1,6 +1,7 @@
 'use client';
 
 import {useCallback, useEffect, useMemo, useState} from 'react';
+import Image from 'next/image';
 import {
   Activity,
   AlertCircle,
@@ -27,9 +28,13 @@ import {useLocale, useTranslations} from 'next-intl';
 import {
   apiFetch,
   isApiError,
+  HUBS,
   MEDIA,
+  PARTNERS,
   PROJECTS,
   type CreateProjectRequest,
+  type HubOut,
+  type PartnerOut,
   type Project,
   type ProjectActivationStatus,
   type ProjectHubReference,
@@ -38,6 +43,7 @@ import {
   type ProjectStatus,
 } from '@/lib/api';
 import {cn} from '@/lib/utils';
+import {canOptimize} from '@/components/runs/RunCard';
 import {
   Card,
   PageHeader,
@@ -60,23 +66,9 @@ type DraftStage = {
   startDate: string;
   endDate: string;
   pictures: DraftPicture[];
-};
-
-type DraftActivation = {
-  key: number;
-  name: string;
-  hubId: string;
-  description: string;
-  date: string;
-  location: string;
-};
-
-type DraftPartner = {
-  key: number;
-  name: string;
-  role: string;
-  websiteUrl: string;
-  logoUrl: string;
+  reportFile: File | null;
+  reportName: string;
+  reportUrl: string | null;
 };
 
 type ProjectDraft = {
@@ -86,8 +78,7 @@ type ProjectDraft = {
   endDate: string;
   hubs: Array<{key: number; value: string}>;
   stages: DraftStage[];
-  activations: DraftActivation[];
-  partners: DraftPartner[];
+  partnerIds: number[];
 };
 
 class ProjectImageUploadError extends Error {
@@ -118,19 +109,12 @@ function initialDraft(): ProjectDraft {
         startDate: '',
         endDate: '',
         pictures: [],
+        reportFile: null,
+        reportName: '',
+        reportUrl: null,
       },
     ],
-    activations: [
-      {
-        key: 3,
-        name: '',
-        hubId: '',
-        description: '',
-        date: '',
-        location: '',
-      },
-    ],
-    partners: [],
+    partnerIds: [],
   };
 }
 
@@ -539,6 +523,11 @@ function ProjectRecord({
                           {t('pictureCount', {count: stage.pictures.length})}
                         </span>
                       ) : null}
+                      {stage.report_url ? (
+                        <a href={stage.report_url} className="font-semibold text-cyan-600 hover:text-navy">
+                          {stage.report_filename || t('form.stageReport')}
+                        </a>
+                      ) : null}
                     </div>
                   </div>
                 </article>
@@ -589,10 +578,17 @@ function ProjectRecord({
                   {project.partners.map((partner) => (
                     <span
                       key={partner.id}
-                      className="rounded-full border border-navy/10 bg-white px-3 py-2 text-xs text-navy/65"
+                      className="inline-flex items-center gap-2 rounded-full border border-navy/10 bg-white px-3 py-2 text-xs text-navy/65"
                     >
+                      {partner.logo_url ? (
+                        canOptimize(partner.logo_url) ? (
+                          <Image src={partner.logo_url} alt="" width={56} height={24} className="h-6 w-auto object-contain" />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={partner.logo_url} alt="" className="h-6 w-auto object-contain" />
+                        )
+                      ) : null}
                       <strong className="font-semibold text-navy">{partner.name}</strong>
-                      {partner.role ? ' · ' + partner.role : ''}
                     </span>
                   ))}
                 </div>
@@ -606,24 +602,56 @@ function ProjectRecord({
 }
 
 function ProjectForm({
-  knownHubs,
   onCancel,
   onCreated,
 }: {
-  knownHubs: Map<number, ProjectHubReference>;
   onCancel: () => void;
   onCreated: (project: Project) => void;
 }) {
   const t = useTranslations('Dashboard.projects');
   const [draft, setDraft] = useState<ProjectDraft>(initialDraft);
+  const [hubOptions, setHubOptions] = useState<HubOut[]>([]);
+  const [hubsError, setHubsError] = useState(false);
+  const [partnerOptions, setPartnerOptions] = useState<PartnerOut[]>([]);
+  const [partnersError, setPartnersError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{completed: number; total: number} | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const parsedHubIds = draft.hubs
-    .map((hub) => Number(hub.value))
-    .filter((id) => Number.isInteger(id) && id > 0);
+  useEffect(() => {
+    const abort = new AbortController();
+    void apiFetch<HubOut[]>(HUBS.list, {signal: abort.signal})
+      .then((hubs) => setHubOptions(hubs))
+      .catch((error) => {
+        if (abort.signal.aborted) return;
+        console.error('[projects] failed to load hubs', error);
+        setHubsError(true);
+      });
+    return () => abort.abort();
+  }, []);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    void apiFetch<PartnerOut[]>(PARTNERS.list, {signal: abort.signal})
+      .then((partners) => setPartnerOptions(partners))
+      .catch((error) => {
+        if (abort.signal.aborted) return;
+        console.error('[projects] failed to load partners', error);
+        setPartnersError(true);
+      });
+    return () => abort.abort();
+  }, []);
+
   const derivedProjectStatus = statusFromPeriod(draft.startDate, draft.endDate);
+
+  function hubOptionId(hub: HubOut): number | null {
+    const id = hub.id ?? hub._id;
+    return typeof id === 'number' ? id : null;
+  }
+
+  function hubOptionLabel(hub: HubOut): string {
+    return hub.hub_name || hub.name || hub.hub_city || hub.city || t('form.hubLabel', {number: hubOptionId(hub) ?? 0});
+  }
 
   function patchStage(key: number, patch: Partial<DraftStage>) {
     setDraft((current) => ({
@@ -632,21 +660,12 @@ function ProjectForm({
     }));
   }
 
-  function patchActivation(key: number, patch: Partial<DraftActivation>) {
+  function togglePartner(partnerId: number) {
     setDraft((current) => ({
       ...current,
-      activations: current.activations.map((activation) =>
-        activation.key === key ? {...activation, ...patch} : activation,
-      ),
-    }));
-  }
-
-  function patchPartner(key: number, patch: Partial<DraftPartner>) {
-    setDraft((current) => ({
-      ...current,
-      partners: current.partners.map((partner) =>
-        partner.key === key ? {...partner, ...patch} : partner,
-      ),
+      partnerIds: current.partnerIds.includes(partnerId)
+        ? current.partnerIds.filter((id) => id !== partnerId)
+        : [...current.partnerIds, partnerId],
     }));
   }
 
@@ -705,20 +724,13 @@ function ProjectForm({
       if (stage.endDate < stage.startDate) {
         return t('errors.stagePeriod');
       }
-      if (stage.pictures.some((picture) => !picture.file)) return t('errors.pictureRequired');
-    }
-
-    const activationNames = draft.activations.map((item) => item.name.trim().toLocaleLowerCase());
-    if (new Set(activationNames).size !== activationNames.length) return t('errors.duplicateActivation');
-
-    for (const activation of draft.activations) {
-      if (hubIds.length > 1 && !activation.hubId) return t('errors.activationHubRequired');
-      if (activation.hubId && !hubIds.includes(Number(activation.hubId))) {
-        return t('errors.activationHubInvalid');
-      }
-      if (activation.date && (activation.date < draft.startDate || activation.date > draft.endDate)) {
-        return t('errors.activationOutsideProject');
-      }
+      if (stage.pictures.some((picture) => !picture.file && !picture.uploadedUrl)) return t('errors.pictureRequired');
+      if (
+        stage.reportFile &&
+        stage.reportFile.type !== 'application/pdf' &&
+        !stage.reportFile.name.toLowerCase().endsWith('.pdf')
+      ) return t('errors.reportType');
+      if (stage.reportFile && stage.reportFile.size > 15 * 1024 * 1024) return t('errors.reportSize');
     }
 
     return null;
@@ -764,7 +776,34 @@ function ProjectForm({
     }
   }
 
-  function requestPayload(uploadedPictures: Map<number, string>): CreateProjectRequest {
+  async function uploadReports(): Promise<Map<number, {url: string; filename: string}>> {
+    const uploaded = new Map<number, {url: string; filename: string}>();
+    for (const [stageIndex, stage] of draft.stages.entries()) {
+      if (stage.reportUrl) {
+        uploaded.set(stage.key, {url: stage.reportUrl, filename: stage.reportName});
+        continue;
+      }
+      if (!stage.reportFile) continue;
+      const uploadBody = new FormData();
+      uploadBody.append('file', stage.reportFile);
+      uploadBody.append('project_name', draft.name.trim());
+      uploadBody.append('stage_name', stage.name.trim());
+      uploadBody.append('stage_position', String(stageIndex + 1));
+      const stored = await apiFetch<ProjectImageUploadResponse>(MEDIA.uploadProjectReport, {
+        method: 'POST',
+        body: uploadBody,
+        timeoutMs: 90_000,
+      });
+      uploaded.set(stage.key, {url: stored.file_url, filename: stage.reportFile.name});
+      patchStage(stage.key, {reportUrl: stored.file_url, reportName: stage.reportFile.name});
+    }
+    return uploaded;
+  }
+
+  function requestPayload(
+    uploadedPictures: Map<number, string>,
+    uploadedReports: Map<number, {url: string; filename: string}>,
+  ): CreateProjectRequest {
     return {
       name: draft.name.trim(),
       description: draft.description.trim(),
@@ -783,20 +822,10 @@ function ProjectForm({
           alt_text: optional(picture.altText),
           caption: optional(picture.caption),
         })),
+        report_url: uploadedReports.get(stage.key)?.url,
+        report_filename: uploadedReports.get(stage.key)?.filename,
       })),
-      activations: draft.activations.map((activation) => ({
-        name: activation.name.trim(),
-        hub_id: activation.hubId ? Number(activation.hubId) : undefined,
-        description: optional(activation.description),
-        date: optional(activation.date),
-        location: optional(activation.location),
-      })),
-      partners: draft.partners.map((partner) => ({
-        name: partner.name.trim(),
-        role: optional(partner.role),
-        website_url: optional(partner.websiteUrl),
-        logo_url: optional(partner.logoUrl),
-      })),
+      partner_ids: draft.partnerIds,
     };
   }
 
@@ -812,10 +841,11 @@ function ProjectForm({
     setSubmitting(true);
     try {
       const uploadedPictures = await uploadPictures();
+      const uploadedReports = await uploadReports();
       setUploadProgress(null);
       const project = await apiFetch<Project>(PROJECTS.list, {
         method: 'POST',
-        body: requestPayload(uploadedPictures),
+        body: requestPayload(uploadedPictures, uploadedReports),
       });
       onCreated(project);
     } catch (error) {
@@ -924,13 +954,7 @@ function ProjectForm({
             body={t('form.hubsBody')}
             action={<AddButton onClick={() => setDraft({...draft, hubs: [...draft.hubs, {key: nextKey(), value: ''}]})}>{t('form.addHub')}</AddButton>}
           >
-            <datalist id="known-project-hubs">
-              {Array.from(knownHubs.values()).map((hub) => (
-                <option key={hub.id} value={hub.id}>
-                  {hub.name || hub.city || '#' + hub.id}
-                </option>
-              ))}
-            </datalist>
+            {hubsError ? <p className="text-sm text-red-700">{t('form.hubsUnavailable')}</p> : null}
             <div className="space-y-3">
               {draft.hubs.map((hub, index) => (
                 <div key={hub.key} className="flex items-end gap-3 rounded-xl bg-navy/[0.025] p-3">
@@ -938,14 +962,10 @@ function ProjectForm({
                     <Field
                       label={t('form.hubLabel', {number: index + 1})}
                       required
-                      hint={knownHubs.size ? t('form.hubKnownHint') : t('form.hubIdHint')}
+                      hint={t('form.hubKnownHint')}
                     >
-                      <input
+                      <select
                         required
-                        type="number"
-                        min={1}
-                        step={1}
-                        list="known-project-hubs"
                         className="input"
                         value={hub.value}
                         onChange={(event) => setDraft({
@@ -954,8 +974,19 @@ function ProjectForm({
                             item.key === hub.key ? {...item, value: event.target.value} : item,
                           ),
                         })}
-                        placeholder={t('form.hubIdPlaceholder')}
-                      />
+                      >
+                        <option value="">{t('form.hubIdPlaceholder')}</option>
+                        {hubOptions.map((option) => {
+                          const id = hubOptionId(option);
+                          if (id === null) return null;
+                          const taken = draft.hubs.some((item) => item.key !== hub.key && item.value === String(id));
+                          return (
+                            <option key={id} value={id} disabled={taken}>
+                              {hubOptionLabel(option)}
+                            </option>
+                          );
+                        })}
+                      </select>
                     </Field>
                   </div>
                   <IconButton
@@ -981,6 +1012,9 @@ function ProjectForm({
                 startDate: '',
                 endDate: '',
                 pictures: [],
+                reportFile: null,
+                reportName: '',
+                reportUrl: null,
               }],
             })}>{t('form.addStage')}</AddButton>}
           >
@@ -1095,6 +1129,46 @@ function ProjectForm({
                       </div>
                     ) : null}
                   </div>
+
+                  <div className="mt-5 border-t border-navy/10 pt-4">
+                    <h5 className="text-xs font-semibold text-navy">{t('form.stageReport')}</h5>
+                    <p className="mt-0.5 text-[11px] text-navy/45">{t('form.stageReportHint')}</p>
+                    {stage.reportName ? (
+                      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2 text-sm text-navy">
+                        <span className="truncate">{stage.reportName}</span>
+                        <button
+                          type="button"
+                          className="text-xs font-semibold text-red-700"
+                          onClick={() => patchStage(stage.key, {reportFile: null, reportName: '', reportUrl: null})}
+                        >
+                          {t('form.removeReport')}
+                        </button>
+                      </div>
+                    ) : (
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        className="mt-3 block w-full text-sm text-navy"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0] ?? null;
+                          if (file && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                            setFormError(t('errors.reportType'));
+                            return;
+                          }
+                          if (file && file.size > 15 * 1024 * 1024) {
+                            setFormError(t('errors.reportSize'));
+                            return;
+                          }
+                          setFormError(null);
+                          patchStage(stage.key, {
+                            reportFile: file,
+                            reportName: file?.name ?? '',
+                            reportUrl: null,
+                          });
+                        }}
+                      />
+                    )}
+                  </div>
                 </article>
               ))}
             </div>
@@ -1102,180 +1176,42 @@ function ProjectForm({
 
           <FormSection
             eyebrow={t('form.step', {number: 4})}
-            title={t('form.activationsTitle')}
-            body={t('form.activationsBody')}
-            action={<AddButton onClick={() => setDraft({
-              ...draft,
-              activations: [...draft.activations, {
-                key: nextKey(),
-                name: '',
-                hubId: '',
-                description: '',
-                date: '',
-                location: '',
-              }],
-            })}>{t('form.addActivation')}</AddButton>}
-          >
-            <div className="space-y-4">
-              {draft.activations.map((activation, index) => (
-                <article key={activation.key} className="rounded-2xl border border-navy/10 bg-[#fbfcfe] p-4 md:p-5">
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <div>
-                      <h4 className="font-semibold text-navy">{t('form.activationNumber', {number: index + 1})}</h4>
-                      <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700">
-                        <CircleDashed size={12} aria-hidden />
-                        {t('form.createdAsDraft')}
-                      </p>
-                    </div>
-                    <IconButton
-                      label={t('form.removeActivation')}
-                      disabled={draft.activations.length === 1}
-                      onClick={() => setDraft({
-                        ...draft,
-                        activations: draft.activations.filter((item) => item.key !== activation.key),
-                      })}
-                    />
-                  </div>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <Field label={t('form.activationName')} required>
-                      <input
-                        required
-                        maxLength={255}
-                        className="input"
-                        value={activation.name}
-                        onChange={(event) => patchActivation(activation.key, {name: event.target.value})}
-                        placeholder={t('form.activationNamePlaceholder')}
-                      />
-                    </Field>
-                    <Field
-                      label={t('form.activationHub')}
-                      required={parsedHubIds.length > 1}
-                      hint={parsedHubIds.length === 1 ? t('form.singleHubHint') : undefined}
-                    >
-                      <select
-                        required={parsedHubIds.length > 1}
-                        className="input"
-                        value={activation.hubId}
-                        onChange={(event) => patchActivation(activation.key, {hubId: event.target.value})}
-                      >
-                        <option value="">
-                          {parsedHubIds.length === 1 ? t('form.useProjectHub') : t('form.selectHub')}
-                        </option>
-                        {parsedHubIds.map((hubId) => (
-                          <option key={hubId} value={hubId}>
-                            {projectHubName(hubId, knownHubs, '#' + hubId)}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label={t('form.activationDate')}>
-                      <input
-                        type="date"
-                        min={draft.startDate || undefined}
-                        max={draft.endDate || undefined}
-                        className="input"
-                        value={activation.date}
-                        onChange={(event) => patchActivation(activation.key, {date: event.target.value})}
-                      />
-                    </Field>
-                    <Field label={t('form.activationLocation')}>
-                      <input
-                        maxLength={500}
-                        className="input"
-                        value={activation.location}
-                        onChange={(event) => patchActivation(activation.key, {location: event.target.value})}
-                        placeholder={t('form.activationLocationPlaceholder')}
-                      />
-                    </Field>
-                    <div className="md:col-span-2">
-                      <Field label={t('form.activationDescription')}>
-                        <textarea
-                          rows={3}
-                          maxLength={10_000}
-                          className="input resize-y"
-                          value={activation.description}
-                          onChange={(event) => patchActivation(activation.key, {description: event.target.value})}
-                        />
-                      </Field>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </FormSection>
-
-          <FormSection
-            eyebrow={t('form.step', {number: 5})}
             title={t('form.partnersTitle')}
             body={t('form.partnersBody')}
-            action={<AddButton onClick={() => setDraft({
-              ...draft,
-              partners: [...draft.partners, {
-                key: nextKey(),
-                name: '',
-                role: '',
-                websiteUrl: '',
-                logoUrl: '',
-              }],
-            })}>{t('form.addPartner')}</AddButton>}
           >
-            {draft.partners.length ? (
-              <div className="space-y-4">
-                {draft.partners.map((partner, index) => (
-                  <article key={partner.key} className="rounded-2xl border border-navy/10 bg-[#fbfcfe] p-4 md:p-5">
-                    <div className="mb-4 flex items-center justify-between gap-3">
-                      <h4 className="font-semibold text-navy">{t('form.partnerNumber', {number: index + 1})}</h4>
-                      <IconButton
-                        label={t('form.removePartner')}
-                        onClick={() => setDraft({
-                          ...draft,
-                          partners: draft.partners.filter((item) => item.key !== partner.key),
-                        })}
+            {partnersError ? <p className="text-sm text-red-700">{t('form.partnersUnavailable')}</p> : null}
+            {partnerOptions.length ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {partnerOptions.map((partner) => {
+                  const selected = draft.partnerIds.includes(partner.id);
+                  return (
+                    <label
+                      key={partner.id}
+                      className={cn(
+                        'flex cursor-pointer items-center gap-3 rounded-xl border p-3',
+                        selected ? 'border-orange bg-orange-50' : 'border-navy/10 bg-white',
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-orange"
+                        checked={selected}
+                        onChange={() => togglePartner(partner.id)}
                       />
-                    </div>
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <Field label={t('form.partnerName')} required>
-                        <input
-                          required
-                          maxLength={255}
-                          className="input"
-                          value={partner.name}
-                          onChange={(event) => patchPartner(partner.key, {name: event.target.value})}
-                        />
-                      </Field>
-                      <Field label={t('form.partnerRole')}>
-                        <input
-                          maxLength={255}
-                          className="input"
-                          value={partner.role}
-                          onChange={(event) => patchPartner(partner.key, {role: event.target.value})}
-                        />
-                      </Field>
-                      <Field label={t('form.partnerWebsite')}>
-                        <input
-                          type="url"
-                          maxLength={2048}
-                          className="input"
-                          value={partner.websiteUrl}
-                          onChange={(event) => patchPartner(partner.key, {websiteUrl: event.target.value})}
-                          placeholder="https://"
-                        />
-                      </Field>
-                      <Field label={t('form.partnerLogo')}>
-                        <input
-                          type="url"
-                          maxLength={2048}
-                          className="input"
-                          value={partner.logoUrl}
-                          onChange={(event) => patchPartner(partner.key, {logoUrl: event.target.value})}
-                          placeholder="https://"
-                        />
-                      </Field>
-                    </div>
-                  </article>
-                ))}
+                      {partner.logo_url ? (
+                        canOptimize(partner.logo_url) ? (
+                          <Image src={partner.logo_url} alt="" width={64} height={28} className="h-7 w-16 object-contain" />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={partner.logo_url} alt="" className="h-7 w-16 object-contain" />
+                        )
+                      ) : null}
+                      <span className="min-w-0 truncate text-sm font-semibold text-navy">{partner.name}</span>
+                    </label>
+                  );
+                })}
               </div>
-            ) : (
+            ) : partnersError ? null : (
               <div className="rounded-2xl border border-dashed border-navy/15 px-5 py-8 text-center">
                 <Building2 size={24} className="mx-auto text-navy/25" aria-hidden />
                 <p className="mt-2 text-sm font-semibold text-navy">{t('form.noPartners')}</p>
@@ -1302,12 +1238,8 @@ function ProjectForm({
               <dd className="font-semibold text-navy">{draft.stages.length}</dd>
             </div>
             <div className="flex items-center justify-between py-3 text-xs">
-              <dt className="text-navy/50">{t('activations')}</dt>
-              <dd className="font-semibold text-navy">{draft.activations.length}</dd>
-            </div>
-            <div className="flex items-center justify-between py-3 text-xs">
               <dt className="text-navy/50">{t('partners')}</dt>
-              <dd className="font-semibold text-navy">{draft.partners.length}</dd>
+              <dd className="font-semibold text-navy">{draft.partnerIds.length}</dd>
             </div>
           </dl>
 
@@ -1428,7 +1360,6 @@ export function ProjectWorkspace({canCreate}: {canCreate: boolean}) {
   if (formOpen && canCreate) {
     return (
       <ProjectForm
-        knownHubs={knownHubs}
         onCancel={() => setFormOpen(false)}
         onCreated={handleCreated}
       />

@@ -550,12 +550,26 @@ export type ProjectStage = {
   start_date: string | null;
   end_date: string | null;
   pictures: ProjectStagePicture[];
+  report_url: string | null;
+  report_filename: string | null;
+};
+
+export type PartnerOut = {
+  id: number;
+  name: string;
+  website_url: string | null;
+  logo_url: string | null;
+};
+
+export type PartnerWrite = {
+  name: string;
+  website_url?: string | null;
+  logo_url: string;
 };
 
 export type ProjectPartner = {
   id: number;
   name: string;
-  role: string | null;
   website_url: string | null;
   logo_url: string | null;
 };
@@ -604,20 +618,10 @@ export type CreateProjectRequest = {
       alt_text?: string;
       caption?: string;
     }>;
+    report_url?: string;
+    report_filename?: string;
   }>;
-  activations: Array<{
-    name: string;
-    hub_id?: number;
-    description?: string;
-    date?: string;
-    location?: string;
-  }>;
-  partners: Array<{
-    name: string;
-    role?: string;
-    website_url?: string;
-    logo_url?: string;
-  }>;
+  partner_ids: number[];
 };
 
 export type PresignProjectImageRequest = {
