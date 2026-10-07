@@ -23,7 +23,7 @@ export type PublicRun = {
   summary: string;
   distanceKm: number | null;
   participantCount: number;
-  /** Dated today (UTC) or later — decides Join vs. View evidence. */
+  /** Dated after today (UTC). The run's own day is already past. */
   upcoming: boolean;
 };
 
@@ -66,7 +66,7 @@ export function toPublicRun(run: RunOut, today: string): PublicRun {
     summary: run.run_description?.trim() || '',
     distanceKm: run.run_distance ?? null,
     participantCount: run.participant_count ?? 0,
-    upcoming: Boolean(run.date && run.date >= today),
+    upcoming: Boolean(run.date && run.date > today),
   };
 }
 

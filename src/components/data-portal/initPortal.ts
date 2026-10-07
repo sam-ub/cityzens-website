@@ -1,5 +1,6 @@
-import type {Chart as ChartType, ChartConfiguration, Plugin} from 'chart.js';
+import type {Chart as ChartType, ChartConfiguration, ChartDataset, Plugin} from 'chart.js';
 import type {
+  CircleMarker,
   LatLngExpression,
   LatLngTuple,
   LayerGroup,
@@ -7,7 +8,7 @@ import type {
   Marker,
   MarkerClusterGroup,
 } from 'leaflet';
-import type {ObservationOut, SessionReadingsOut} from '@/lib/api';
+import type {HeatPointOut, ObservationOut, SessionReadingsOut} from '@/lib/api';
 import {addBasemap} from '@/lib/maps/basemap';
 import {fetchAllRunObservations, fetchAllRunReadings, fetchRunHeat} from '@/lib/runs/run-data';
 
@@ -41,6 +42,20 @@ type Session = {
   /** Readings the sensor recorded, including ones without a usable position. */
   total: number;
   id?: string;
+  packageName: string | null;
+};
+
+type RouteColorMode = 'pm' | 'temp' | 'humidity';
+
+type HeatSample = {
+  t: number;
+  temperature: number;
+  humidity: number;
+};
+
+type PortalDataset = ChartDataset<'line', Array<{x: number; y: number}>> & {
+  sensorIndex: number;
+  metric: 'pm' | 'temp' | 'humidity';
 };
 
 type SpotMarkerOptions = {
@@ -64,6 +79,7 @@ type SensorView = {
   session: Session;
   layer: LayerGroup;
   bounds: Array<[number, number]>;
+  markers: CircleMarker[];
 };
 
 /**
@@ -191,6 +207,34 @@ function timeAxisScales(xTitle: string, yMax = CHART_Y_MAX): ChartScales {
       },
     },
     y: {...Y_SCALE, max: yMax},
+    yTemp: {
+      type: 'linear',
+      position: 'right',
+      stack: 'temp',
+      display: false,
+      grid: {drawOnChartArea: false},
+      title: {
+        display: true,
+        text: '°C',
+        color: '#c2410c',
+        font: {size: 10},
+      },
+      ticks: {color: '#c2410c', font: {size: 10}},
+    },
+    yHum: {
+      type: 'linear',
+      position: 'right',
+      stack: 'humidity',
+      display: false,
+      grid: {drawOnChartArea: false},
+      title: {
+        display: true,
+        text: '%',
+        color: '#0f8fa5',
+        font: {size: 10},
+      },
+      ticks: {color: '#0f8fa5', font: {size: 10}},
+    },
   };
 }
 
@@ -274,6 +318,53 @@ function withAlpha(hex: string, alpha: number) {
   if (!match) return hex;
   const int = parseInt(match[1], 16);
   return `rgba(${(int >> 16) & 255}, ${(int >> 8) & 255}, ${int & 255}, ${alpha})`;
+}
+
+const NO_HEAT_COLOR = '#b7c0cc';
+const TEMP_STOPS: Array<[number, number, number]> = [
+  [37, 99, 235],
+  [234, 179, 8],
+  [194, 65, 12],
+];
+const HUM_STOPS: Array<[number, number, number]> = [
+  [217, 119, 6],
+  [14, 165, 233],
+  [15, 118, 110],
+];
+
+function packageKey(name: string | null | undefined) {
+  const key = name?.trim().toLowerCase();
+  return key || null;
+}
+
+function rampColor(amount: number, stops: Array<[number, number, number]>) {
+  const u = Math.max(0, Math.min(1, amount));
+  const scaled = u * (stops.length - 1);
+  const index = Math.min(stops.length - 2, Math.floor(scaled));
+  const local = scaled - index;
+  const from = stops[index];
+  const to = stops[index + 1];
+  const channel = (i: number) => Math.round(from[i] + (to[i] - from[i]) * local);
+  return `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`;
+}
+
+function unitInRange(value: number, min: number, max: number) {
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max - min < 0.05) return 0.5;
+  return (value - min) / (max - min);
+}
+
+function nearestByTime<T extends {t: number}>(points: T[], t: number): T | null {
+  if (!points.length || !Number.isFinite(t)) return null;
+  let lo = 0;
+  let hi = points.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (points[mid].t < t) lo = mid + 1;
+    else hi = mid;
+  }
+  const after = points[lo];
+  const before = points[lo > 0 ? lo - 1 : 0];
+  return Math.abs(after.t - t) <= Math.abs(before.t - t) ? after : before;
 }
 
 /**
@@ -381,6 +472,7 @@ function sessionFromReadings(session: SessionReadingsOut): Session | null {
     count: pts.length,
     total: session.measurements_count ?? pts.length,
     id: sensorLabel(session),
+    packageName: session.sensor_package_name,
   };
 }
 
@@ -540,10 +632,11 @@ export async function initDataPortal(
   const chartRef: {current: ChartType | null} = {current: null};
   let allSpots: Spot[] = [];
   let spotClusterGroup: MarkerClusterGroup | null = null;
-  let heatLayer: LayerGroup | null = null;
   let activeCategories = new Set<string>();
   let sensorViews: SensorView[] = [];
   let activeSensor = 0;
+  let routeColorMode: RouteColorMode = 'pm';
+  let heatByPackage = new Map<string, HeatSample[]>();
 
   function ensureSensorMarker(at: LatLngExpression) {
     if (sensorMarker) return;
@@ -565,6 +658,33 @@ export async function initDataPortal(
     sensorMarker.setOpacity(1);
   }
 
+  function traceAtTime(sensorIndex: number, t: number) {
+    const point = nearestByTime(sensorViews[sensorIndex]?.session.pts ?? [], t);
+    if (!point || !sensorMarker) return;
+    sensorMarker.setLatLng([point.lat, point.lon]);
+    sensorMarker.setOpacity(1);
+  }
+
+  function heatSamplesFor(packageName: string | null | undefined) {
+    const key = packageKey(packageName);
+    return key ? heatByPackage.get(key) ?? [] : [];
+  }
+
+  function heatAt(packageName: string | null | undefined, t: number) {
+    const near = nearestByTime(heatSamplesFor(packageName), t);
+    if (!near || Math.abs(near.t - t) > TOOLTIP_MATCH_MS) return null;
+    return near;
+  }
+
+  function activeSensorHasHeat() {
+    return heatSamplesFor(sensorViews[activeSensor]?.session.packageName).length > 0;
+  }
+
+  function shownColorMode(): RouteColorMode {
+    if (routeColorMode !== 'pm' && activeSensorHasHeat()) return routeColorMode;
+    return 'pm';
+  }
+
   function hideSensorMarker() {
     if (sensorMarker) sensorMarker.setOpacity(0);
   }
@@ -576,10 +696,11 @@ export async function initDataPortal(
   function makeRouteLayer(session: Session) {
     const layer = L.layerGroup();
     const bounds: Array<[number, number]> = [];
+    const markers: CircleMarker[] = [];
 
     session.pts.forEach((pt) => {
       const cat = aqiCategory(pt.pm);
-      L.circleMarker([pt.lat, pt.lon], {
+      const marker = L.circleMarker([pt.lat, pt.lon], {
         radius: 5,
         // Stroke matches the fill: a contrasting outline on a 5px dot washes
         // out the AQI colour it is supposed to be communicating.
@@ -590,6 +711,7 @@ export async function initDataPortal(
       })
         .addTo(layer)
         .bindTooltip(`${pt.pm.toFixed(1)} µg/m³ · ${cat.label}`);
+      markers.push(marker);
       bounds.push([pt.lat, pt.lon]);
     });
 
@@ -613,7 +735,79 @@ export async function initDataPortal(
       zIndexOffset: 600,
     }).addTo(layer);
 
-    return {layer, bounds};
+    return {layer, bounds, markers};
+  }
+
+  function applyRouteColors() {
+    const view = sensorViews[activeSensor];
+    if (!view) return;
+    const mode = shownColorMode();
+    const samples = heatSamplesFor(view.session.packageName);
+    let tMin = Infinity;
+    let tMax = -Infinity;
+    let hMin = Infinity;
+    let hMax = -Infinity;
+    samples.forEach((sample) => {
+      tMin = Math.min(tMin, sample.temperature);
+      tMax = Math.max(tMax, sample.temperature);
+      hMin = Math.min(hMin, sample.humidity);
+      hMax = Math.max(hMax, sample.humidity);
+    });
+
+    view.markers.forEach((marker, index) => {
+      const pt = view.session.pts[index];
+      const heat = heatAt(view.session.packageName, pt.t);
+      const cat = aqiCategory(pt.pm);
+      let color = cat.bar;
+      if (mode === 'temp') {
+        color = heat
+          ? rampColor(unitInRange(heat.temperature, tMin, tMax), TEMP_STOPS)
+          : NO_HEAT_COLOR;
+      } else if (mode === 'humidity') {
+        color = heat
+          ? rampColor(unitInRange(heat.humidity, hMin, hMax), HUM_STOPS)
+          : NO_HEAT_COLOR;
+      }
+      marker.setStyle({
+        color,
+        fillColor: color,
+        weight: 1,
+        fillOpacity: mode === 'pm' || heat ? 0.9 : 0.45,
+      });
+      const lines = [`${pt.pm.toFixed(1)} µg/m³ · ${cat.label}`];
+      if (heat) {
+        lines.push(`${heat.temperature.toFixed(1)} °C · ${heat.humidity.toFixed(0)}% humidity`);
+      }
+      marker.setTooltipContent(lines.join('<br>'));
+    });
+  }
+
+  function syncColorModeButtons() {
+    const root = $('sensorColorMode');
+    if (!root) return;
+    const hasHeat = activeSensorHasHeat();
+    const mode = shownColorMode();
+    root.querySelectorAll<HTMLButtonElement>('.sl-mode').forEach((button) => {
+      const value = button.dataset.mode;
+      button.disabled = value !== 'pm' && !hasHeat;
+      button.classList.toggle('active', value === mode);
+    });
+  }
+
+  function bindColorMode() {
+    const root = $('sensorColorMode');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    root.querySelectorAll<HTMLButtonElement>('.sl-mode').forEach((button) => {
+      button.onclick = () => {
+        const mode = button.dataset.mode;
+        if (mode !== 'pm' && mode !== 'temp' && mode !== 'humidity') return;
+        if (mode !== 'pm' && !activeSensorHasHeat()) return;
+        routeColorMode = mode;
+        syncColorModeButtons();
+        applyRouteColors();
+      };
+    });
   }
 
   function renderSensorLegend() {
@@ -657,19 +851,98 @@ export async function initDataPortal(
     });
   }
 
-  function highlightChartSensor(index: number) {
-    const chart = chartRef.current;
-    if (!chart) return;
-    chart.data.datasets.forEach((dataset, i) => {
-      const color = sensorViews[i]?.color ?? SENSOR_COLORS[i % SENSOR_COLORS.length];
-      const active = i === index;
-      // Chart.js draws sorted datasets in reverse, so order 0 lands on top.
-      Object.assign(dataset, {
-        borderColor: active ? color : withAlpha(color, 0.24),
+  function heatChartPoints(sensorIndex: number) {
+    const samples = heatSamplesFor(sensorViews[sensorIndex]?.session.packageName);
+    return {
+      temperature: samples.map((sample) => ({x: sample.t, y: +sample.temperature.toFixed(1)})),
+      humidity: samples.map((sample) => ({x: sample.t, y: +sample.humidity.toFixed(1)})),
+    };
+  }
+
+  function buildChartDatasets(): PortalDataset[] {
+    const datasets: PortalDataset[] = chartSeries.map((series, index) => {
+      const active = index === activeSensor;
+      return {
+        label: series.label,
+        data: series.points,
+        sensorIndex: index,
+        metric: 'pm',
+        yAxisID: 'y',
+        borderColor: active ? series.color : withAlpha(series.color, 0.24),
+        backgroundColor: 'transparent',
         borderWidth: active ? 2.75 : 1.25,
-        order: active ? 0 : 1,
-      });
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: series.color,
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 2,
+        tension: 0.3,
+        fill: false,
+        order: active ? 1 : 3,
+      };
     });
+    const heat = heatChartPoints(activeSensor);
+    if (heat.temperature.length > 1) {
+      datasets.push({
+        label: 'Temperature',
+        data: heat.temperature,
+        sensorIndex: activeSensor,
+        metric: 'temp',
+        yAxisID: 'yTemp',
+        borderColor: '#c2410c',
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: '#c2410c',
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 2,
+        tension: 0.25,
+        fill: false,
+        order: 0,
+      });
+    }
+    if (heat.humidity.length > 1) {
+      datasets.push({
+        label: 'Humidity',
+        data: heat.humidity,
+        sensorIndex: activeSensor,
+        metric: 'humidity',
+        yAxisID: 'yHum',
+        borderColor: '#0f8fa5',
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        borderDash: [5, 4],
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: '#0f8fa5',
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 2,
+        tension: 0.25,
+        fill: false,
+        order: 0,
+      });
+    }
+    return datasets;
+  }
+
+  function syncChartDatasets() {
+    const chart = chartRef.current;
+    if (!chart || !chartSeries.length) return;
+    const heat = heatChartPoints(activeSensor);
+    const showTemp = heat.temperature.length > 1;
+    const showHum = heat.humidity.length > 1;
+    chart.data.datasets = buildChartDatasets();
+    const scales = chart.options.scales as Record<string, {display?: boolean}> | undefined;
+    if (scales?.yTemp) scales.yTemp.display = showTemp;
+    if (scales?.yHum) scales.yHum.display = showHum;
+    const hint = $('chartHint');
+    if (hint) {
+      hint.textContent =
+        showTemp || showHum
+          ? 'PM2.5, temperature and humidity · hover to trace on the map'
+          : 'Real AirBeam data · one line per sensor · US EPA AQI bands — hover to trace on map';
+    }
     chart.update('none');
   }
 
@@ -692,7 +965,9 @@ export async function initDataPortal(
       mRoute.textContent = `${(view.session.dist / 1000).toFixed(2)} km`;
     }
 
-    highlightChartSensor(activeSensor);
+    applyRouteColors();
+    syncChartDatasets();
+    syncColorModeButtons();
     syncSensorLegendState();
   }
 
@@ -1085,20 +1360,7 @@ export async function initDataPortal(
     }
     const cat = aqiCategory(readingMean);
 
-    const datasets = series.map((s) => ({
-      label: s.label,
-      data: s.points,
-      borderColor: s.color,
-      backgroundColor: 'transparent',
-      borderWidth: 2,
-      pointRadius: 0,
-      pointHoverRadius: 4,
-      pointHoverBackgroundColor: s.color,
-      pointHoverBorderColor: '#ffffff',
-      pointHoverBorderWidth: 2,
-      tension: 0.3,
-      fill: false,
-    }));
+    const datasets = buildChartDatasets();
 
     const canvas = $('pmChart') as HTMLCanvasElement | null;
     if (!canvas) return;
@@ -1131,9 +1393,10 @@ export async function initDataPortal(
             // Default legend behaviour hides a line, which would leave the map
             // legend and the chart disagreeing about which sensor is showing.
             onClick: (_event, item) => {
-              if (typeof item.datasetIndex === 'number') {
-                setActiveSensor(item.datasetIndex);
-              }
+              const dataset = chartRef.current?.data.datasets[item.datasetIndex ?? -1] as
+                | PortalDataset
+                | undefined;
+              if (dataset?.metric === 'pm') setActiveSensor(dataset.sensorIndex);
             },
           },
           tooltip: {
@@ -1142,20 +1405,43 @@ export async function initDataPortal(
             bodyFont: {family: 'Inter', size: 12},
             callbacks: {
               title: (items) => fmtHM(Number(items[0]?.parsed.x ?? 0)),
-              label: (item) =>
-                `${item.dataset.label}: ${item.parsed.y == null ? '—' : item.parsed.y.toFixed(1)} µg/m³`,
+              label: (item) => {
+                const dataset = item.dataset as PortalDataset;
+                const y = item.parsed.y;
+                if (y == null) return `${dataset.label}: —`;
+                if (dataset.metric === 'temp') return `Temperature: ${y.toFixed(1)} °C`;
+                if (dataset.metric === 'humidity') return `Humidity: ${y.toFixed(0)}%`;
+                return `${dataset.label}: ${y.toFixed(1)} µg/m³`;
+              },
               // The hover only resolves to one sensor now, so the other
               // sensors' readings from that moment are looked up by time.
               afterBody: (items) => {
-                const at = Number(items[0]?.parsed.x);
-                const hovered = items[0]?.datasetIndex;
-                if (!Number.isFinite(at)) return [];
-                return chartSeries.flatMap((s, i) => {
-                  if (i === hovered) return [];
-                  const near = nearestReading(s.points, at);
-                  if (!near || Math.abs(near.x - at) > TOOLTIP_MATCH_MS) return [];
-                  return [`${s.label}: ${near.y.toFixed(1)} µg/m³`];
+                const item = items[0];
+                const at = Number(item?.parsed.x);
+                const dataset = item?.dataset as PortalDataset | undefined;
+                if (!dataset || !Number.isFinite(at)) return [];
+                const lines: string[] = [];
+                const session = sensorViews[dataset.sensorIndex]?.session;
+                if (dataset.metric !== 'pm' && session) {
+                  const point = nearestByTime(session.pts, at);
+                  if (point && Math.abs(point.t - at) <= TOOLTIP_MATCH_MS) {
+                    lines.push(`PM2.5: ${point.pm.toFixed(1)} µg/m³`);
+                  }
+                }
+                const heat = heatAt(session?.packageName, at);
+                if (heat && dataset.metric !== 'temp') {
+                  lines.push(`Temperature: ${heat.temperature.toFixed(1)} °C`);
+                }
+                if (heat && dataset.metric !== 'humidity') {
+                  lines.push(`Humidity: ${heat.humidity.toFixed(0)}%`);
+                }
+                chartSeries.forEach((series, index) => {
+                  if (index === dataset.sensorIndex) return;
+                  const near = nearestReading(series.points, at);
+                  if (!near || Math.abs(near.x - at) > TOOLTIP_MATCH_MS) return;
+                  lines.push(`${series.label}: ${near.y.toFixed(1)} µg/m³`);
                 });
+                return lines;
               },
             },
           },
@@ -1166,7 +1452,16 @@ export async function initDataPortal(
         ),
         onHover: (_event, elements) => {
           const hit = elements?.[0];
-          if (hit) traceSensorPoint(hit.datasetIndex, hit.index);
+          const dataset = chartRef.current?.data.datasets[hit?.datasetIndex ?? -1] as
+            | PortalDataset
+            | undefined;
+          if (!hit || !dataset) return;
+          if (dataset.metric === 'pm') {
+            traceSensorPoint(dataset.sensorIndex, hit.index);
+            return;
+          }
+          const at = dataset.data[hit.index]?.x;
+          if (at != null) traceAtTime(dataset.sensorIndex, at);
         },
       },
     };
@@ -1228,13 +1523,14 @@ export async function initDataPortal(
     const series = buildSensorSeries(sessions);
 
     sensorViews = sessions.map((session, i) => {
-      const {layer, bounds} = makeRouteLayer(session);
+      const {layer, bounds, markers} = makeRouteLayer(session);
       return {
         label: series[i].label,
         color: series[i].color,
         session,
         layer,
         bounds,
+        markers,
       };
     });
 
@@ -1255,14 +1551,12 @@ export async function initDataPortal(
   /** Back to the idle shell so a second run never inherits the first one's numbers. */
   function resetDashboard() {
     runLayers.clearLayers();
-    if (heatLayer) {
-      map.removeLayer(heatLayer);
-      heatLayer = null;
-    }
     const heatCards = $('heatCards');
     if (heatCards) heatCards.hidden = true;
     sensorMarker = null;
     chartSeries = [];
+    heatByPackage = new Map();
+    routeColorMode = 'pm';
     if (spotClusterGroup) {
       map.removeLayer(spotClusterGroup);
       spotClusterGroup = null;
@@ -1271,6 +1565,12 @@ export async function initDataPortal(
     activeCategories = new Set();
     sensorViews = [];
     activeSensor = 0;
+    syncColorModeButtons();
+    const chartHint = $('chartHint');
+    if (chartHint) {
+      chartHint.textContent =
+        'Real AirBeam data · one line per sensor · US EPA AQI bands — hover to trace on map';
+    }
     renderSensorLegend();
     map.closePopup();
 
@@ -1374,26 +1674,26 @@ export async function initDataPortal(
     if (node) node.textContent = value;
   }
 
+  function indexHeat(points: HeatPointOut[]) {
+    const grouped = new Map<string, HeatSample[]>();
+    points.forEach((point) => {
+      const key = packageKey(point.sensor_package_name);
+      const t = parseTime(point.recorded_at);
+      if (!key || !Number.isFinite(t)) return;
+      const list = grouped.get(key) ?? [];
+      list.push({t, temperature: point.temperature, humidity: point.humidity});
+      grouped.set(key, list);
+    });
+    grouped.forEach((list) => list.sort((a, b) => a.t - b.t));
+    heatByPackage = grouped;
+  }
+
   async function loadHeat(runId: number) {
     const cards = $('heatCards');
     try {
       const payload = await fetchRunHeat(runId, {signal});
       if (signal?.aborted || mapRemoved || !payload.summary.has_data) return;
-      heatLayer = L.layerGroup().addTo(map);
-      for (const point of payload.points) {
-        const marker = L.circleMarker([point.latitude, point.longitude], {
-          radius: 5,
-          color: '#c2410c',
-          weight: 1,
-          fillColor: '#fb923c',
-          fillOpacity: 0.85,
-        });
-        const when = point.recorded_at.replace('T', ' ').slice(0, 19);
-        marker.bindPopup(
-          `<strong>Heat</strong><br>${point.sensor_package_name}<br>${when}<br>${point.temperature} °C · ${point.humidity}% humidity`,
-        );
-        heatLayer.addLayer(marker);
-      }
+      indexHeat(payload.points);
       const summary = payload.summary;
       setHeatCard('heatPoints', summary.readings_count.toLocaleString());
       setHeatCard('heatHumPoints', summary.readings_count.toLocaleString());
@@ -1404,6 +1704,11 @@ export async function initDataPortal(
       setHeatCard('heatHumMin', summary.min_humidity == null ? '—' : `${summary.min_humidity}%`);
       setHeatCard('heatHumMax', summary.max_humidity == null ? '—' : `${summary.max_humidity}%`);
       if (cards) cards.hidden = false;
+      if (sensorViews.length) {
+        applyRouteColors();
+        syncChartDatasets();
+        syncColorModeButtons();
+      }
     } catch (err) {
       if (signal?.aborted || mapRemoved) return;
       console.error('Heat load failed:', err);
@@ -1476,6 +1781,7 @@ export async function initDataPortal(
     });
   }
 
+  bindColorMode();
   renderGaugeScale(null);
   renderEmptyChart();
 
