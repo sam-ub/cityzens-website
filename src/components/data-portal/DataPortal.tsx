@@ -162,6 +162,7 @@ export function DataPortal({runId}: DataPortalProps) {
               </button>
               <div className="mf-body" id="mapFilterBody" />
             </div>
+            <div className="heat-summary" id="heatSummary" hidden />
             <div className="sensor-legend" id="sensorLegend" hidden>
               <div className="sl-head" id="sensorLegendTitle">
                 AirBeam sensors

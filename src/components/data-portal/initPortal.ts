@@ -9,7 +9,7 @@ import type {
 } from 'leaflet';
 import type {ObservationOut, SessionReadingsOut} from '@/lib/api';
 import {addBasemap} from '@/lib/maps/basemap';
-import {fetchAllRunObservations, fetchAllRunReadings} from '@/lib/runs/run-data';
+import {fetchAllRunObservations, fetchAllRunReadings, fetchRunHeat} from '@/lib/runs/run-data';
 
 type AqiBand = {
   min: number;
@@ -540,6 +540,7 @@ export async function initDataPortal(
   const chartRef: {current: ChartType | null} = {current: null};
   let allSpots: Spot[] = [];
   let spotClusterGroup: MarkerClusterGroup | null = null;
+  let heatLayer: LayerGroup | null = null;
   let activeCategories = new Set<string>();
   let sensorViews: SensorView[] = [];
   let activeSensor = 0;
@@ -1254,6 +1255,15 @@ export async function initDataPortal(
   /** Back to the idle shell so a second run never inherits the first one's numbers. */
   function resetDashboard() {
     runLayers.clearLayers();
+    if (heatLayer) {
+      map.removeLayer(heatLayer);
+      heatLayer = null;
+    }
+    const heatSummary = $('heatSummary');
+    if (heatSummary) {
+      heatSummary.hidden = true;
+      heatSummary.innerHTML = '';
+    }
     sensorMarker = null;
     chartSeries = [];
     if (spotClusterGroup) {
@@ -1362,6 +1372,42 @@ export async function initDataPortal(
     }
   }
 
+  async function loadHeat(runId: number) {
+    const box = $('heatSummary');
+    try {
+      const payload = await fetchRunHeat(runId, {signal});
+      if (signal?.aborted || mapRemoved || !payload.summary.has_data) return;
+      heatLayer = L.layerGroup().addTo(map);
+      for (const point of payload.points) {
+        const marker = L.circleMarker([point.latitude, point.longitude], {
+          radius: 5,
+          color: '#c2410c',
+          weight: 1,
+          fillColor: '#fb923c',
+          fillOpacity: 0.85,
+        });
+        const when = point.recorded_at.replace('T', ' ').slice(0, 19);
+        marker.bindPopup(
+          `<strong>Heat</strong><br>${point.sensor_package_name}<br>${when}<br>${point.temperature} °C · ${point.humidity}% humidity`,
+        );
+        heatLayer.addLayer(marker);
+      }
+      if (!box) return;
+      const summary = payload.summary;
+      const sensors = summary.sensors
+        .map(
+          (sensor) =>
+            `${sensor.sensor_package_name}: ${sensor.readings_count} points, mean ${sensor.mean_temperature} °C`,
+        )
+        .join('<br>');
+      box.hidden = false;
+      box.innerHTML = `<strong>Heat · ${summary.readings_count} points</strong>Mean ${summary.mean_temperature} °C · humidity ${summary.mean_humidity}%<br>${sensors}`;
+    } catch (err) {
+      if (signal?.aborted || mapRemoved) return;
+      console.error('Heat load failed:', err);
+    }
+  }
+
   async function loadObservations(runId: number): Promise<Array<[number, number]>> {
     let stage = 'startup';
     try {
@@ -1413,6 +1459,7 @@ export async function initDataPortal(
     const [routeBounds, spotBounds] = await Promise.all([
       loadAirQuality(runId),
       loadObservations(runId),
+      loadHeat(runId),
     ]);
     if (signal?.aborted || mapRemoved) return;
 

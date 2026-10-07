@@ -8,6 +8,7 @@
  */
 import {apiFetch, RUNS} from '@/lib/api';
 import type {
+  HeatReadingsOut,
   ObservationOut,
   ReadingOut,
   RunObservationsOut,
@@ -58,6 +59,13 @@ export async function fetchAllRunReadings(
     offset: 0,
     per_session: null,
   };
+}
+
+export async function fetchRunHeat(
+  runId: number,
+  {signal}: FetchOptions = {},
+): Promise<HeatReadingsOut> {
+  return apiFetch<HeatReadingsOut>(RUNS.heat(runId), {signal});
 }
 
 export async function fetchAllRunObservations(
