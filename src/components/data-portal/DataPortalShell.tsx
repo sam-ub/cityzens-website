@@ -19,6 +19,8 @@ import {
   downloadTextFile,
   fetchAllRunObservations,
   fetchAllRunReadings,
+  fetchRunHeat,
+  heatToCsv,
   observationsToCsv,
   readingsToCsv,
 } from '@/lib/runs/run-data';
@@ -163,13 +165,17 @@ export function DataPortalShell({
     if (!canDownload || !activeRun || download.status === 'busy') return;
     setDownload({status: 'busy'});
     try {
-      const [readings, observations] = await Promise.all([
+      const [readings, observations, heat] = await Promise.all([
         fetchAllRunReadings(activeRun.id),
         fetchAllRunObservations(activeRun.id),
+        fetchRunHeat(activeRun.id),
       ]);
       const prefix = `run-${activeRun.id}`;
       downloadTextFile(`${prefix}-airbeam-readings.csv`, readingsToCsv(readings));
       downloadTextFile(`${prefix}-observations.csv`, observationsToCsv(observations));
+      if (heat.summary.has_data && heat.points.length) {
+        downloadTextFile(`${prefix}-heat.csv`, heatToCsv(heat));
+      }
       setDownload({status: 'idle'});
     } catch (error) {
       console.error('[data-portal] download failed', activeRun.id, error);
