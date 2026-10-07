@@ -1396,6 +1396,7 @@ export async function initDataPortal(
       }
       const summary = payload.summary;
       setHeatCard('heatPoints', summary.readings_count.toLocaleString());
+      setHeatCard('heatHumPoints', summary.readings_count.toLocaleString());
       setHeatCard('heatMean', summary.mean_temperature == null ? '—' : `${summary.mean_temperature} °C`);
       setHeatCard('heatMin', summary.min_temperature == null ? '—' : `${summary.min_temperature} °C`);
       setHeatCard('heatMax', summary.max_temperature == null ? '—' : `${summary.max_temperature} °C`);

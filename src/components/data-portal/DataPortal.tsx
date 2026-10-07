@@ -175,14 +175,19 @@ export function DataPortal({runId}: DataPortalProps) {
         <aside className="panel insight">
           <div className="heat-cards" id="heatCards" hidden>
             <div className="p-head">
-              <h2>Heat</h2>
-              <span className="hint">Paired with the AirBeam</span>
+              <h2>Temperature</h2>
             </div>
             <div className="heat-card-grid">
-              <div className="heat-card"><span>Heat points</span><b id="heatPoints">—</b></div>
+              <div className="heat-card"><span>Temp points</span><b id="heatPoints">—</b></div>
               <div className="heat-card"><span>Mean temp</span><b id="heatMean">—</b></div>
               <div className="heat-card"><span>Min temp</span><b id="heatMin">—</b></div>
               <div className="heat-card"><span>Max temp</span><b id="heatMax">—</b></div>
+            </div>
+            <div className="p-head heat-next">
+              <h2>Humidity</h2>
+            </div>
+            <div className="heat-card-grid">
+              <div className="heat-card"><span>Hum points</span><b id="heatHumPoints">—</b></div>
               <div className="heat-card"><span>Mean humidity</span><b id="heatHumMean">—</b></div>
               <div className="heat-card"><span>Min humidity</span><b id="heatHumMin">—</b></div>
               <div className="heat-card"><span>Max humidity</span><b id="heatHumMax">—</b></div>
