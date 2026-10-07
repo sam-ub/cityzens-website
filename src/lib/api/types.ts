@@ -594,6 +594,7 @@ export type Project = {
   created_by_id: number;
   created_at: string;
   updated_at: string;
+  objectives: string[];
   hubs: ProjectHubReference[];
   stages: ProjectStage[];
   activations: ProjectActivation[];
@@ -622,6 +623,7 @@ export type CreateProjectRequest = {
     report_filename?: string;
   }>;
   partner_ids: number[];
+  objectives: string[];
 };
 
 export type PresignProjectImageRequest = {

@@ -83,6 +83,7 @@ export const RUNS = {
   byId: (runId: number) => `/runs/${runId}` as const,
   readings: (runId: number) => `/runs/${runId}/readings` as const,
   observations: (runId: number) => `/runs/${runId}/observations` as const,
+  aircastSync: (runId: number) => `/runs/${runId}/aircast-sync` as const,
   join: (runId: number) => `/runs/${runId}/join` as const,
   participants: (runId: number) => `/runs/${runId}/participants` as const,
   invitations: (runId: number) => `/runs/${runId}/invitations` as const,

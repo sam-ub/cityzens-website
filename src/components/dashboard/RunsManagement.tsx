@@ -848,13 +848,125 @@ function archiveDates(years: number) {
   };
 }
 
+function PullDataDialog({run, onClose}: {run: RunOut; onClose: () => void}) {
+  const [sensors, setSensors] = useState<AssignableSensorOut[]>([]);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(run.sensor_package_names));
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+
+  useEffect(() => {
+    const abort = new AbortController();
+    setLoading(true);
+    setError('');
+    void apiFetch<AssignableSensorOut[]>(RUNS.sensors, {signal: abort.signal})
+      .then((rows) => setSensors(rows))
+      .catch((loadError) => {
+        if (!abort.signal.aborted) setError(messageFrom(loadError));
+      })
+      .finally(() => {
+        if (!abort.signal.aborted) setLoading(false);
+      });
+    return () => abort.abort();
+  }, []);
+
+  function toggle(name: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  }
+
+  async function submit() {
+    setSubmitting(true);
+    setError('');
+    try {
+      const result = await apiFetch<{devices: number}>(RUNS.aircastSync(run.id), {
+        body: {sensor_package_names: [...selected]},
+      });
+      setDone(
+        `Pull started for ${result.devices} sensor${result.devices === 1 ? '' : 's'} on ${run.date}. It will finish in the background.`,
+      );
+    } catch (submitError) {
+      setError(messageFrom(submitError));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/45 p-4" role="dialog" aria-modal="true" aria-labelledby="pull-data-title">
+      <Card className="max-h-[85vh] w-full max-w-lg overflow-y-auto">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="pull-data-title" className="text-lg font-semibold text-navy">
+              Pull data · {run.run_name || 'Untitled run'}
+            </h2>
+            <p className="mt-1 text-xs text-navy/50">
+              Starts a background sync of the selected AirBeams for {run.date || 'this run'} under run {run.id}.
+            </p>
+          </div>
+          <button type="button" className="rounded-full border border-navy/15 px-3 py-1.5 text-xs font-semibold text-navy" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        {loading ? <p role="status" className="mt-5 text-sm text-navy/50">Loading sensors…</p> : null}
+        {error ? <p role="alert" className="mt-5 text-sm text-red-700">{error}</p> : null}
+        {done ? <p role="status" className="mt-5 text-sm text-green-700">{done}</p> : null}
+        {!loading && !sensors.length && !error ? (
+          <p className="mt-5 text-sm text-navy/55">No working AirBeam sensors are available.</p>
+        ) : null}
+        {!loading && sensors.length ? (
+          <ul className="mt-5 space-y-2">
+            {sensors.map((sensor) => {
+              const label = [sensor.hub_name, sensor.city].filter(Boolean).join(' · ');
+              return (
+                <li key={sensor.sensor_package_name}>
+                  <label className="flex items-start gap-3 rounded-xl border border-navy/10 px-3 py-2 text-sm text-navy">
+                    <input
+                      type="checkbox"
+                      className="mt-1"
+                      checked={selected.has(sensor.sensor_package_name)}
+                      onChange={() => toggle(sensor.sensor_package_name)}
+                      disabled={submitting || Boolean(done)}
+                    />
+                    <span>
+                      <span className="font-medium">{sensor.sensor_package_name}</span>
+                      {label ? <span className="mt-0.5 block text-xs text-navy/50">{label}</span> : null}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        <div className="mt-5 flex justify-end">
+          <button
+            type="button"
+            disabled={submitting || loading || Boolean(done) || selected.size === 0 || !run.date}
+            onClick={() => void submit()}
+            className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+          >
+            {submitting ? 'Starting…' : `Pull data (${selected.size})`}
+          </button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 function PastRunsView({user}: {user: SessionUser}) {
   const [runs, setRuns] = useState<RunOut[]>([]);
   const [years, setYears] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState<RunOut | null>(null);
+  const [pulling, setPulling] = useState<RunOut | null>(null);
   const canDelete = can(user, 'delete-run');
+  const canPullData = user.staffRoles.includes('admin');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -931,12 +1043,22 @@ function PastRunsView({user}: {user: SessionUser}) {
                   View participants
                 </button>
               ) : null}
+              {canPullData ? (
+                <button
+                  type="button"
+                  onClick={() => setPulling(run)}
+                  className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy"
+                >
+                  Pull data
+                </button>
+              ) : null}
               {canDelete ? (
                 <DeleteRunButton
                   run={run}
                   onDeleted={() => {
                     setError('');
                     if (viewing?.id === run.id) setViewing(null);
+                    if (pulling?.id === run.id) setPulling(null);
                     void load();
                   }}
                   onError={setError}
@@ -947,6 +1069,7 @@ function PastRunsView({user}: {user: SessionUser}) {
         ))}
       </div>
       {viewing ? <ParticipantList run={viewing} onClose={() => setViewing(null)} /> : null}
+      {pulling ? <PullDataDialog run={pulling} onClose={() => setPulling(null)} /> : null}
       {!error ? (
         <div className="flex justify-center">
           <button
