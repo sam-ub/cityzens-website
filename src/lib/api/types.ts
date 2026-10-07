@@ -474,6 +474,53 @@ export type ObservationFacts = {
   has_data: boolean;
 };
 
+export type HeatSensorFacts = {
+  sensor_package_name: string;
+  readings_count: number;
+  mean_temperature: number | null;
+  min_temperature: number | null;
+  max_temperature: number | null;
+  mean_humidity: number | null;
+};
+
+export type HeatFacts = {
+  readings_count: number;
+  sensor_count: number;
+  sensors: HeatSensorFacts[];
+  mean_temperature: number | null;
+  min_temperature: number | null;
+  max_temperature: number | null;
+  mean_humidity: number | null;
+  has_data: boolean;
+};
+
+export type HeatPointOut = {
+  id: number;
+  sensor_package_name: string;
+  latitude: number;
+  longitude: number;
+  temperature: number;
+  humidity: number;
+  recorded_at: string;
+};
+
+export type HeatReadingsOut = {
+  run_id: number;
+  summary: HeatFacts;
+  points: HeatPointOut[];
+};
+
+export type HeatUpload = {
+  sensor_package_name: string;
+  points: Array<{
+    recorded_at: string;
+    latitude: number;
+    longitude: number;
+    temperature: number;
+    humidity: number;
+  }>;
+};
+
 export type BriefFacts = {
   run_id: number;
   run_name: string | null;
@@ -491,6 +538,7 @@ export type BriefFacts = {
   participant_count: number;
   air_quality: AirQualityFacts;
   observations: ObservationFacts;
+  heat?: HeatFacts;
 };
 
 export type BriefNarrative = {

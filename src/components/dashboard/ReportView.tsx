@@ -20,6 +20,7 @@ import {
   Save,
   Sparkles,
   Target,
+  Thermometer,
   ThumbsDown,
   ThumbsUp,
   Users,
@@ -1014,6 +1015,47 @@ export function ReportView() {
                   </div>
                   <p className="mt-5 text-xs leading-5 text-navy/40">{t('report.indicativeNote')}</p>
                 </ReportSection>
+
+                {facts.heat?.has_data ? (
+                  <ReportSection icon={Thermometer} eyebrow="03b" title={t('report.heatTitle')}>
+                    <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatPoints')}
+                        value={facts.heat.readings_count.toLocaleString()}
+                        note={t('report.heatSensors', {count: facts.heat.sensor_count})}
+                      />
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatMean')}
+                        value={facts.heat.mean_temperature == null ? '—' : `${facts.heat.mean_temperature} °C`}
+                        note={
+                          facts.heat.min_temperature == null
+                            ? undefined
+                            : `${facts.heat.min_temperature}–${facts.heat.max_temperature} °C`
+                        }
+                      />
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatHumidity')}
+                        value={facts.heat.mean_humidity == null ? '—' : `${facts.heat.mean_humidity}%`}
+                      />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {facts.heat.sensors.map((sensor) => (
+                        <div key={sensor.sensor_package_name} className="rounded-2xl border border-navy/10 bg-navy/[0.02] p-4">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-orange">
+                            {t('report.heatPaired')}
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-navy">{sensor.sensor_package_name}</p>
+                          <p className="mt-2 text-xs text-navy/55">
+                            {sensor.readings_count.toLocaleString()} {t('report.heatPoints').toLowerCase()} · {sensor.mean_temperature} °C · {sensor.mean_humidity}%
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </ReportSection>
+                ) : null}
 
                 <ReportSection icon={Camera} eyebrow="04" title={t('report.observationsTitle')}>
                   {editing ? (

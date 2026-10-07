@@ -29,6 +29,7 @@ import {
 import {can, hasLevel} from '@/lib/permissions';
 import {hubCenter, hubCountry} from '@/lib/runs/hub-geo';
 import {Card, PageHeader, PrimaryButton, StatusBadge} from './DashboardUI';
+import {HeatDataUpload} from './HeatDataUpload';
 import {Toast, useToast, type ToastTone} from './Toast';
 
 const RunRouteMap = dynamic(() => import('./RunRouteMap'), {ssr: false});
@@ -965,6 +966,7 @@ function PastRunsView({user}: {user: SessionUser}) {
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState<RunOut | null>(null);
   const [pulling, setPulling] = useState<RunOut | null>(null);
+  const [heatRun, setHeatRun] = useState<RunOut | null>(null);
   const canDelete = can(user, 'delete-run');
   const canPullData = user.staffRoles.includes('admin');
 
@@ -1052,6 +1054,15 @@ function PastRunsView({user}: {user: SessionUser}) {
                   Pull data
                 </button>
               ) : null}
+              {canPullData ? (
+                <button
+                  type="button"
+                  onClick={() => setHeatRun(run)}
+                  className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy"
+                >
+                  Heat data
+                </button>
+              ) : null}
               {canDelete ? (
                 <DeleteRunButton
                   run={run}
@@ -1059,6 +1070,7 @@ function PastRunsView({user}: {user: SessionUser}) {
                     setError('');
                     if (viewing?.id === run.id) setViewing(null);
                     if (pulling?.id === run.id) setPulling(null);
+                    if (heatRun?.id === run.id) setHeatRun(null);
                     void load();
                   }}
                   onError={setError}
@@ -1070,6 +1082,7 @@ function PastRunsView({user}: {user: SessionUser}) {
       </div>
       {viewing ? <ParticipantList run={viewing} onClose={() => setViewing(null)} /> : null}
       {pulling ? <PullDataDialog run={pulling} onClose={() => setPulling(null)} /> : null}
+      {heatRun ? <HeatDataUpload run={heatRun} onClose={() => setHeatRun(null)} /> : null}
       {!error ? (
         <div className="flex justify-center">
           <button
