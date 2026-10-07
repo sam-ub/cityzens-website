@@ -29,6 +29,9 @@ const SENSOR_ID_PATTERN = /^Airbeam[^:]+:[A-Za-z0-9]{10,12}$/i;
 const SENSOR_ID_EXAMPLE = 'AirbeamMini:XXXXXXXXXX';
 const SENSOR_ID_HINT = 'Airbeam3:XXXXXXXXXX or AirbeamMini:XXXXXXXXXXXX. No spaces.';
 
+/** Devices with no hub are filterable too, so they need a key of their own. */
+const UNASSIGNED_HUB = 'unassigned';
+
 function hubId(hub: HubOut): number | null {
   return hub.id ?? hub._id ?? null;
 }
@@ -53,6 +56,7 @@ export function DevicesManagement({user}: {user: SessionUser}) {
   const [reporting, setReporting] = useState<ManagedDeviceOut | null>(null);
   const [search, setSearch] = useState('');
   const [condition, setCondition] = useState('');
+  const [hubFilter, setHubFilter] = useState('');
   const [reportStatus, setReportStatus] = useState('');
   const [sortBy, setSortBy] = useState('reported_at');
   const [descending, setDescending] = useState(true);
@@ -96,6 +100,51 @@ export function DevicesManagement({user}: {user: SessionUser}) {
     () => hubs.filter((hub) => hubId(hub) !== null),
     [hubs],
   );
+
+  const hubNamesById = useMemo(
+    () => new Map(usableHubs.map((hub) => [hubId(hub) as number, hubName(hub)])),
+    [usableHubs],
+  );
+
+  /**
+   * Built from the devices on hand rather than the full hub list, so every
+   * option has something behind it — picking one can never empty the table.
+   */
+  const hubOptions = useMemo(() => {
+    const labels = new Map<string, string>();
+    for (const device of devices) {
+      if (device.hub_id == null) {
+        labels.set(UNASSIGNED_HUB, 'Unassigned');
+        continue;
+      }
+      const key = String(device.hub_id);
+      if (labels.has(key)) continue;
+      labels.set(
+        key,
+        device.hub_name?.trim() || hubNamesById.get(device.hub_id) || `Hub ${device.hub_id}`,
+      );
+    }
+    return [...labels.entries()]
+      .map(([id, label]) => ({id, label}))
+      .sort((a, b) => {
+        if (a.id === UNASSIGNED_HUB) return 1;
+        if (b.id === UNASSIGNED_HUB) return -1;
+        return a.label.localeCompare(b.label);
+      });
+  }, [devices, hubNamesById]);
+
+  // Reassigning a device's hub refetches the list, which can retire the hub
+  // being filtered on. Falling back to every device beats showing none.
+  const hubFilterApplies = Boolean(hubFilter) && hubOptions.some((option) => option.id === hubFilter);
+
+  const visibleDevices = useMemo(() => {
+    if (!hubFilterApplies) return devices;
+    return devices.filter((device) =>
+      hubFilter === UNASSIGNED_HUB
+        ? device.hub_id == null
+        : String(device.hub_id) === hubFilter,
+    );
+  }, [devices, hubFilter, hubFilterApplies]);
 
   function deviceDraft(device: ManagedDeviceOut) {
     return drafts[device.sensor_package_name] ?? {
@@ -191,7 +240,7 @@ export function DevicesManagement({user}: {user: SessionUser}) {
             onClick={() => setTab(key)}
             className={`border-b-2 px-4 py-3 text-sm font-semibold capitalize ${tab === key ? 'border-orange text-orange' : 'border-transparent text-navy/50'}`}
           >
-            {key} {key === 'devices' ? `(${devices.length})` : `(${reports.length})`}
+            {key} {key === 'devices' ? `(${visibleDevices.length})` : `(${reports.length})`}
           </button>
         ))}
       </div>
@@ -207,9 +256,22 @@ export function DevicesManagement({user}: {user: SessionUser}) {
               <option value="">All conditions</option>
               {CONDITIONS.map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
+            {hubOptions.length > 1 ? (
+              <select
+                aria-label="Filter devices by hub"
+                className="input sm:w-52"
+                value={hubFilterApplies ? hubFilter : ''}
+                onChange={(event) => setHubFilter(event.target.value)}
+              >
+                <option value="">All hubs</option>
+                {hubOptions.map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </select>
+            ) : null}
           </Card>
-          {!loading && !devices.length ? <Card><p className="text-sm text-navy/55">No Airbeam devices found.</p></Card> : null}
-          {devices.length ? (
+          {!loading && !visibleDevices.length ? <Card><p className="text-sm text-navy/55">No Airbeam devices found.</p></Card> : null}
+          {visibleDevices.length ? (
             <Card className="overflow-x-auto p-0">
               <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
                 <thead>
@@ -222,7 +284,7 @@ export function DevicesManagement({user}: {user: SessionUser}) {
                   </tr>
                 </thead>
                 <tbody>
-                  {devices.map((device) => {
+                  {visibleDevices.map((device) => {
                     const draft = deviceDraft(device);
                     const dirty = isDeviceDirty(device);
                     const saving = savingKey === device.sensor_package_name;
