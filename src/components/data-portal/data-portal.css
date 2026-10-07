@@ -338,6 +338,10 @@
   margin-bottom: 14px;
 }
 
+.data-portal .heat-cards .heat-next {
+  margin-top: 12px;
+}
+
 .data-portal .heat-cards[hidden] {
   display: none;
 }

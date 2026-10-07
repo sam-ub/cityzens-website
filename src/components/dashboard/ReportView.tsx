@@ -1131,7 +1131,10 @@ export function ReportView() {
 
                 {facts.heat?.has_data ? (
                   <ReportSection icon={Thermometer} eyebrow="03b" title={t('report.heatTitle')}>
-                    <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-navy/70">
+                      {t('report.heatTempTitle')}
+                    </h3>
+                    <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                       <Metric
                         icon={Thermometer}
                         label={t('report.heatPoints')}
@@ -1152,6 +1155,16 @@ export function ReportView() {
                         icon={Thermometer}
                         label={t('report.heatMax')}
                         value={facts.heat.max_temperature == null ? '—' : `${facts.heat.max_temperature} °C`}
+                      />
+                    </div>
+                    <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-navy/70">
+                      {t('report.heatHumTitle')}
+                    </h3>
+                    <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatHumPoints')}
+                        value={facts.heat.readings_count.toLocaleString()}
                       />
                       <Metric
                         icon={Thermometer}
