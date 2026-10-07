@@ -14,6 +14,7 @@ import {
   FolderKanban,
   ImagePlus,
   Layers3,
+  Pencil,
   LoaderCircle,
   MapPin,
   Plus,
@@ -79,6 +80,7 @@ type ProjectDraft = {
   hubs: Array<{key: number; value: string}>;
   stages: DraftStage[];
   partnerIds: number[];
+  objectives: Array<{key: number; text: string}>;
 };
 
 class ProjectImageUploadError extends Error {
@@ -115,6 +117,40 @@ function initialDraft(): ProjectDraft {
       },
     ],
     partnerIds: [],
+    objectives: [],
+  };
+}
+
+function draftFromProject(project: Project): ProjectDraft {
+  let next = 1;
+  const key = () => next++;
+  return {
+    name: project.name,
+    description: project.description,
+    startDate: project.start_date,
+    endDate: project.end_date,
+    hubs: project.hubs.length
+      ? project.hubs.map((hub) => ({key: key(), value: String(hub.id)}))
+      : [{key: key(), value: ''}],
+    stages: project.stages.map((stage) => ({
+      key: key(),
+      name: stage.name,
+      description: stage.description ?? '',
+      startDate: stage.start_date ?? '',
+      endDate: stage.end_date ?? '',
+      pictures: stage.pictures.map((picture) => ({
+        key: key(),
+        file: null,
+        uploadedUrl: picture.url,
+        altText: picture.alt_text ?? '',
+        caption: picture.caption ?? '',
+      })),
+      reportFile: null,
+      reportName: stage.report_filename ?? (stage.report_url ? 'Report' : ''),
+      reportUrl: stage.report_url,
+    })),
+    partnerIds: project.partners.map((partner) => partner.id),
+    objectives: (project.objectives ?? []).map((text) => ({key: key(), text})),
   };
 }
 
@@ -337,11 +373,13 @@ function AddButton({
 
 function PicturePicker({
   file,
+  existingUrl,
   label,
   hint,
   onChange,
 }: {
   file: File | null;
+  existingUrl: string | null;
   label: string;
   hint: string;
   onChange: (file: File | null) => void;
@@ -365,10 +403,10 @@ function PicturePicker({
         {label} <span className="text-orange">*</span>
       </span>
       <span className="flex min-h-32 overflow-hidden rounded-xl border border-dashed border-navy/20 bg-navy/[0.02] transition group-hover:border-orange/50 group-hover:bg-orange-50/50">
-        {previewUrl ? (
+        {previewUrl || existingUrl ? (
           <span
             className="w-32 shrink-0 bg-cover bg-center"
-            style={{backgroundImage: 'url("' + previewUrl + '")'}}
+            style={{backgroundImage: 'url("' + (previewUrl || existingUrl) + '")'}}
             aria-hidden
           />
         ) : (
@@ -389,7 +427,7 @@ function PicturePicker({
         </span>
       </span>
       <input
-        required
+        required={!existingUrl}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
         className="sr-only"
@@ -408,9 +446,11 @@ function projectHubName(hubId: number | null, hubs: Map<number, ProjectHubRefere
 function ProjectRecord({
   project,
   knownHubs,
+  onEdit,
 }: {
   project: Project;
   knownHubs: Map<number, ProjectHubReference>;
+  onEdit?: () => void;
 }) {
   const t = useTranslations('Dashboard.projects');
   const locale = useLocale();
@@ -484,8 +524,33 @@ function ProjectRecord({
       </summary>
 
       <div className="border-t border-navy/10 bg-[#fbfcfe] px-5 py-6 md:px-6">
+        {onEdit ? (
+          <div className="mb-6 flex justify-end">
+            <button
+              type="button"
+              onClick={onEdit}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-navy/15 px-4 text-xs font-semibold text-navy transition hover:border-orange hover:text-orange"
+            >
+              <Pencil size={14} aria-hidden />
+              {t('editProject')}
+            </button>
+          </div>
+        ) : null}
         <div className="grid gap-8 xl:grid-cols-[1.2fr_0.8fr]">
           <section>
+            {(project.objectives ?? []).length ? (
+              <div className="mb-8">
+                <SectionHeading title={t('projectObjectives')} />
+                <ol className="mt-4 space-y-2">
+                  {(project.objectives ?? []).map((objective, index) => (
+                    <li key={`${index}-${objective}`} className="flex gap-3 text-sm text-navy">
+                      <span className="font-semibold text-orange">{index + 1}</span>
+                      <span>{objective}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
             <SectionHeading title={t('projectJourney')} />
             <div className="relative mt-5 space-y-3 before:absolute before:bottom-5 before:left-[17px] before:top-5 before:w-px before:bg-navy/10">
               {project.stages.map((stage, index) => (
@@ -602,14 +667,16 @@ function ProjectRecord({
 }
 
 function ProjectForm({
+  project,
   onCancel,
-  onCreated,
+  onSaved,
 }: {
+  project: Project | null;
   onCancel: () => void;
-  onCreated: (project: Project) => void;
+  onSaved: (project: Project) => void;
 }) {
   const t = useTranslations('Dashboard.projects');
-  const [draft, setDraft] = useState<ProjectDraft>(initialDraft);
+  const [draft, setDraft] = useState<ProjectDraft>(() => project ? draftFromProject(project) : initialDraft());
   const [hubOptions, setHubOptions] = useState<HubOut[]>([]);
   const [hubsError, setHubsError] = useState(false);
   const [partnerOptions, setPartnerOptions] = useState<PartnerOut[]>([]);
@@ -826,6 +893,7 @@ function ProjectForm({
         report_filename: uploadedReports.get(stage.key)?.filename,
       })),
       partner_ids: draft.partnerIds,
+      objectives: draft.objectives.map((objective) => objective.text.trim()).filter(Boolean),
     };
   }
 
@@ -843,11 +911,11 @@ function ProjectForm({
       const uploadedPictures = await uploadPictures();
       const uploadedReports = await uploadReports();
       setUploadProgress(null);
-      const project = await apiFetch<Project>(PROJECTS.list, {
-        method: 'POST',
+      const saved = await apiFetch<Project>(project ? PROJECTS.byId(project.id) : PROJECTS.list, {
+        method: project ? 'PUT' : 'POST',
         body: requestPayload(uploadedPictures, uploadedReports),
       });
-      onCreated(project);
+      onSaved(saved);
     } catch (error) {
       console.error('[projects] create failed', error);
       if (error instanceof ProjectImageUploadError) {
@@ -858,9 +926,9 @@ function ProjectForm({
         else if (error.status === 404) setFormError(t('errors.hubNotFound'));
         else if (error.status === 422) setFormError(t('errors.invalid'));
         else if (error.status === 0 || error.status >= 500) setFormError(t('errors.unavailable'));
-        else setFormError(t('errors.createFailed'));
+        else setFormError(t(project ? 'errors.updateFailed' : 'errors.createFailed'));
       } else {
-        setFormError(t('errors.createFailed'));
+        setFormError(t(project ? 'errors.updateFailed' : 'errors.createFailed'));
       }
     } finally {
       setSubmitting(false);
@@ -876,8 +944,8 @@ function ProjectForm({
         <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{t('form.eyebrow')}</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t('form.title')}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{t('form.body')}</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{project ? t('form.editTitle') : t('form.title')}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{project ? t('form.editBody') : t('form.body')}</p>
           </div>
           <button
             type="button"
@@ -950,6 +1018,54 @@ function ProjectForm({
 
           <FormSection
             eyebrow={t('form.step', {number: 2})}
+            title={t('form.objectivesTitle')}
+            body={t('form.objectivesBody')}
+            action={<AddButton onClick={() => setDraft({
+              ...draft,
+              objectives: [...draft.objectives, {key: nextKey(), text: ''}],
+            })}>{t('form.addObjective')}</AddButton>}
+          >
+            {draft.objectives.length ? (
+              <div className="space-y-3">
+                {draft.objectives.map((objective, index) => (
+                  <div key={objective.key} className="flex items-end gap-3 rounded-xl bg-navy/[0.025] p-3">
+                    <div className="min-w-0 flex-1">
+                      <Field label={t('form.objectiveNumber', {number: index + 1})} required>
+                        <input
+                          required
+                          maxLength={500}
+                          className="input"
+                          value={objective.text}
+                          placeholder={t('form.objectivePlaceholder')}
+                          onChange={(event) => setDraft({
+                            ...draft,
+                            objectives: draft.objectives.map((item) =>
+                              item.key === objective.key ? {...item, text: event.target.value} : item,
+                            ),
+                          })}
+                        />
+                      </Field>
+                    </div>
+                    <IconButton
+                      label={t('form.removeObjective')}
+                      onClick={() => setDraft({
+                        ...draft,
+                        objectives: draft.objectives.filter((item) => item.key !== objective.key),
+                      })}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-navy/15 px-5 py-8 text-center">
+                <p className="text-sm font-semibold text-navy">{t('form.noObjectives')}</p>
+                <p className="mt-1 text-xs text-navy/45">{t('form.noObjectivesBody')}</p>
+              </div>
+            )}
+          </FormSection>
+
+          <FormSection
+            eyebrow={t('form.step', {number: 3})}
             title={t('form.hubsTitle')}
             body={t('form.hubsBody')}
             action={<AddButton onClick={() => setDraft({...draft, hubs: [...draft.hubs, {key: nextKey(), value: ''}]})}>{t('form.addHub')}</AddButton>}
@@ -1000,7 +1116,7 @@ function ProjectForm({
           </FormSection>
 
           <FormSection
-            eyebrow={t('form.step', {number: 3})}
+            eyebrow={t('form.step', {number: 4})}
             title={t('form.stagesTitle')}
             body={t('form.stagesBody')}
             action={<AddButton onClick={() => setDraft({
@@ -1097,8 +1213,9 @@ function ProjectForm({
                             <div className="md:row-span-2">
                               <PicturePicker
                                 file={picture.file}
+                                existingUrl={picture.uploadedUrl}
                                 label={t('form.pictureFile', {number: pictureIndex + 1})}
-                                hint={t('form.pictureFileHint')}
+                                hint={picture.uploadedUrl ? t('form.pictureKeepHint') : t('form.pictureFileHint')}
                                 onChange={(file) => selectPictureFile(stage.key, picture.key, file)}
                               />
                             </div>
@@ -1175,7 +1292,7 @@ function ProjectForm({
           </FormSection>
 
           <FormSection
-            eyebrow={t('form.step', {number: 4})}
+            eyebrow={t('form.step', {number: 5})}
             title={t('form.partnersTitle')}
             body={t('form.partnersBody')}
           >
@@ -1225,13 +1342,17 @@ function ProjectForm({
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange">
             <Sparkles size={20} aria-hidden />
           </div>
-          <h3 className="mt-4 text-lg font-semibold text-navy">{t('form.summaryTitle')}</h3>
+          <h3 className="mt-4 text-lg font-semibold text-navy">{project ? t('form.editTitle') : t('form.summaryTitle')}</h3>
           <p className="mt-1 text-xs leading-relaxed text-navy/50">{t('form.summaryBody')}</p>
 
           <dl className="mt-5 divide-y divide-navy/10 border-y border-navy/10">
             <div className="flex items-center justify-between py-3 text-xs">
               <dt className="text-navy/50">{t('hubs')}</dt>
               <dd className="font-semibold text-navy">{draft.hubs.length}</dd>
+            </div>
+            <div className="flex items-center justify-between py-3 text-xs">
+              <dt className="text-navy/50">{t('objectives')}</dt>
+              <dd className="font-semibold text-navy">{draft.objectives.filter((objective) => objective.text.trim()).length}</dd>
             </div>
             <div className="flex items-center justify-between py-3 text-xs">
               <dt className="text-navy/50">{t('stages')}</dt>
@@ -1285,8 +1406,8 @@ function ProjectForm({
             {uploadProgress
               ? t('form.uploadingPictures', uploadProgress)
               : submitting
-                ? t('form.creating')
-                : t('form.create')}
+                ? (project ? t('form.saving') : t('form.creating'))
+                : (project ? t('form.save') : t('form.create'))}
           </button>
           <button
             type="button"
@@ -1308,7 +1429,8 @@ export function ProjectWorkspace({canCreate}: {canCreate: boolean}) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
-  const [createdName, setCreatedName] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Project | null>(null);
+  const [notice, setNotice] = useState<{name: string; mode: 'created' | 'updated'} | null>(null);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<'all' | ProjectStatus>('all');
 
@@ -1349,19 +1471,26 @@ export function ProjectWorkspace({canCreate}: {canCreate: boolean}) {
     });
   }, [projects, query, status]);
 
-  function handleCreated(project: Project) {
-    setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
-    setCreatedName(project.name);
+  function handleSaved(saved: Project) {
+    setProjects((current) => editing
+      ? current.map((item) => item.id === saved.id ? saved : item)
+      : [saved, ...current.filter((item) => item.id !== saved.id)]);
+    setNotice({name: saved.name, mode: editing ? 'updated' : 'created'});
     setFormOpen(false);
+    setEditing(null);
     setStatus('all');
     setQuery('');
   }
 
-  if (formOpen && canCreate) {
+  if ((formOpen || editing) && canCreate) {
     return (
       <ProjectForm
-        onCancel={() => setFormOpen(false)}
-        onCreated={handleCreated}
+        project={editing}
+        onCancel={() => {
+          setFormOpen(false);
+          setEditing(null);
+        }}
+        onSaved={handleSaved}
       />
     );
   }
@@ -1378,7 +1507,8 @@ export function ProjectWorkspace({canCreate}: {canCreate: boolean}) {
           <button
             type="button"
             onClick={() => {
-              setCreatedName(null);
+              setNotice(null);
+              setEditing(null);
               setFormOpen(true);
             }}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-orange px-5 text-sm font-semibold text-white transition hover:bg-orange-600"
@@ -1389,16 +1519,16 @@ export function ProjectWorkspace({canCreate}: {canCreate: boolean}) {
         ) : undefined}
       />
 
-      {createdName ? (
+      {notice ? (
         <div role="status" className="flex items-start justify-between gap-4 rounded-2xl border border-green-200 bg-green-50 p-4 text-green-800">
           <div className="flex gap-3">
             <CheckCircle2 size={19} className="mt-0.5 shrink-0" aria-hidden />
             <div>
-              <p className="text-sm font-semibold">{t('createdTitle')}</p>
-              <p className="mt-0.5 text-xs text-green-700">{t('createdBody', {name: createdName})}</p>
+              <p className="text-sm font-semibold">{notice.mode === 'updated' ? t('updatedTitle') : t('createdTitle')}</p>
+              <p className="mt-0.5 text-xs text-green-700">{notice.mode === 'updated' ? t('updatedBody', {name: notice.name}) : t('createdBody', {name: notice.name})}</p>
             </div>
           </div>
-          <button type="button" onClick={() => setCreatedName(null)} aria-label={t('dismiss')}>
+          <button type="button" onClick={() => setNotice(null)} aria-label={t('dismiss')}>
             <X size={17} aria-hidden />
           </button>
         </div>
@@ -1466,7 +1596,16 @@ export function ProjectWorkspace({canCreate}: {canCreate: boolean}) {
           ) : filteredProjects.length ? (
             <div className="space-y-4">
               {filteredProjects.map((project) => (
-                <ProjectRecord key={project.id} project={project} knownHubs={knownHubs} />
+                <ProjectRecord
+                  key={project.id}
+                  project={project}
+                  knownHubs={knownHubs}
+                  onEdit={canCreate ? () => {
+                    setNotice(null);
+                    setFormOpen(false);
+                    setEditing(project);
+                  } : undefined}
+                />
               ))}
             </div>
           ) : projects.length ? (
