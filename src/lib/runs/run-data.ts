@@ -204,6 +204,33 @@ export function observationsToCsv(payload: RunObservationsOut): string {
   return toCsv(OBSERVATIONS_HEADER, rows);
 }
 
+const HEAT_HEADER = [
+  'run_id',
+  'sensor_package_name',
+  'recorded_at',
+  'latitude',
+  'longitude',
+  'temperature',
+  'humidity',
+];
+
+export function heatToCsv(payload: HeatReadingsOut): string {
+  const points = [...payload.points].sort((a, b) => {
+    const sensor = a.sensor_package_name.localeCompare(b.sensor_package_name);
+    return sensor || a.recorded_at.localeCompare(b.recorded_at);
+  });
+  const rows: CsvCell[][] = points.map((point) => [
+    payload.run_id,
+    point.sensor_package_name,
+    point.recorded_at,
+    point.latitude,
+    point.longitude,
+    point.temperature,
+    point.humidity,
+  ]);
+  return toCsv(HEAT_HEADER, rows);
+}
+
 /** Browser-only: hands a text file to the download manager. */
 export function downloadTextFile(filename: string, text: string, mime = 'text/csv'): void {
   const blob = new Blob([text], {type: `${mime};charset=utf-8`});
