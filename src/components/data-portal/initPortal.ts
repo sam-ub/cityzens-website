@@ -1259,11 +1259,8 @@ export async function initDataPortal(
       map.removeLayer(heatLayer);
       heatLayer = null;
     }
-    const heatSummary = $('heatSummary');
-    if (heatSummary) {
-      heatSummary.hidden = true;
-      heatSummary.innerHTML = '';
-    }
+    const heatCards = $('heatCards');
+    if (heatCards) heatCards.hidden = true;
     sensorMarker = null;
     chartSeries = [];
     if (spotClusterGroup) {
@@ -1372,8 +1369,13 @@ export async function initDataPortal(
     }
   }
 
+  function setHeatCard(id: string, value: string) {
+    const node = $(id);
+    if (node) node.textContent = value;
+  }
+
   async function loadHeat(runId: number) {
-    const box = $('heatSummary');
+    const cards = $('heatCards');
     try {
       const payload = await fetchRunHeat(runId, {signal});
       if (signal?.aborted || mapRemoved || !payload.summary.has_data) return;
@@ -1392,16 +1394,15 @@ export async function initDataPortal(
         );
         heatLayer.addLayer(marker);
       }
-      if (!box) return;
       const summary = payload.summary;
-      const sensors = summary.sensors
-        .map(
-          (sensor) =>
-            `${sensor.sensor_package_name}: ${sensor.readings_count} points, mean ${sensor.mean_temperature} °C`,
-        )
-        .join('<br>');
-      box.hidden = false;
-      box.innerHTML = `<strong>Heat · ${summary.readings_count} points</strong>Mean ${summary.mean_temperature} °C · humidity ${summary.mean_humidity}%<br>${sensors}`;
+      setHeatCard('heatPoints', summary.readings_count.toLocaleString());
+      setHeatCard('heatMean', summary.mean_temperature == null ? '—' : `${summary.mean_temperature} °C`);
+      setHeatCard('heatMin', summary.min_temperature == null ? '—' : `${summary.min_temperature} °C`);
+      setHeatCard('heatMax', summary.max_temperature == null ? '—' : `${summary.max_temperature} °C`);
+      setHeatCard('heatHumMean', summary.mean_humidity == null ? '—' : `${summary.mean_humidity}%`);
+      setHeatCard('heatHumMin', summary.min_humidity == null ? '—' : `${summary.min_humidity}%`);
+      setHeatCard('heatHumMax', summary.max_humidity == null ? '—' : `${summary.max_humidity}%`);
+      if (cards) cards.hidden = false;
     } catch (err) {
       if (signal?.aborted || mapRemoved) return;
       console.error('Heat load failed:', err);

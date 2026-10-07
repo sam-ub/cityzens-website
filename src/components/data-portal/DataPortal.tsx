@@ -162,7 +162,6 @@ export function DataPortal({runId}: DataPortalProps) {
               </button>
               <div className="mf-body" id="mapFilterBody" />
             </div>
-            <div className="heat-summary" id="heatSummary" hidden />
             <div className="sensor-legend" id="sensorLegend" hidden>
               <div className="sl-head" id="sensorLegendTitle">
                 AirBeam sensors
@@ -174,6 +173,21 @@ export function DataPortal({runId}: DataPortalProps) {
         </section>
 
         <aside className="panel insight">
+          <div className="heat-cards" id="heatCards" hidden>
+            <div className="p-head">
+              <h2>Heat</h2>
+              <span className="hint">Paired with the AirBeam</span>
+            </div>
+            <div className="heat-card-grid">
+              <div className="heat-card"><span>Heat points</span><b id="heatPoints">—</b></div>
+              <div className="heat-card"><span>Mean temp</span><b id="heatMean">—</b></div>
+              <div className="heat-card"><span>Min temp</span><b id="heatMin">—</b></div>
+              <div className="heat-card"><span>Max temp</span><b id="heatMax">—</b></div>
+              <div className="heat-card"><span>Mean humidity</span><b id="heatHumMean">—</b></div>
+              <div className="heat-card"><span>Min humidity</span><b id="heatHumMin">—</b></div>
+              <div className="heat-card"><span>Max humidity</span><b id="heatHumMax">—</b></div>
+            </div>
+          </div>
           <div className="p-head">
             <h2>Air quality (US EPA AQI)</h2>
             <span className="hint">PM2.5 categories</span>

@@ -430,6 +430,7 @@ export type SensorReadingPoint = {
 export type SensorFacts = {
   session_id: number;
   name: string;
+  sensor_package_name?: string | null;
   readings_count: number;
   duration_minutes: number | null;
   mean_pm2_5: number | null;
@@ -481,6 +482,8 @@ export type HeatSensorFacts = {
   min_temperature: number | null;
   max_temperature: number | null;
   mean_humidity: number | null;
+  min_humidity: number | null;
+  max_humidity: number | null;
 };
 
 export type HeatFacts = {
@@ -491,6 +494,8 @@ export type HeatFacts = {
   min_temperature: number | null;
   max_temperature: number | null;
   mean_humidity: number | null;
+  min_humidity: number | null;
+  max_humidity: number | null;
   has_data: boolean;
 };
 

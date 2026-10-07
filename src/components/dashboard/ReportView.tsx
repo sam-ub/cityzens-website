@@ -37,10 +37,12 @@ import {
   RUNS,
   type BriefDraft,
   type BriefNarrative,
+  type HeatPointOut,
   type ObservationHighlight,
   type RunOut,
   type SensorFacts,
 } from '@/lib/api';
+import {fetchRunHeat} from '@/lib/runs/run-data';
 import SensorTrackMap from '@/components/dashboard/SensorTrackMap';
 import {
   buildPortalCatalogue,
@@ -87,62 +89,164 @@ function formatDuration(minutes: number | null): string {
   return remainder ? `${hours} hr ${remainder} min` : `${hours} hr`;
 }
 
-function SensorChart({sensor, emptyLabel}: {sensor: SensorFacts; emptyLabel: string}) {
+function sampleRows<T>(rows: T[], limit = 240): T[] {
+  if (rows.length <= limit) return rows;
+  const step = (rows.length - 1) / (limit - 1);
+  return Array.from({length: limit}, (_, index) => rows[Math.round(index * step)]);
+}
+
+function clockMillis(value: string) {
+  const millis = new Date(value).getTime();
+  return Number.isNaN(millis) ? null : millis;
+}
+
+function SensorChart({
+  sensor,
+  heatPoints,
+  emptyLabel,
+}: {
+  sensor: SensorFacts;
+  heatPoints: HeatPointOut[];
+  emptyLabel: string;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || sensor.readings.length < 2) return;
+    const linkedHeat = heatPoints.filter(
+      (point) =>
+        sensor.sensor_package_name &&
+        point.sensor_package_name.toLowerCase() === sensor.sensor_package_name.toLowerCase(),
+    );
     let chart: import('chart.js').Chart | null = null;
     let disposed = false;
 
     void (async () => {
       const {default: Chart} = await import('chart.js/auto');
       if (disposed || !canvasRef.current) return;
+      const pm = sampleRows(sensor.readings)
+        .map((reading) => {
+          const x = clockMillis(reading.time);
+          return x == null ? null : {x, y: reading.pm2_5};
+        })
+        .filter((point): point is {x: number; y: number} => point != null);
+      const heat = sampleRows(linkedHeat);
+      const temperature = heat
+        .map((point) => {
+          const x = clockMillis(point.recorded_at);
+          return x == null ? null : {x, y: point.temperature};
+        })
+        .filter((point): point is {x: number; y: number} => point != null);
+      const humidity = heat
+        .map((point) => {
+          const x = clockMillis(point.recorded_at);
+          return x == null ? null : {x, y: point.humidity};
+        })
+        .filter((point): point is {x: number; y: number} => point != null);
+      const datasets: import('chart.js').ChartDataset<'line'>[] = [
+        {
+          label: 'PM2.5',
+          yAxisID: 'y',
+          data: pm,
+          borderColor: '#f47b20',
+          backgroundColor: 'rgba(244, 123, 32, 0.12)',
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHitRadius: 8,
+          fill: true,
+          tension: 0.25,
+        },
+      ];
+      if (temperature.length > 1) {
+        datasets.push({
+          label: 'Temperature',
+          yAxisID: 'yTemp',
+          data: temperature,
+          borderColor: '#c2410c',
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHitRadius: 8,
+          tension: 0.25,
+        });
+      }
+      if (humidity.length > 1) {
+        datasets.push({
+          label: 'Humidity',
+          yAxisID: 'yHum',
+          data: humidity,
+          borderColor: '#0f8fa5',
+          borderDash: [5, 4],
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHitRadius: 8,
+          tension: 0.25,
+        });
+      }
       chart = new Chart(canvasRef.current, {
         type: 'line',
-        data: {
-          labels: sensor.readings.map((reading) =>
-            new Date(reading.time).toLocaleTimeString(undefined, {
-              hour: '2-digit',
-              minute: '2-digit',
-            }),
-          ),
-          datasets: [
-            {
-              data: sensor.readings.map((reading) => reading.pm2_5),
-              borderColor: '#f47b20',
-              backgroundColor: 'rgba(244, 123, 32, 0.12)',
-              borderWidth: 2,
-              pointRadius: 0,
-              pointHitRadius: 8,
-              fill: true,
-              tension: 0.25,
-            },
-          ],
-        },
+        data: {datasets},
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: {intersect: false, mode: 'index'},
+          parsing: false,
+          interaction: {intersect: false, mode: 'nearest', axis: 'x'},
           plugins: {
-            legend: {display: false},
+            legend: {display: temperature.length > 1 || humidity.length > 1},
             tooltip: {
               callbacks: {
-                label: (context) => `PM2.5: ${context.parsed.y} µg/m³`,
+                title: (items) => {
+                  const millis = items[0]?.parsed.x;
+                  if (millis == null) return '';
+                  return new Date(millis).toLocaleTimeString(undefined, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  });
+                },
+                label: (context) => {
+                  const name = context.dataset.label ?? '';
+                  const unit = name === 'Humidity' ? '%' : name === 'Temperature' ? ' °C' : ' µg/m³';
+                  return `${name}: ${context.parsed.y}${unit}`;
+                },
               },
             },
           },
           scales: {
             x: {
+              type: 'linear',
               grid: {display: false},
-              ticks: {color: '#697386', maxTicksLimit: 6, maxRotation: 0},
+              ticks: {
+                color: '#697386',
+                maxTicksLimit: 6,
+                maxRotation: 0,
+                callback: (value) =>
+                  new Date(Number(value)).toLocaleTimeString(undefined, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+              },
             },
             y: {
               beginAtZero: true,
               grid: {color: 'rgba(1, 19, 67, 0.08)'},
-              ticks: {color: '#697386'},
-              title: {display: true, text: 'PM2.5 (µg/m³)', color: '#697386'},
+              ticks: {color: '#f47b20'},
+              title: {display: true, text: 'PM2.5 (µg/m³)', color: '#f47b20'},
+            },
+            yTemp: {
+              position: 'right',
+              stack: 'temp',
+              display: temperature.length > 1,
+              grid: {drawOnChartArea: false},
+              ticks: {color: '#c2410c'},
+              title: {display: true, text: '°C', color: '#c2410c'},
+            },
+            yHum: {
+              position: 'right',
+              stack: 'humidity',
+              display: humidity.length > 1,
+              grid: {drawOnChartArea: false},
+              ticks: {color: '#0f8fa5'},
+              title: {display: true, text: '%', color: '#0f8fa5'},
             },
           },
         },
@@ -153,7 +257,7 @@ function SensorChart({sensor, emptyLabel}: {sensor: SensorFacts; emptyLabel: str
       disposed = true;
       chart?.destroy();
     };
-  }, [sensor]);
+  }, [sensor, heatPoints]);
 
   if (sensor.readings.length < 2) {
     return (
@@ -344,6 +448,7 @@ export function ReportView() {
   const [runId, setRunId] = useState('');
   const [activeRun, setActiveRun] = useState<PortalRunOption | null>(null);
   const [report, setReport] = useState<BriefDraft | null>(null);
+  const [heatPoints, setHeatPoints] = useState<HeatPointOut[]>([]);
   const [narrative, setNarrative] = useState<BriefNarrative | null>(null);
   const [savedNarrative, setSavedNarrative] = useState<BriefNarrative | null>(null);
   const [findingsText, setFindingsText] = useState('');
@@ -407,12 +512,16 @@ export function ReportView() {
     try {
       // apiFetch only infers POST when a body is present, and this draft
       // request has none.
-      const generated = await apiFetch<BriefDraft>(RUNS.briefDraft(selected.id), {
-        method: 'POST',
-        timeoutMs: BRIEF_TIMEOUT_MS,
-      });
+      const [generated, heat] = await Promise.all([
+        apiFetch<BriefDraft>(RUNS.briefDraft(selected.id), {
+          method: 'POST',
+          timeoutMs: BRIEF_TIMEOUT_MS,
+        }),
+        fetchRunHeat(selected.id).catch(() => null),
+      ]);
       setActiveRun(selected);
       setReport(generated);
+      setHeatPoints(heat?.points ?? []);
       setNarrative(generated.narrative);
       setSavedNarrative(generated.narrative);
       setFindingsText(generated.narrative.findings.join('\n'));
@@ -1003,7 +1112,11 @@ export function ReportView() {
                               label={t('report.sensorMapLabel', {name: sensor.name})}
                               emptyLabel={t('report.noMapPoints')}
                             />
-                            <SensorChart sensor={sensor} emptyLabel={t('report.noChartReadings')} />
+                            <SensorChart
+                              sensor={sensor}
+                              heatPoints={heatPoints}
+                              emptyLabel={t('report.noChartReadings')}
+                            />
                           </div>
                         </section>
                       ))
@@ -1029,16 +1142,31 @@ export function ReportView() {
                         icon={Thermometer}
                         label={t('report.heatMean')}
                         value={facts.heat.mean_temperature == null ? '—' : `${facts.heat.mean_temperature} °C`}
-                        note={
-                          facts.heat.min_temperature == null
-                            ? undefined
-                            : `${facts.heat.min_temperature}–${facts.heat.max_temperature} °C`
-                        }
+                      />
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatMin')}
+                        value={facts.heat.min_temperature == null ? '—' : `${facts.heat.min_temperature} °C`}
+                      />
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatMax')}
+                        value={facts.heat.max_temperature == null ? '—' : `${facts.heat.max_temperature} °C`}
                       />
                       <Metric
                         icon={Thermometer}
                         label={t('report.heatHumidity')}
                         value={facts.heat.mean_humidity == null ? '—' : `${facts.heat.mean_humidity}%`}
+                      />
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatHumMin')}
+                        value={facts.heat.min_humidity == null ? '—' : `${facts.heat.min_humidity}%`}
+                      />
+                      <Metric
+                        icon={Thermometer}
+                        label={t('report.heatHumMax')}
+                        value={facts.heat.max_humidity == null ? '—' : `${facts.heat.max_humidity}%`}
                       />
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
