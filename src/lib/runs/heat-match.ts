@@ -4,6 +4,7 @@ export const HEAT_MATCH_WINDOW_MS = 30_000;
 
 export type CoordReading = {
   at: number;
+  time: string;
   latitude: number;
   longitude: number;
 };
@@ -20,6 +21,16 @@ export type MatchedHeatPoint = {
   longitude: number;
   temperature: number;
   humidity: number;
+};
+
+export type HeatPreviewRow = {
+  recorded_at: string;
+  airbeam_time: string | null;
+  temperature: number;
+  humidity: number;
+  latitude: number | null;
+  longitude: number | null;
+  matched: boolean;
 };
 
 export function parseCsv(text: string): string[][] {
@@ -152,24 +163,34 @@ function nearestReading(readings: CoordReading[], at: number): CoordReading | nu
 export function matchHeatCoordinates(
   rows: HeatCsvRow[],
   readings: CoordReading[],
-): {matched: MatchedHeatPoint[]; unmatched: string[]} {
+): {matched: MatchedHeatPoint[]; rows: HeatPreviewRow[]} {
   const ordered = [...readings].sort((left, right) => left.at - right.at);
   const matched: MatchedHeatPoint[] = [];
-  const unmatched: string[] = [];
+  const preview: HeatPreviewRow[] = [];
   for (const row of rows) {
     const at = clockMillis(row.recordedAt);
     const reading = at == null ? null : nearestReading(ordered, at);
     if (!reading) {
-      unmatched.push(row.recordedAt);
+      preview.push({
+        recorded_at: row.recordedAt,
+        airbeam_time: null,
+        temperature: row.temperature,
+        humidity: row.humidity,
+        latitude: null,
+        longitude: null,
+        matched: false,
+      });
       continue;
     }
-    matched.push({
+    const point: MatchedHeatPoint = {
       recorded_at: row.recordedAt,
       latitude: reading.latitude,
       longitude: reading.longitude,
       temperature: row.temperature,
       humidity: row.humidity,
-    });
+    };
+    matched.push(point);
+    preview.push({...point, airbeam_time: reading.time, matched: true});
   }
-  return {matched, unmatched};
+  return {matched, rows: preview};
 }
