@@ -838,8 +838,8 @@ export function RunsAndEventsView({user, initialTab = 'upcoming'}: {user: Sessio
 
 function archiveDates(years: number) {
   const today = new Date();
+  // A run is past from 00:00 UTC on its own date, so today is inside the window.
   const to = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-  to.setUTCDate(to.getUTCDate() - 1);
   const from = new Date(to);
   from.setUTCFullYear(from.getUTCFullYear() - years);
   from.setUTCDate(from.getUTCDate() + 1);

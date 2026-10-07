@@ -166,6 +166,20 @@ export function DataPortal({runId}: DataPortalProps) {
               <div className="sl-head" id="sensorLegendTitle">
                 AirBeam sensors
               </div>
+              <div className="sl-color" id="sensorColorMode">
+                <span className="sl-color-label">Colour route by</span>
+                <div className="sl-color-row">
+                  <button type="button" className="sl-mode active" data-mode="pm">
+                    PM2.5
+                  </button>
+                  <button type="button" className="sl-mode" data-mode="temp">
+                    Temperature
+                  </button>
+                  <button type="button" className="sl-mode" data-mode="humidity">
+                    Humidity
+                  </button>
+                </div>
+              </div>
               <div className="sl-body" id="sensorLegendBody" />
               <div className="sl-note">One sensor shown at a time</div>
             </div>
@@ -234,6 +248,10 @@ export function DataPortal({runId}: DataPortalProps) {
             </span>
           </div>
 
+          <div className="p-head obs-head">
+            <h2>Cityzens App Observations</h2>
+          </div>
+
           <div className="ratio">
             <div className="r-bar">
               <div className="r-pos" id="rPos" style={{width: '33%'}} />
@@ -268,7 +286,7 @@ export function DataPortal({runId}: DataPortalProps) {
         <section className="panel chart-panel">
           <div className="p-head">
             <h2>PM2.5 along the route</h2>
-            <span className="hint">
+            <span className="hint" id="chartHint">
               Real AirBeam data · one line per sensor · US EPA AQI bands — hover
               to trace on map
             </span>

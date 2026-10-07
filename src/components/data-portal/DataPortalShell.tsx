@@ -72,8 +72,8 @@ export function DataPortalShell({
     void (async () => {
       try {
         // upcoming=false returns every published run. The catalogue then
-        // drops anything dated today (UTC) or later, so the filters stay
-        // an archive of completed runs.
+        // drops anything dated after today (UTC). A run is archive data
+        // from 00:00 UTC on its own date, so that day stays in the filters.
         const runs = await apiFetch<RunOut[]>(`${RUNS.list}?upcoming=false`, {
           signal: abort.signal,
         });
