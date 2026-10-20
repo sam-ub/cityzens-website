@@ -31,7 +31,7 @@ export function MapSection({
       id="hubs"
       className="border-t border-cyan/20 bg-cyan-50 pt-20 md:pt-28"
     >
-      <div className="mx-auto mb-10 flex max-w-6xl items-center justify-between gap-6 px-6 md:px-12 lg:px-20">
+      <div className="mx-auto mb-10 flex max-w-[1440px] items-center justify-between gap-6 px-4 md:px-8 lg:px-20">
         <Eyebrow tone="cyan-dark">{t('sectionEyebrow')}</Eyebrow>
         <Link
           href="/hubs"
@@ -44,7 +44,7 @@ export function MapSection({
 
       <HubMap hubs={hubs} />
 
-      <div className="mx-auto max-w-6xl px-6 md:px-12 lg:px-20">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
         <div className="mt-10 grid grid-cols-2 gap-y-8 border-t border-cyan/20 pt-8 md:grid-cols-4">
           <Stat value={String(stats.live)} label={t('hubsLive')} tone="orange" />
           <Stat value={String(stats.countries)} label={t('countries')} tone="cyan" />

@@ -1,7 +1,8 @@
 import {setRequestLocale} from 'next-intl/server';
 import {Nav, Footer} from '@/components/ui/Chrome';
 import {ProjectsIndex} from '@/components/projects/ProjectsIndex';
-import {getCycleStages, getHubs, getProjects} from '@/lib/content';
+import {getCycleStages, getHubs} from '@/lib/content';
+import {getPublicProjects} from '@/lib/public-projects';
 import type {Locale} from '@/i18n/routing';
 
 export default async function ProjectsPage({
@@ -13,7 +14,7 @@ export default async function ProjectsPage({
   setRequestLocale(locale);
 
   const [projects, hubs, stages] = await Promise.all([
-    getProjects(),
+    getPublicProjects(),
     getHubs(locale),
     getCycleStages(locale),
   ]);

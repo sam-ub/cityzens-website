@@ -1,38 +1,46 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { anton } from '@/lib/fonts';
-import { PhotoMosaic } from '@/components/ui/PhotoMosaic';
+import { CentreStage } from '@/components/ui/CentreStage';
+import type { StagePhoto } from '@/components/ui/CentreStage';
 
-/* Every photo is a frame from the Clean Air Lagos walk. The quote is the
-   wording on a real placard carried that day. */
+/* Photos from Cityzens runs in Lagos and Nairobi, shown on the "centre stage":
+   one in focus, the rest fanned out behind it. The run-leaders, start-line and
+   pack-run photos are kept for "Join in three steps" so nothing repeats. */
+const L = 3 / 2; // the camera photos
 const PHOTOS = [
-  { file: 'street-walk', alt: 'altStreet', title: 'tStreet' },
-  { file: 'run-leader-sensor', alt: 'altSensor', title: 'tSensor' },
-  { file: 'talking-to-traders', alt: 'altTraders', title: 'tTraders' },
-  { file: 'warm-up', alt: 'altWarmUp', title: 'tWarmUp' },
-  { file: 'dancing', alt: 'altDancing', title: 'tDancing' },
-  { file: 'placard-dirty-dey-kill', alt: 'altPlacard', title: 'tPlacard' },
-  { file: 'water-break', alt: 'altWater', title: 'tWater' },
-  { file: 'stay-air-aware', alt: 'altStayAware', title: 'tStayAware' },
-  { file: 'in-her-words', alt: 'altVoice', title: 'tVoice' },
-  { file: 'placards-corner', alt: 'altCorner', title: 'tCorner' },
-  { file: 'kit-handout', alt: 'altKit', title: 'tKit' },
-  { file: 'group-walking', alt: 'altGroup', title: 'tGroup' },
+  { photo: 'lagos-one-breath-banner', alt: 'altOneBreath', title: 'tOneBreath', place: 'placeLagos', ratio: L },
+  { photo: 'nairobi-street-walk', alt: 'altNairobiWalk', title: 'tNairobiWalk', place: 'placeNairobi', ratio: L },
+  { photo: 'lagos-flag-run', alt: 'altFlagRun', title: 'tFlagRun', place: 'placeLagos', ratio: L },
+  { photo: 'nairobi-banner', alt: 'altNairobiBanner', title: 'tNairobiBanner', place: 'placeNairobi', ratio: L },
+  { photo: 'lagos-road-sprint', alt: 'altRoadSprint', title: 'tRoadSprint', place: 'placeLagos', ratio: L },
+  { photo: 'stay-air-aware-sign', alt: 'altStayAwareSign', title: 'tStayAware', place: 'placeLagosCityzens', ratio: 2 / 3 },
+  { photo: 'nairobi-warm-up', alt: 'altNairobiWarmUp', title: 'tNairobiWarmUp', place: 'placeNairobi', ratio: L },
+  { photo: 'lagos-run4breath-placard', alt: 'altRun4Breath', title: 'tRun4Breath', place: 'placeLagos', ratio: L },
+  { photo: 'community-day-group', alt: 'altCommunity', title: 'tCommunity', place: 'placeCommunity', ratio: 4 / 3 },
+  { photo: 'lagos-cleaner-air-vest', alt: 'altCleanerAirVest', title: 'tCleanerAirVest', place: 'placeLagos', ratio: L },
+  { photo: 'lagos-mural-bridge', alt: 'altMuralBridge', title: 'tMuralBridge', place: 'placeLagos', ratio: L },
 ] as const;
 
 export function LivedExperience() {
   const t = useTranslations('Lived');
+  const photos: StagePhoto[] = PHOTOS.map((p) => ({
+    id: p.photo,
+    src: `/lived/${p.photo}.jpg`,
+    alt: t(p.alt),
+    title: t(p.title),
+    meta: t(p.place),
+    ratio: p.ratio,
+  }));
 
   return (
-    <section id="lived-experience" className="bg-orange py-16 text-[#140A04] md:py-20">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:gap-12 md:px-8 lg:px-12">
+    <section id="lived-experience" className="relative overflow-hidden bg-orange py-16 text-[#140A04] md:py-24">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:gap-12 md:px-8 lg:px-20">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-eyebrow md:text-sm">{t('eyebrow')}</p>
-          <h2 className={cn(anton.className, 'mt-2 text-[52px] uppercase leading-[0.9] md:text-7xl lg:text-[88px]')}>
+          <h2 className={cn(anton.className, 'mt-2 text-[52px] uppercase leading-[0.92] md:text-7xl lg:text-[84px]')}>
             {t('titleOne')}
             <br />
             <span className="text-white">{t('titleTwo')}</span>
@@ -49,21 +57,10 @@ export function LivedExperience() {
           </Link>
         </div>
       </div>
-
-      <div className="mx-auto mt-10 max-w-7xl px-4 md:mt-14 md:px-8 lg:px-12">
-        <PhotoMosaic
-          badge={t('badge')}
-          photos={PHOTOS.map((p) => ({
-            id: p.file,
-            src: `/lived/${p.file}.jpg`,
-            alt: t(p.alt),
-            title: t(p.title),
-            meta: t('capWalk'),
-          }))}
-          extras={[
-            { kind: 'quote', text: t('quoteGutter'), meta: t('capPlacard') },
-            { kind: 'more', title: t('moreTitle'), cta: t('moreCta'), href: '/runs' },
-          ]}
+      <div className="mx-auto mt-12 max-w-[1440px] px-4 md:mt-16 md:px-8 lg:px-20">
+        <CentreStage
+          photos={photos}
+          labels={{ prev: t('prevPhoto'), next: t('nextPhoto'), show: t('showPhoto') }}
         />
       </div>
     </section>

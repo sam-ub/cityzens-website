@@ -87,7 +87,7 @@ export function ProjectsIndex({
         <div aria-hidden className="absolute inset-0 -z-10 bg-black/40 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/55 lg:to-transparent" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-black/55 to-transparent" />
 
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-36 pt-32 md:px-8 md:pb-44 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center lg:px-12 lg:pt-40">
+        <div className="mx-auto grid max-w-[1440px] gap-10 px-4 pb-36 pt-32 md:px-8 md:pb-44 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center lg:px-20 lg:pt-40">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-orange md:text-sm">{t('eyebrow')}</p>
             <h1 className={cn(anton.className, 'mt-3 text-5xl uppercase leading-[0.92] md:text-6xl lg:text-[64px] xl:text-[72px]')}>
@@ -119,7 +119,7 @@ export function ProjectsIndex({
 
       {/* Filter bar */}
       <div className="sticky top-[72px] z-30 border-b border-[#E3EEF3] bg-white/95 shadow-[0_6px_20px_rgba(1,19,67,0.06)] backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2.5 px-4 py-4 md:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2.5 px-4 py-4 md:px-8 lg:px-20">
           <span className="mr-1 hidden text-sm font-semibold text-ink-body sm:inline">
             {t('show')}
           </span>
@@ -166,7 +166,7 @@ export function ProjectsIndex({
       {showSlider ? <LiveSlider projects={live} /> : null}
 
       {/* Grid */}
-      <section className="bg-cyan-50 px-4 pb-24 pt-14 md:px-8 lg:px-12">
+      <section className="bg-cyan-50 px-4 pb-24 pt-14 md:px-8 lg:px-20">
         <div className="mx-auto max-w-7xl">
           <div className="flex items-end justify-between gap-4">
             <h2 className={cn(sectionTitle, 'text-navy')}>
@@ -188,7 +188,7 @@ export function ProjectsIndex({
 
       {/* How every project moves */}
       <section className="bg-cyan pt-20 text-[#04121C]">
-        <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
+        <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-navy md:text-sm">{t('cycleEyebrow')}</p>
@@ -223,7 +223,7 @@ export function ProjectsIndex({
 
       {/* CTA */}
       <section className="relative overflow-hidden px-6 py-24 text-center md:py-28">
-        <Image src="/lived/group-walking.jpg" alt="" fill sizes="100vw" className="object-cover" />
+        <Image src="/lived/nairobi-start-crowd.jpg" alt="" fill sizes="100vw" className="object-cover" />
         <div aria-hidden className="absolute inset-0 bg-orange/[0.88]" />
         <div className="relative mx-auto max-w-3xl">
           <h2 className={cn(anton.className, 'text-5xl uppercase leading-[0.92] text-[#140A04] md:text-6xl')}>
@@ -295,7 +295,7 @@ function LiveSlider({ projects }: { projects: Project[] }) {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusWithin(false);
       }}
-      className="bg-cyan-50 px-4 pt-12 md:px-8 lg:px-12"
+      className="bg-cyan-50 px-4 pt-12 md:px-8 lg:px-20"
     >
       <style>{`
         @keyframes cz-pp-prog { from { width: 0; } to { width: 100%; } }

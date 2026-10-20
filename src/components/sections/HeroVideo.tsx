@@ -8,13 +8,20 @@ import { cn } from '@/lib/utils';
 import { anton } from '@/lib/fonts';
 import type { Activation } from '@/data/types';
 
-const CDN = 'https://d1ysxofx1b4k09.cloudfront.net/hero/video';
+// The Lagos run loop (cut from "URBAN BETTER NEW.mp4"): 14s, muted, no burned-in text.
+// Served from CloudFront (the files are gitignored); upload new cuts with
+// scripts/upload-hero-video.py. Objects are cached for a year, so a changed video
+// needs a new file name rather than a re-upload under the same one.
+const HERO_BASE = 'https://d1ysxofx1b4k09.cloudfront.net/hero/video';
 
+// AV1 first (sharp at a small size, keeps the film grain); browsers that can't play it
+// (mostly older iPhones and Macs) fall back to H.264. Phones get 720p.
 const VIDEO = {
-  poster: '/hero/video/cityzens-hero-poster.jpg',
-  mobile: `${CDN}/cityzens-hero-loop-720p.mp4`,
-  webm: `${CDN}/cityzens-hero-loop-1080p.webm`,
-  mp4: `${CDN}/cityzens-hero-loop-1080p.mp4`,
+  poster: `${HERO_BASE}/cityzens-hero-lagos-poster.jpg`,
+  mobileAv1: `${HERO_BASE}/cityzens-hero-lagos-720p-av1.mp4`,
+  mobile: `${HERO_BASE}/cityzens-hero-lagos-720p.mp4`,
+  av1: `${HERO_BASE}/cityzens-hero-lagos-1080p-av1.mp4`,
+  mp4: `${HERO_BASE}/cityzens-hero-lagos-1080p.mp4`,
 };
 
 /** Waypoints on the route line, as % of the hero box (the SVG path passes through them). */
@@ -96,7 +103,7 @@ export function Hero({activations}: {activations: Activation[]}) {
         @media (prefers-reduced-motion: reduce) { .cz-hero-route { animation: none; } }
       `}</style>
 
-      {/* Background loop: Clean Air Lagos walk. Decorative. */}
+      {/* Background loop: the Lagos run (pack, cyclists, placards). Decorative. */}
       <video
         ref={videoRef}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
@@ -108,8 +115,9 @@ export function Hero({activations}: {activations: Activation[]}) {
         preload="metadata"
         aria-hidden
       >
+        <source src={VIDEO.mobileAv1} type='video/mp4; codecs="av01.0.05M.10"' media="(max-width: 767px)" />
         <source src={VIDEO.mobile} type="video/mp4" media="(max-width: 767px)" />
-        <source src={VIDEO.webm} type="video/webm" />
+        <source src={VIDEO.av1} type='video/mp4; codecs="av01.0.08M.10"' />
         <source src={VIDEO.mp4} type="video/mp4" />
       </video>
 
@@ -147,7 +155,7 @@ export function Hero({activations}: {activations: Activation[]}) {
       </div>
 
       {/* Copy + actions, anchored bottom-left */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-end px-4 pb-10 pt-28 md:px-8 lg:px-12 lg:pb-14">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-end px-4 pb-10 pt-28 md:px-8 lg:px-20 lg:pb-14">
         <div className="flex flex-col items-start">
           <p className="font-mono text-[11px] font-bold uppercase tracking-eyebrow text-orange md:text-sm">
             {t('eyebrow')}
@@ -206,7 +214,7 @@ export function Hero({activations}: {activations: Activation[]}) {
 
       {/* Cyan stats bar + video control */}
       <div className="relative z-10 bg-[url('/brand/building-strip.svg')] bg-[length:auto_100%] bg-bottom bg-repeat-x text-white">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 md:px-8 md:py-5 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-4 md:px-8 md:py-5 lg:px-20">
           <button
             type="button"
             onClick={togglePlay}

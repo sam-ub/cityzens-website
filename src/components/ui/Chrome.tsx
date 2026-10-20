@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import {useLocale, useTranslations} from 'next-intl';
 import Image from 'next/image';
-import { ChevronDown, Instagram, Youtube, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Instagram, Youtube, Menu, X } from 'lucide-react';
 import {Link, usePathname, useRouter} from '@/i18n/navigation';
 import type {Locale} from '@/i18n/routing';
 import { hubsAlphabetical, hubSlug } from '@/data/hubs';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui';
+import { ACADEMY_URL, URBANBETTER_URL } from '@/lib/urbanbetter';
 
 const NAV_LINKS = [
   { href: '/projects', key: 'projects' },
@@ -159,7 +160,7 @@ export function Nav() {
         solid || open ? 'bg-cyan/95 backdrop-blur' : 'bg-transparent',
       )}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-8 lg:px-12">
+      <nav className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-4 md:px-8 lg:px-20">
         <Link href="/" aria-label="UrbanBetter Cityzens home" className="shrink-0">
           <Image
             src="/logos/cityzens_logo.png"
@@ -287,7 +288,11 @@ export function Nav() {
   );
 }
 
-const FOOTER_COLUMNS: { key: 'explore' | 'getInvolved' | 'about'; links: { href: string; key: string }[] }[] = [
+// External links open in a new tab and carry an ↗ so it's clear they leave Cityzens.
+const FOOTER_COLUMNS: {
+  key: 'explore' | 'getInvolved' | 'about' | 'urbanbetter';
+  links: { href: string; key: string; external?: boolean }[];
+}[] = [
   {
     key: 'explore',
     links: [
@@ -312,14 +317,21 @@ const FOOTER_COLUMNS: { key: 'explore' | 'getInvolved' | 'about'; links: { href:
       { href: '/impact-report', key: 'impactReport' },
     ],
   },
+  {
+    key: 'urbanbetter',
+    links: [
+      { href: URBANBETTER_URL, key: 'mainSite', external: true },
+      { href: ACADEMY_URL, key: 'academy', external: true },
+    ],
+  },
 ];
 
 export function Footer() {
   const t = useTranslations('Footer');
 
   return (
-    <footer className="bg-cyan px-4 pb-8 pt-16 text-[#04121C] md:px-8 md:pt-20 lg:px-12">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.6fr]">
+    <footer className="bg-cyan px-4 pb-8 pt-16 text-[#04121C] md:px-8 md:pt-20 lg:px-20">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1.6fr]">
         <div className="col-span-2 flex flex-col gap-3 md:col-span-4 lg:col-span-1">
           <div className="self-start rounded-xl bg-white px-3.5 py-2.5">
             <Image
@@ -330,7 +342,15 @@ export function Footer() {
               className="h-auto w-36"
             />
           </div>
-          <p className="text-sm font-semibold">{t('initiative')}</p>
+          <a
+            href={URBANBETTER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-fit text-sm font-semibold hover:underline"
+          >
+            {t('initiative')}
+            <span className="sr-only"> {t('newTab')}</span>
+          </a>
           <div className="mt-2 flex gap-2.5">
             <a
               href="https://instagram.com"
@@ -352,11 +372,25 @@ export function Footer() {
         {FOOTER_COLUMNS.map((col) => (
           <nav key={col.key} aria-label={t(col.key)} className="flex flex-col gap-3 text-[15px]">
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow">{t(col.key)}</p>
-            {col.links.map((l) => (
-              <Link key={l.key} href={l.href} className="w-fit hover:underline">
-                {t(`links.${l.key}`)}
-              </Link>
-            ))}
+            {col.links.map((l) =>
+              l.external ? (
+                <a
+                  key={l.key}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit items-center gap-1 hover:underline"
+                >
+                  {t(`links.${l.key}`)}
+                  <ArrowUpRight size={15} strokeWidth={2.5} aria-hidden />
+                  <span className="sr-only">{t('newTab')}</span>
+                </a>
+              ) : (
+                <Link key={l.key} href={l.href} className="w-fit hover:underline">
+                  {t(`links.${l.key}`)}
+                </Link>
+              ),
+            )}
           </nav>
         ))}
 

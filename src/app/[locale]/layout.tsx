@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import {Inter} from 'next/font/google';
+import {Inter, JetBrains_Mono} from 'next/font/google';
 import {hasLocale, NextIntlClientProvider} from 'next-intl';
 import {getMessages, getTranslations, setRequestLocale} from 'next-intl/server';
 import {notFound} from 'next/navigation';
@@ -11,6 +11,14 @@ import '../globals.css';
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
+  display: 'swap'
+});
+
+/* Section labels (the small capitals above headings) use this, as in the mockups. */
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['500', '700'],
+  variable: '--font-mono',
   display: 'swap'
 });
 
@@ -56,7 +64,7 @@ export default async function LocaleLayout({children, params}: Props) {
 
   return (
     <html lang={locale}>
-      <body className={`${inter.variable} bg-white font-sans antialiased`}>
+      <body className={`${inter.variable} ${mono.variable} bg-white font-sans antialiased`}>
         <NextIntlClientProvider messages={messages}>
           {children}
           <HelpWidget />

@@ -43,7 +43,7 @@ export function HowWeWork({ stages }: { stages: CycleStage[] }) {
 
   return (
     <section id="about" className="scroll-mt-20 bg-white py-20 text-navy md:py-28">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">

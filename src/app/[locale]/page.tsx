@@ -1,27 +1,35 @@
 import {setRequestLocale} from 'next-intl/server';
 import {Nav, Footer} from '@/components/ui/Chrome';
-import {JoinSection, SponsorsSection} from '@/components/sections';
+import {SponsorsSection} from '@/components/sections';
+import {NextRunStrip} from '@/components/sections/NextRunStrip';
+import {MeetCityzens} from '@/components/sections/MeetCityzens';
+import {JoinSteps} from '@/components/sections/JoinSteps';
 import {RunsSection, HomeProjectsSection} from '@/components/sections/HomeRunsProjects';
 import {Hero} from '@/components/sections/HeroVideo';
 import {LivedExperience} from '@/components/sections/LivedExperience';
 import {ImpactNumbers} from '@/components/sections/ImpactNumbers';
 import {HowWeWork} from '@/components/sections/HowWeWork';
-import {MapSection} from '@/components/sections/MapSection';
+import {HubReach} from '@/components/sections/HubReach';
+import {HomeFaq} from '@/components/sections/HomeFaq';
+import {UrbanBetterFamily} from '@/components/sections/UrbanBetterFamily';
 import {
   getCycleStages,
   getHubs,
   getHubStats,
-  getProjects,
   getActivations
 } from '@/lib/content';
+import {getPublicProjects} from '@/lib/public-projects';
 import {getPublicImpact, toImpactFigures} from '@/lib/public-impact';
 import {getPublicPartners} from '@/lib/public-partners';
 import {getPublicRuns} from '@/lib/public-runs';
 import type {Locale} from '@/i18n/routing';
 
 /*
- * Homepage order: Hero → Lived experience → Runs → Projects → Impact numbers
- * → How we work (Precision Advocacy Cycle) → Our reach → CTA → Sponsors → Footer.
+ * Homepage order: Hero → Next run (only when one is scheduled) → Lived experience
+ * → Runs → Projects → Meet the Cityzens → Impact numbers → How we work (Precision
+ * Advocacy Cycle) → Our reach → Join in three steps → Sponsors → FAQ → Part of
+ * UrbanBetter (main site and Academy) → Footer. JoinSection (the
+ * old "Two ways in" call to action) is replaced by Join in three steps.
  * WhoWeAre, testimonials (ImpactSection), Goal and Blog sections still exist
  * as components but are no longer on the homepage.
  */
@@ -39,7 +47,7 @@ export default async function LandingPage({
       getHubs(locale),
       getHubStats(),
       getPublicImpact(),
-      getProjects(4),
+      getPublicProjects(4),
       getPublicRuns(),
       getActivations(),
       getPublicPartners(),
@@ -53,14 +61,18 @@ export default async function LandingPage({
       <Nav />
       <main>
         <Hero activations={allActivations} />
+        <NextRunStrip upcoming={runFeed.upcoming} />
         <LivedExperience />
         <RunsSection runs={runs} />
         <HomeProjectsSection projects={projects} />
+        <MeetCityzens />
         <ImpactNumbers stats={impactStats} />
         <HowWeWork stages={stages} />
-        <MapSection hubs={hubs} stats={hubStats} />
-        <JoinSection />
+        <HubReach hubs={hubs} stats={hubStats} />
+        <JoinSteps />
         <SponsorsSection partners={partners} />
+        <HomeFaq />
+        <UrbanBetterFamily />
       </main>
       <Footer />
     </>

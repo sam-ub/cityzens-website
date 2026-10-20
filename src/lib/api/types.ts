@@ -602,6 +602,7 @@ export type ProjectStage = {
   status: ProjectStageStatus;
   start_date: string | null;
   end_date: string | null;
+  participant_count: number | null;
   pictures: ProjectStagePicture[];
   report_url: string | null;
   report_filename: string | null;
@@ -667,6 +668,7 @@ export type CreateProjectRequest = {
     status: ProjectStageStatus;
     start_date?: string;
     end_date?: string;
+    participant_count?: number | null;
     pictures: Array<{
       url: string;
       alt_text?: string;

@@ -3,7 +3,8 @@ import {notFound} from 'next/navigation';
 import {setRequestLocale} from 'next-intl/server';
 import {Nav, Footer} from '@/components/ui/Chrome';
 import {ProjectDetail} from '@/components/projects/ProjectDetail';
-import {getActivations, getHubs, getProject, getProjects} from '@/lib/content';
+import {getActivations, getHubs} from '@/lib/content';
+import {getPublicProject, getPublicProjects} from '@/lib/public-projects';
 import type {Locale} from '@/i18n/routing';
 
 type Props = {
@@ -11,13 +12,13 @@ type Props = {
 };
 
 export async function generateStaticParams() {
-  const projects = await getProjects();
+  const projects = await getPublicProjects();
   return projects.map((project) => ({slug: project.slug}));
 }
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
-  const project = await getProject(slug);
+  const project = await getPublicProject(slug);
   if (!project) return {};
 
   return {
@@ -36,7 +37,7 @@ export default async function ProjectPage({params}: Props) {
   setRequestLocale(locale);
 
   const [project, activations, hubs] = await Promise.all([
-    getProject(slug),
+    getPublicProject(slug),
     getActivations(),
     getHubs(locale as Locale),
   ]);
