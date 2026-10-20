@@ -15,7 +15,7 @@ export function ImpactNumbers({ stats }: { stats: ImpactFigure[] }) {
 
   return (
     <section id="impact" className="scroll-mt-20 bg-cyan pt-20 text-[#04121C] md:pt-24">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <h2 className={cn(sectionTitle, 'text-navy')}>
             {t('impactTitleOne')}

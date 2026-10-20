@@ -42,3 +42,6 @@ scripts/migrate-legacy-training-assets.mjs
 scripts/migrate-legacy-training.mjs
 scripts/process-legacy-training-pages.mjs
 scripts/verify-training-content.mjs
+
+# full-size originals of the lived-experience photos (web-sized copies live in public/lived/)
+public/lived/new_data/

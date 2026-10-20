@@ -37,8 +37,12 @@
     "explore": "Explorer",
     "getInvolved": "S'impliquer",
     "about": "À propos",
+    "urbanbetter": "UrbanBetter",
+    "newTab": "(s'ouvre dans un nouvel onglet)",
     "emailLabel": "Adresse e-mail",
     "links": {
+      "mainSite": "Site principal",
+      "academy": "Académie",
       "projects": "Projets",
       "hubs": "Hubs",
       "impact": "Notre impact",
@@ -48,6 +52,25 @@
       "hostHub": "Ouvrir un hub",
       "howWeWork": "Notre méthode",
       "impactReport": "Rapport d'impact"
+    }
+  },
+  "UrbanBetterFamily": {
+    "eyebrow": "Membre d'UrbanBetter",
+    "titleOne": "Cityzens fait partie",
+    "titleTwo": "d'un mouvement plus large.",
+    "body": "UrbanBetter réunit recherche, données et citoyens pour rendre les villes plus saines. Allez plus loin avec le reste de la famille UrbanBetter.",
+    "newTab": "(s'ouvre dans un nouvel onglet)",
+    "cards": {
+      "main": {
+        "name": "UrbanBetter",
+        "body": "Recherche, données et outils pour des villes plus propres et plus saines.",
+        "cta": "Visiter urbanbetter.science"
+      },
+      "academy": {
+        "name": "UrbanBetter Academy",
+        "body": "Cours et formations pour celles et ceux qui défendent des villes plus saines.",
+        "cta": "Visiter l'Académie"
+      }
     }
   },
   "Hero": {
@@ -144,6 +167,7 @@
     "viewExperience": "Voir l'expérience",
     "allRuns": "Voir toutes les courses",
     "noRuns": "Aucune course n'a encore été publiée. Revenez bientôt.",
+    "noProjects": "Aucun projet n'a encore été publié. Revenez bientôt.",
     "runUpcoming": "À venir",
     "runCompleted": "Terminée",
     "dateTbc": "Date à confirmer"
@@ -214,6 +238,64 @@
     "moreRuns": "Plus de courses",
     "allRuns": "Voir toutes les courses"
   },
+  "NextRun": {
+    "nextRun": "Prochaine course",
+    "latestRun": "Dernière course",
+    "days": "jours",
+    "hours": "h",
+    "minutes": "min",
+    "seconds": "s",
+    "timerLabel": "Temps restant avant le départ",
+    "going": "{count} inscrits",
+    "joinRun": "Rejoindre cette course",
+    "moreRuns": "{count, plural, one {+ # autre course ce mois-ci} other {+ # autres courses ce mois-ci}}",
+    "seeFound": "Voir ce que nous avons trouvé",
+    "planning": "La prochaine course est en préparation.",
+    "planningBody": "Recevez-la par e-mail dès son ouverture.",
+    "notifyMe": "Me prévenir"
+  },
+  "MeetCityzens": {
+    "page": "Page {page} sur {total}",
+    "eyebrow": "Rencontrez les Cityzens",
+    "titleOne": "Les personnes derrière",
+    "titleTwo": "chaque mesure.",
+    "body": "Responsables de course, coordinateurs et hôtes de hubs de tout le réseau, avec leurs propres mots.",
+    "source": "Paroles et photos tirées du <report>Rapport d'impact annuel 2025–2026 d'UrbanBetter</report>. Citations en version originale.",
+    "readQuote": "Lire ce que dit {name}",
+    "sample": "Exemple, à remplacer avant le lancement",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "JoinSteps": {
+    "eyebrow": "Comment rejoindre",
+    "titleOne": "De l'inscription à votre",
+    "titleTwo": "première mesure.",
+    "chips": {
+      "free": "Gratuit",
+      "noExperience": "Aucune expérience de course requise",
+      "sensors": "Nous apportons les capteurs"
+    },
+    "steps": {
+      "one": {
+        "title": "Inscrivez-vous et choisissez votre hub",
+        "body": "Dites-nous qui vous êtes et choisissez le hub le plus proche. Pas besoin d'expérience, juste de la curiosité pour votre ville.",
+        "time": "2 minutes"
+      },
+      "two": {
+        "title": "Rejoignez une course ou une marche",
+        "body": "Venez, échauffez-vous et portez un capteur dans vos rues. Les responsables de course vous montrent tout le jour même.",
+        "time": "Le jour de la course"
+      },
+      "three": {
+        "title": "Voyez votre rue dans les données",
+        "body": "Vos mesures et vos photos arrivent dans le portail de données ouvertes et nourrissent de vraies campagnes.",
+        "time": "La même semaine"
+      }
+    },
+    "becomeCityzen": "Devenir Cityzen",
+    "hostRun": "Organiser une course",
+    "footnote": "Courez avec un hub près de chez vous, ou créez-en un là où il n'y en a pas encore."
+  },
   "ProjectsPage": {
     "eyebrow": "Nos projets",
     "title": "Des preuves en mouvement. Une action ciblée.",
@@ -253,6 +335,25 @@
     "ctaJoin": "Devenir Cityzen"
   },
   "ProjectDetail": {
+    "downloadReport": "Télécharger le rapport",
+    "journeyEyebrow": "Le parcours · en photos",
+    "journeyPhotos": "Chaque étape, telle que l'ont vue celles et ceux qui l'ont vécue. Touchez une photo pour la voir en plein écran avec les autres de cette étape.",
+    "stagePhotos": "{date} · {count, plural, one {# photo} other {# photos}}",
+    "morePhotosWord": "{count, plural, one {photo de plus} other {photos de plus}}",
+    "comingNext": "À venir",
+    "journeyOpen": "Chaque étape est présentée dans l'ordre, avec son récit et ses photos : ce qui est fait, ce qui se passe maintenant et ce qui vient ensuite.",
+    "stagesReached": "{current} étapes sur {total} atteintes",
+    "stageMeta": "Étape {number} · {date}",
+    "objectivesEyebrow": "Objectifs",
+    "objectivesTitle": "Ce que nous voulions accomplir",
+    "morePhotos": "+{count} de plus",
+    "viewPhoto": "Voir la photo {index} sur {total}",
+    "closeViewer": "Fermer",
+    "prevPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "readMore": "Lire la suite",
+    "showLess": "Réduire",
+    "seeRunPhotos": "Voir les photos de la course",
     "projectStatus": {
       "live": "Projet en cours",
       "upcoming": "Projet à venir",
@@ -302,6 +403,7 @@
     "onThisPage": "Sur cette page",
     "nav": {
       "overview": "Présentation",
+      "objectives": "Objectifs",
       "journey": "Parcours",
       "evidence": "Preuves",
       "gallery": "Galerie",
@@ -348,6 +450,16 @@
     "next": "Étape suivante"
   },
   "Globe": {
+    "reachOne": "Des hubs portés par les jeunes.",
+    "reachTwo": "Un réseau mondial.",
+    "reachBody": "Des hubs qui font avancer les données, l'action et le changement pour des villes plus saines et résilientes au climat, chacun accueilli par une organisation locale.",
+    "goalProgress": "{live} sur {goal} pour l'instant",
+    "hubName": "Hub Cityzens de {city}",
+    "hostedBy": "accueilli par {host}",
+    "keyHub": "Hub Cityzens",
+    "keyHost": "Organisation d'accueil",
+    "yourCity": "Votre ville, la prochaine ?",
+    "hostHub": "Accueillir un hub Cityzens",
     "sectionEyebrow": "Notre portée",
     "seeAllHubs": "Voir tous nos pôles",
     "eyebrow": "Où nous sommes",
@@ -907,6 +1019,8 @@
         "stageDescription": "Description de l’étape",
         "stageStart": "Début de l’étape",
         "stageEnd": "Fin de l’étape",
+        "participantCount": "Participants",
+        "participantCountPlaceholder": "Facultatif",
         "removeStage": "Supprimer l’étape",
         "stagePictures": "Images de l’étape",
         "stagePicturesHint": "Choisissez sur votre appareil des images facultatives servant de preuve ou de récit.",
@@ -963,6 +1077,7 @@
         "projectPeriod": "La date de fin du projet doit être postérieure ou égale à la date de début.",
         "stageOutsideProject": "Toutes les dates d’étape doivent être comprises dans la période du projet.",
         "stagePeriod": "La fin d’une étape doit être postérieure ou égale à son début.",
+        "participantCount": "Le nombre de participants doit être un entier positif ou nul.",
         "stageDatesRequired": "Saisissez une date de début et de fin pour chaque étape afin de calculer automatiquement son statut.",
         "pictureType": "Choisissez une image JPG, PNG, WebP ou AVIF.",
         "pictureSize": "Chaque image doit faire 10 Mo ou moins.",
@@ -1125,6 +1240,46 @@
     "missingToken": "Le jeton manque dans ce lien d’invitation."
   },
   "Lived": {
+    "placeLagos": "Run4Breath · Lagos",
+    "placeNairobi": "Marche pour un air pur · Nairobi",
+    "placeLagosCityzens": "Cityzens · Lagos",
+    "placeCommunity": "Journée communautaire Cityzens",
+    "prevPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "showPhoto": "Afficher la photo",
+    "tNairobiWarmUp": "Échauffement à Nairobi",
+    "altNairobiWarmUp": "Des Cityzens qui s'échauffent ensemble dans un parc de Nairobi",
+    "tCleanerAirVest": "L'air pur, c'est la vie",
+    "altCleanerAirVest": "Des coureurs de dos, l'une en maillot orange Cleaner air is life",
+    "tNairobiBanner": "Pas à pas, souffle après souffle",
+    "altNairobiBanner": "Des Cityzens à Nairobi tenant une banderole Step by step, breath by breath",
+    "tRoadSprint": "Sprint dans la dernière ligne droite",
+    "altRoadSprint": "Deux coureurs qui sprintent sur une route de Lagos",
+    "tCommunity": "Journée communautaire",
+    "altCommunity": "Un grand groupe de Cityzens souriants lors d'un événement communautaire",
+    "altStayAwareSign": "Un Cityzen debout sur un mur, brandissant un panneau Stay Air Aware",
+    "tPackRun": "Courir en groupe",
+    "altPackRun": "Un groupe de coureurs en maillots Run4Breath qui courent ensemble",
+    "tNairobiWalk": "Dans les rues de Nairobi",
+    "altNairobiWalk": "Des Cityzens en t-shirts Run Nairobi qui marchent dans une rue",
+    "tFlagRun": "Drapeau au vent",
+    "altFlagRun": "Un coureur portant un drapeau Run4Breath de sensibilisation à l'asthme",
+    "tRunLeaders": "Responsables de course, capteur en main",
+    "altRunLeaders": "Trois responsables de course montrant des capteurs de qualité de l'air",
+    "tRun4Breath": "Run 4 Breath, Lagos",
+    "altRun4Breath": "Des coureurs à Lagos, l'une tenant une pancarte Run 4 Breath",
+    "tStartCrowd": "Prêts au départ",
+    "altStartCrowd": "Des Cityzens en t-shirts Run Nairobi rassemblés avant le départ",
+    "tOneBreath": "Un souffle, un espoir, un Nigeria",
+    "altOneBreath": "Des coureurs souriants derrière une banderole One Breath, One Hope, One Nigeria",
+    "tMuralBridge": "Sous le pont aux fresques",
+    "altMuralBridge": "Des coureurs passant sous un pont couvert de fresques à Lagos",
+    "quoteStepByStep": "Pas à pas, souffle après souffle.",
+    "quoteOneBreath": "Un souffle. Un espoir. Un Nigeria.",
+    "quoteCleanerAir": "L'air pur, c'est la vie. Protégez-le.",
+    "capBannerNairobi": "Banderole · Marche pour un air pur, Nairobi",
+    "capFlagLagos": "Drapeau · Run4Breath, Lagos",
+    "capVestLagos": "Maillot · Run4Breath, Lagos",
     "badge": "Sur nos courses",
     "moreTitle": "Plus de photos et de notes de chaque course",
     "moreCta": "Voir toutes les courses",
@@ -1168,5 +1323,38 @@
     "altCorner": "Un groupe de Cityzens avec des pancartes à un coin de rue",
     "altKit": "Des bénévoles distribuant t-shirts et kits",
     "altGroup": "Le groupe qui marche vers la caméra près d'un agent de circulation"
+  },
+  "HomeFaq": {
+    "eyebrow": "Bonnes questions",
+    "titleOne": "Avant de",
+    "titleTwo": "lacer vos baskets.",
+    "body": "Les questions qu'on nous pose avant une première course. Si la vôtre n'y est pas, écrivez-nous et l'équipe vous répondra.",
+    "ask": "Poser une question",
+    "items": {
+      "runner": {
+        "q": "Faut-il être coureur ?",
+        "a": "Non. La plupart des courses alternent course et marche à allure douce, et beaucoup de Cityzens marchent tout le parcours. L'essentiel est de venir et de porter un capteur."
+      },
+      "free": {
+        "q": "Est-ce gratuit ?",
+        "a": "Oui. Rejoindre Cityzens, participer aux courses et suivre les formations est gratuit. Le hub fournit les capteurs et le matériel le jour J."
+      },
+      "who": {
+        "q": "Qui peut participer ?",
+        "a": "Tout le monde. Aucune expérience ni allure n'est requise. Créez un compte gratuit et choisissez le hub le plus proche pour voir les courses auxquelles vous inscrire."
+      },
+      "bring": {
+        "q": "Que dois-je apporter à une course ?",
+        "a": "De bonnes chaussures, de l'eau et un téléphone chargé. Les responsables de course apportent les capteurs et vous montrent comment les utiliser avant le départ."
+      },
+      "data": {
+        "q": "Que deviennent les données que je collecte ?",
+        "a": "Chaque mesure va dans le portail de données ouvertes, accessible à tous. Les hubs s'en servent pour préparer des notes et des campagnes à destination de ceux qui peuvent agir."
+      },
+      "startHub": {
+        "q": "Il n'y a pas de hub dans ma ville. Puis-je en créer un ?",
+        "a": "Oui. Utilisez Ouvrir un hub pour nous parler de votre ville : l'équipe vous aidera à le lancer, avec formation et matériel."
+      }
+    }
   }
 }

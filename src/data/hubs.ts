@@ -24,6 +24,8 @@ export const hubs: Hub[] = [
     lng: 3.3792,
     status: 'live',
     major: true,
+    mapNumber: 1,
+    host: {name: 'Lagos Urban Development Initiative (LUDI)', short: 'LUDI'},
     image: '/hero/01-run.jpg',
     summary:
       'Our flagship West African hub — morning runs, air-quality walks, and youth-led advocacy along the Lekki–Victoria Island corridor.',
@@ -37,6 +39,8 @@ export const hubs: Hub[] = [
     lng: -0.187,
     status: 'live',
     major: true,
+    mapNumber: 2,
+    host: {name: 'Green Africa Youth Organisation (GAYO)', short: 'GAYO'},
     image: '/posts/climate-week.jpg',
     summary:
       'Coastal runs and citizen science from Osu to Jamestown, turning street data into climate action.',
@@ -50,6 +54,8 @@ export const hubs: Hub[] = [
     lng: 36.8219,
     status: 'live',
     major: true,
+    mapNumber: 3,
+    host: {name: 'Kounkey Design Initiative (KDI)', short: 'KDI'},
     image: '/scenes/stage-02-activating.jpg',
     summary:
       'East Africa’s hub for active mobility, sensor walks, and neighbourhood-level evidence.',
@@ -63,6 +69,8 @@ export const hubs: Hub[] = [
     lng: -74.0721,
     status: 'live',
     major: true,
+    mapNumber: 11,
+    host: {name: 'Movilizatorio, Metele Pedal', short: 'MOV'},
     image: '/hero/03-decisions.jpg',
     summary:
       'Andean cityzens pairing ciclovía energy with citizen science for cleaner city air.',
@@ -76,6 +84,8 @@ export const hubs: Hub[] = [
     lng: 28.0473,
     status: 'live',
     major: true,
+    mapNumber: 4,
+    host: {name: 'The South African Institute of International Affairs (SAIIA)', short: 'SAIIA'},
     image: '/hero/02-insight.jpg',
     summary:
       'Highveld cityzens collecting air and heat data across Joburg’s densest corridors.',
@@ -89,6 +99,8 @@ export const hubs: Hub[] = [
     lng: 25.9231,
     status: 'live',
     major: false,
+    mapNumber: 12,
+    host: {name: 'Society of Road Safety Ambassadors (SORSA)', short: 'SORSA'},
     image: '/scenes/stage-03-diagnosing.jpg',
     summary:
       'Botswana’s hub building a youth evidence base for cooler, healthier streets.',
@@ -102,6 +114,8 @@ export const hubs: Hub[] = [
     lng: -13.2317,
     status: 'live',
     major: false,
+    mapNumber: 10,
+    host: {name: 'Youth Climate Council', short: 'YCC'},
     image: '/scenes/who-01-empower.jpg',
     summary:
       'Peninsula cityzens mapping heat, air, and walkability across Freetown’s hills and waterfront.',
@@ -115,6 +129,8 @@ export const hubs: Hub[] = [
     lng: 100.5018,
     status: 'live',
     major: true,
+    mapNumber: 7,
+    host: {name: 'Urban Design and Development Center', short: 'UDDC'},
     image: '/scenes/stage-06-campaign.jpg',
     summary:
       'Our Asian bridge — urban runs and citizen science through Bangkok’s densest neighbourhoods.',
@@ -128,6 +144,8 @@ export const hubs: Hub[] = [
     lng: 7.3986,
     status: 'live',
     major: false,
+    mapNumber: 6,
+    host: {name: 'Green Knowledge Foundation', short: 'GKF'},
     image: '/scenes/who-02-data.jpg',
     summary:
       'Capital-city cityzens mapping heat, traffic, and green space across Abuja’s districts.',
@@ -141,6 +159,8 @@ export const hubs: Hub[] = [
     lng: 47.5079,
     status: 'live',
     major: false,
+    mapNumber: 5,
+    host: {name: 'Malagasy Mianala', short: 'MM'},
     image: '/scenes/who-03-evidence.jpg',
     summary:
       'Highland cityzens measuring air and mobility across Antananarivo’s hillsides.',
@@ -154,6 +174,8 @@ export const hubs: Hub[] = [
     lng: 18.4241,
     status: 'live',
     major: false,
+    mapNumber: 9,
+    host: {name: 'Black Girls Rising', short: 'BGR'},
     image: '/hero/04-future.jpg',
     summary:
       'Mountain-to-sea cityzens documenting air quality, heat, and walkability across the Mother City.',
@@ -167,6 +189,8 @@ export const hubs: Hub[] = [
     lng: 32.5825,
     status: 'live',
     major: false,
+    mapNumber: 13,
+    host: {name: 'Green Africa Youth Organisation (GAYO)', short: 'GAYO'},
     image: '/posts/first-run.jpg',
     summary:
       'Hill-city runs and neighbourhood data walks shaping healthier streets across Kampala.',
@@ -180,6 +204,8 @@ export const hubs: Hub[] = [
     lng: 38.7469,
     status: 'live',
     major: false,
+    mapNumber: 8,
+    host: {name: 'The Urban Center', short: 'UC'},
     image: '/scenes/stage-01-scoping.jpg',
     summary:
       'Highland capital cityzens collecting evidence on air, heat, and active mobility.',

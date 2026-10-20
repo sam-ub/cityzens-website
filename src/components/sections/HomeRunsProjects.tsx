@@ -54,7 +54,7 @@ export function RunsSection({ runs }: { runs: PublicRun[] }) {
 
   return (
     <section className="bg-white py-20 md:py-28">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
         <SectionHead
           eyebrow={t('activations')}
           title={t('activationsTitle')}
@@ -89,7 +89,7 @@ export function HomeProjectsSection({ projects }: { projects: Project[] }) {
 
   return (
     <section id="projects" className="scroll-mt-20 bg-cyan-50 py-20 md:py-28">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
         <SectionHead
           eyebrow={t('happening')}
           title={t('happeningTitle')}
@@ -97,6 +97,7 @@ export function HomeProjectsSection({ projects }: { projects: Project[] }) {
           link={{ href: '/projects', label: t('allProjects') }}
         />
 
+        {projects.length ? (
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {projects.map((p) => {
             const reached = p.stages.filter((s) => s.status !== 'upcoming').length;
@@ -129,7 +130,9 @@ export function HomeProjectsSection({ projects }: { projects: Project[] }) {
                   <h3 className="text-[22px] font-extrabold leading-tight text-navy transition-colors group-hover:text-cyan-600">
                     {p.title}
                   </h3>
-                  <p className="flex-1 text-sm leading-relaxed text-ink-body">{p.summary}</p>
+                  <p className="flex-1 text-sm leading-relaxed text-ink-body">
+                    <span className="line-clamp-3">{p.summary}</span>
+                  </p>
                   <span className="flex flex-col gap-1.5">
                     <span className="h-1.5 overflow-hidden rounded-full bg-[#E3EEF3]">
                       <span className="block h-full rounded-full bg-cyan" style={{ width: `${pct}%` }} />
@@ -143,6 +146,9 @@ export function HomeProjectsSection({ projects }: { projects: Project[] }) {
             );
           })}
         </div>
+        ) : (
+          <p className="mt-10 rounded-2xl bg-white p-8 text-center text-sm text-ink-body">{t('noProjects')}</p>
+        )}
       </div>
     </section>
   );

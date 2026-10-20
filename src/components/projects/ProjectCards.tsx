@@ -76,7 +76,9 @@ export function ProjectCard({
           </h3>
         </Link>
         <p className="mt-1.5 text-sm font-bold text-orange-800">{project.subtitle}</p>
-        <p className="mt-3 flex-1 text-sm leading-relaxed text-navy/65">{project.summary}</p>
+        <p className="mt-3 flex-1 text-sm leading-relaxed text-navy/65">
+          <span className="line-clamp-3">{project.summary}</span>
+        </p>
 
         {coordinating.length > 0 ? (
           <p className="mt-4 text-xs text-navy/45">

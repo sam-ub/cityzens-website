@@ -3,9 +3,10 @@ import {useLocale, useTranslations} from 'next-intl';
 import {ArrowDown, ArrowRight, ArrowUpRight} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
-import {anton} from '@/lib/fonts';
+import {anton, sectionTitle, sectionTitleSm} from '@/lib/fonts';
 import {FALLBACK_IMAGE, RunCard, canOptimize} from '@/components/runs/RunCard';
 import {RunPhotoWall} from '@/components/runs/RunPhotoWall';
+import {TiltedPhotoWall} from '@/components/ui/TiltedPhotoWall';
 import {ROUTE_H, ROUTE_W} from '@/lib/run-experience';
 import type {RoutePoint, RunAir, RunExperienceData, TagBar} from '@/lib/run-experience';
 
@@ -15,6 +16,7 @@ import type {RoutePoint, RunAir, RunExperienceData, TagBar} from '@/lib/run-expe
 
 const SKYLINE = "bg-[url('/brand/building-strip.svg')] bg-[length:auto_100%] bg-bottom bg-repeat-x";
 const EYEBROW = 'font-mono text-xs font-bold uppercase tracking-eyebrow md:text-[13px]';
+const WALL_MIN = 8;
 const PM_COLOURS = ['#FDE2C8', '#FDB07A', '#FF7A33', '#D9480F'] as const;
 const PM_RADIUS = [5, 6, 7, 9] as const;
 
@@ -152,10 +154,10 @@ export function RunExperience({data}: {data: RunExperienceData}) {
   const [titleOne, titleTwo] = splitTitle(run.name);
   const titleSize =
     run.name.length <= 24
-      ? 'text-6xl md:text-8xl lg:text-[112px]'
+      ? 'text-5xl md:text-7xl lg:text-[88px]'
       : run.name.length <= 48
-        ? 'text-5xl md:text-7xl lg:text-[84px]'
-        : 'text-4xl md:text-6xl lg:text-[64px]';
+        ? 'text-[40px] md:text-6xl lg:text-[72px]'
+        : 'text-4xl md:text-5xl lg:text-[56px]';
 
   const dateLabel = run.date
     ? new Intl.DateTimeFormat(locale, {day: 'numeric', month: 'short', year: 'numeric'}).format(
@@ -173,6 +175,14 @@ export function RunExperience({data}: {data: RunExperienceData}) {
   ].filter((item): item is {value: string; label: string} => Boolean(item));
 
   const hasPhotos = photos.length > 0;
+  // Enough photos to fill the drifting wall without obvious repeats; fewer sit as still tiles.
+  const wallMode = photos.length >= WALL_MIN;
+  const photoLabels = {
+    seeAll: t('seeAll', {count: photos.length}),
+    showMore: t('showMore'),
+    hide: t('hide'),
+    photoAlt: t('photoAlt'),
+  };
   const hasTags = positive.length > 0 || negative.length > 0;
 
   return (
@@ -195,7 +205,7 @@ export function RunExperience({data}: {data: RunExperienceData}) {
         <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/70 to-transparent" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-black/55 to-transparent" />
 
-        <div className="mx-auto max-w-7xl px-4 pb-36 pt-28 md:px-8 md:pb-44 lg:px-12 lg:pt-32">
+        <div className="mx-auto max-w-[1440px] px-4 pb-36 pt-28 md:px-8 md:pb-44 lg:px-20 lg:pt-32">
           <nav aria-label={t('breadcrumb')} className="font-mono text-xs text-white/80 md:text-[13px]">
             <Link href="/runs" className="hover:text-cyan">{t('runs')}</Link>
             <span className="mx-2 text-cyan">/</span>
@@ -205,7 +215,7 @@ export function RunExperience({data}: {data: RunExperienceData}) {
           <div className="mt-10 grid gap-10 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-cyan px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#04121C]">
+                <span className="rounded-full bg-cyan px-3 py-1.5 font-mono text-xs font-bold text-[#04121C]">
                   {t('completed')}
                 </span>
                 {meta ? <span className={cn(EYEBROW, 'text-orange')}>{meta}</span> : null}
@@ -254,7 +264,7 @@ export function RunExperience({data}: {data: RunExperienceData}) {
                   ))}
                 </dl>
                 {hubName ? (
-                  <p className="mt-4 border-t-2 border-navy pt-3.5 font-mono text-xs font-bold uppercase">{hubName}</p>
+                  <p className="mt-4 border-t-2 border-navy pt-3.5 font-mono text-xs font-bold">{hubName}</p>
                 ) : null}
               </div>
             ) : null}
@@ -266,11 +276,11 @@ export function RunExperience({data}: {data: RunExperienceData}) {
       {/* ───── Route + air ───── */}
       {air ? (
         <section id="route" className="bg-white py-16 md:py-24">
-          <div className="mx-auto flex max-w-7xl flex-col gap-9 px-4 md:px-8 lg:px-12">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-9 px-4 md:px-8 lg:px-20">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
               <div>
                 <p className={cn(EYEBROW, 'text-cyan-600')}>{t('routeEyebrow')}</p>
-                <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase text-navy md:text-7xl', 'leading-[0.92]')}>
+                <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
                   {t('routeTitleOne')}
                   <br />
                   <span className="text-cyan">{t('routeTitleTwo')}</span>
@@ -295,7 +305,7 @@ export function RunExperience({data}: {data: RunExperienceData}) {
                     <span className="text-lg font-bold">µg/m³</span>
                   </div>
                   {air.band ? (
-                    <span className="self-start rounded-full bg-navy px-3 py-1.5 font-mono text-xs font-bold uppercase text-white">
+                    <span className="self-start rounded-full bg-navy px-3 py-1.5 font-mono text-xs font-bold text-white">
                       {air.band}
                     </span>
                   ) : null}
@@ -315,7 +325,7 @@ export function RunExperience({data}: {data: RunExperienceData}) {
                 </dl>
                 {tools.length ? (
                   <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#CFEBFA] p-[18px]">
-                    <span className="font-mono text-[11px] font-bold uppercase text-ink-body">{t('tools')}</span>
+                    <span className="text-xs font-semibold text-ink-body">{t('tools')}</span>
                     <div className="flex flex-wrap gap-2">
                       {tools.map((tool) => (
                         <span key={tool} className="rounded-full bg-cyan-50 px-3 py-1.5 text-sm font-bold text-navy">{tool}</span>
@@ -330,12 +340,40 @@ export function RunExperience({data}: {data: RunExperienceData}) {
       ) : null}
 
       {/* ───── Lived experiences ───── */}
-      {hasPhotos ? (
+      {hasPhotos && wallMode ? (
+        <section id="lived-experiences" className="scroll-mt-20 bg-orange text-[#140A04]">
+          <div className="relative overflow-hidden">
+            <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
+              <div className="relative z-10 flex flex-col gap-4 pb-10 pt-16 md:pt-20 lg:min-h-[760px] lg:w-[480px] lg:justify-center lg:py-24">
+                <p className="font-mono text-xs font-bold uppercase tracking-eyebrow md:text-sm">{t('livedEyebrow')}</p>
+                <h2 className={cn(anton.className, 'text-[52px] uppercase md:text-7xl lg:text-[80px]', 'leading-[0.92]')}>
+                  {t('livedTitleOne', {place: data.place ?? t('livedPlaceFallback')})}{' '}
+                  <span className="text-white">{t('livedTitleTwo')}</span>
+                </h2>
+                <p className="mt-2 max-w-md text-base font-medium leading-relaxed md:text-lg">{t('livedBody')}</p>
+              </div>
+            </div>
+            <TiltedPhotoWall
+              items={photos.slice(0, 20).map((photo) => ({
+                kind: 'photo' as const,
+                id: photo.id,
+                src: photo.src,
+                alt: t('photoAlt'),
+                title: photo.note || photo.tags[0]?.label,
+                optimize: false,
+              }))}
+            />
+          </div>
+          <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 md:px-8 md:pb-20 lg:px-20">
+            <RunPhotoWall wall photos={photos} labels={photoLabels} />
+          </div>
+        </section>
+      ) : hasPhotos ? (
         <section id="lived-experiences" className="flex scroll-mt-20 flex-col gap-10 bg-orange py-16 text-[#140A04] md:gap-12 md:py-24">
-          <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:gap-12 md:px-8 lg:px-12">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:gap-12 md:px-8 lg:px-20">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-eyebrow md:text-sm">{t('livedEyebrow')}</p>
-              <h2 className={cn(anton.className, 'mt-2 text-[52px] uppercase md:text-7xl lg:text-[96px]', 'leading-[0.9]')}>
+              <h2 className={cn(anton.className, 'mt-2 text-[52px] uppercase md:text-7xl lg:text-[80px]', 'leading-[0.9]')}>
                 {t('livedTitleOne', {place: data.place ?? t('livedPlaceFallback')})}
                 <br />
                 <span className="text-white">{t('livedTitleTwo')}</span>
@@ -343,25 +381,17 @@ export function RunExperience({data}: {data: RunExperienceData}) {
             </div>
             <p className="max-w-sm text-base font-medium leading-relaxed md:pb-2 md:text-lg">{t('livedBody')}</p>
           </div>
-          <RunPhotoWall
-            photos={photos}
-            labels={{
-              seeAll: t('seeAll', {count: photos.length}),
-              showMore: t('showMore'),
-              hide: t('hide'),
-              photoAlt: t('photoAlt'),
-            }}
-          />
+          <RunPhotoWall photos={photos} labels={photoLabels} />
         </section>
       ) : null}
 
       {/* ───── What Cityzens noticed ───── */}
       {hasTags ? (
         <section className="bg-cyan-50 py-16 md:py-24">
-          <div className="mx-auto flex max-w-7xl flex-col gap-9 px-4 md:px-8 lg:px-12">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-9 px-4 md:px-8 lg:px-20">
             <div>
               <p className={cn(EYEBROW, 'text-cyan-600')}>{t('noticedEyebrow')}</p>
-              <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase text-navy md:text-7xl', 'leading-[0.92]')}>
+              <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
                 {t('noticedTitleOne')}
                 <br />
                 <span className="text-cyan">{t('noticedTitleTwo')}</span>
@@ -379,14 +409,14 @@ export function RunExperience({data}: {data: RunExperienceData}) {
       {/* ───── Run by ───── */}
       {hubName ? (
         <section className="bg-white py-14 md:py-20">
-          <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
+          <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
             <Link
               href="/hubs"
               className="flex flex-col gap-2 rounded-3xl bg-cyan-50 p-7 transition-shadow hover:shadow-lg md:flex-row md:items-end md:justify-between md:gap-10 md:p-9"
             >
               <div className="flex flex-col gap-2">
                 <span className={cn(EYEBROW, 'text-cyan-600')}>{t('runBy')}</span>
-                <span className={cn(anton.className, 'text-4xl uppercase leading-none text-navy md:text-[44px]')}>{hubName}</span>
+                <span className={cn(sectionTitleSm, 'text-navy')}>{hubName}</span>
                 <span className="max-w-xl text-base leading-relaxed text-ink-body">{t('hubBody')}</span>
               </div>
               <span className="mt-2 inline-flex shrink-0 items-center gap-2 font-extrabold text-cyan-600">
@@ -400,10 +430,10 @@ export function RunExperience({data}: {data: RunExperienceData}) {
 
       {/* ───── Data band ───── */}
       <section id="evidence" className="bg-cyan pt-16 text-[#04121C] md:pt-20">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:flex-row md:items-end md:justify-between md:gap-10 md:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 md:flex-row md:items-end md:justify-between md:gap-10 md:px-8 lg:px-20">
           <div>
             <p className={cn(EYEBROW, 'text-navy')}>{t('evidenceEyebrow')}</p>
-            <h2 className={cn(anton.className, 'mt-2 text-5xl uppercase text-navy md:text-[64px]', 'leading-[0.95]')}>
+            <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
               {t('evidenceTitleOne')}
               <br />
               <span className="text-white">{t('evidenceTitleTwo')}</span>
@@ -424,9 +454,9 @@ export function RunExperience({data}: {data: RunExperienceData}) {
       {/* ───── More runs ───── */}
       {moreRuns.length ? (
         <section className="bg-white py-16 md:py-24">
-          <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:px-8 lg:px-12">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 md:px-8 lg:px-20">
             <div className="flex items-end justify-between gap-6">
-              <h2 className={cn(anton.className, 'text-4xl uppercase leading-none text-navy md:text-[56px]')}>{t('moreRuns')}</h2>
+              <h2 className={cn(sectionTitle, 'text-navy')}>{t('moreRuns')}</h2>
               <Link href="/runs" className="inline-flex shrink-0 items-center gap-2 font-extrabold text-cyan-600 hover:text-navy">
                 {t('allRuns')}
                 <ArrowRight size={16} aria-hidden />

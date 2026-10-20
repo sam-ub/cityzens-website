@@ -588,7 +588,7 @@ export function JoinSection() {
   return (
     <section className="relative overflow-hidden text-white">
       <Image
-        src="/lived/group-walking.jpg"
+        src="/lived/lagos-pack-run.jpg"
         alt=""
         fill
         sizes="100vw"

@@ -147,6 +147,13 @@ export const projects: Project[] = [
       {name: 'AirBeam', role: 'Sensor partner', logo: '/logos/partners/airbeam.svg'},
       {name: 'Funding partner', role: 'Funding partner', logo: '/logos/partners/funding-partner.svg'},
     ],
+    // Sample wording: replace with the project's agreed objectives.
+    objectives: [
+      {title: 'Train young advocates', text: 'Equip young people in four cities to collect street-level evidence and tell its story safely.'},
+      {title: 'Map exposure on priority routes', text: 'Measure air quality along the routes people walk, run and trade on every day.'},
+      {title: 'Turn readings into one message', text: 'Build a clear, evidence-led public campaign from what the data shows.'},
+      {title: 'Reach decision-makers', text: 'Put the findings in front of the people who can commit to practical change.'},
+    ],
     stats: [
       {value: '4', label: 'cities'},
       {value: '312', label: 'cityzens engaged'},

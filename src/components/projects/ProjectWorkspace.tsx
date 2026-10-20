@@ -66,6 +66,8 @@ type DraftStage = {
   description: string;
   startDate: string;
   endDate: string;
+  /** Blank until someone types a headcount. Sent as null. */
+  participantCount: string;
   pictures: DraftPicture[];
   reportFile: File | null;
   reportName: string;
@@ -110,6 +112,7 @@ function initialDraft(): ProjectDraft {
         description: '',
         startDate: '',
         endDate: '',
+        participantCount: '',
         pictures: [],
         reportFile: null,
         reportName: '',
@@ -138,6 +141,7 @@ function draftFromProject(project: Project): ProjectDraft {
       description: stage.description ?? '',
       startDate: stage.start_date ?? '',
       endDate: stage.end_date ?? '',
+      participantCount: stage.participant_count == null ? '' : String(stage.participant_count),
       pictures: stage.pictures.map((picture) => ({
         key: key(),
         file: null,
@@ -791,6 +795,10 @@ function ProjectForm({
       if (stage.endDate < stage.startDate) {
         return t('errors.stagePeriod');
       }
+      if (stage.participantCount.trim()) {
+        const count = Number(stage.participantCount);
+        if (!Number.isInteger(count) || count < 0) return t('errors.participantCount');
+      }
       if (stage.pictures.some((picture) => !picture.file && !picture.uploadedUrl)) return t('errors.pictureRequired');
       if (
         stage.reportFile &&
@@ -884,6 +892,7 @@ function ProjectForm({
         status: statusFromPeriod(stage.startDate, stage.endDate),
         start_date: stage.startDate,
         end_date: stage.endDate,
+        participant_count: stage.participantCount.trim() ? Number(stage.participantCount) : null,
         pictures: stage.pictures.map((picture) => ({
           url: uploadedPictures.get(picture.key) ?? picture.uploadedUrl ?? '',
           alt_text: optional(picture.altText),
@@ -1127,6 +1136,7 @@ function ProjectForm({
                 description: '',
                 startDate: '',
                 endDate: '',
+                participantCount: '',
                 pictures: [],
                 reportFile: null,
                 reportName: '',
@@ -1194,6 +1204,18 @@ function ProjectForm({
                         className="input"
                         value={stage.endDate}
                         onChange={(event) => patchStage(stage.key, {endDate: event.target.value})}
+                      />
+                    </Field>
+                    <Field label={t('form.participantCount')}>
+                      <input
+                        type="number"
+                        min={0}
+                        step={1}
+                        inputMode="numeric"
+                        className="input"
+                        value={stage.participantCount}
+                        onChange={(event) => patchStage(stage.key, {participantCount: event.target.value})}
+                        placeholder={t('form.participantCountPlaceholder')}
                       />
                     </Field>
                   </div>

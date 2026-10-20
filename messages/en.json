@@ -37,8 +37,12 @@
     "explore": "Explore",
     "getInvolved": "Get involved",
     "about": "About",
+    "urbanbetter": "UrbanBetter",
+    "newTab": "(opens in a new tab)",
     "emailLabel": "Email address",
     "links": {
+      "mainSite": "Main website",
+      "academy": "Academy",
       "projects": "Projects",
       "hubs": "Hubs",
       "impact": "Our impact",
@@ -48,6 +52,25 @@
       "hostHub": "Host a hub",
       "howWeWork": "How we work",
       "impactReport": "Impact report"
+    }
+  },
+  "UrbanBetterFamily": {
+    "eyebrow": "Part of UrbanBetter",
+    "titleOne": "Cityzens is one part",
+    "titleTwo": "of a bigger movement.",
+    "body": "UrbanBetter brings research, data and people together to make cities healthier. Go further with the rest of the UrbanBetter family.",
+    "newTab": "(opens in a new tab)",
+    "cards": {
+      "main": {
+        "name": "UrbanBetter",
+        "body": "Research, data and tools for cleaner, healthier cities.",
+        "cta": "Visit urbanbetter.science"
+      },
+      "academy": {
+        "name": "UrbanBetter Academy",
+        "body": "Courses and training for people championing healthier cities.",
+        "cta": "Visit the Academy"
+      }
     }
   },
   "Hero": {
@@ -144,6 +167,7 @@
     "viewExperience": "View experience",
     "allRuns": "See all runs",
     "noRuns": "No runs have been published yet. Check back soon.",
+    "noProjects": "No projects have been published yet. Check back soon.",
     "runUpcoming": "Upcoming",
     "runCompleted": "Completed",
     "dateTbc": "Date TBC"
@@ -214,6 +238,64 @@
     "moreRuns": "More runs",
     "allRuns": "See all runs"
   },
+  "NextRun": {
+    "nextRun": "Next run",
+    "latestRun": "Latest run",
+    "days": "days",
+    "hours": "hrs",
+    "minutes": "min",
+    "seconds": "sec",
+    "timerLabel": "Time until the run starts",
+    "going": "{count} going",
+    "joinRun": "Join this run",
+    "moreRuns": "{count, plural, one {+ # more run this month} other {+ # more runs this month}}",
+    "seeFound": "See what we found",
+    "planning": "The next run is being planned.",
+    "planningBody": "Get it in your inbox the moment it opens.",
+    "notifyMe": "Notify me"
+  },
+  "MeetCityzens": {
+    "page": "Page {page} of {total}",
+    "eyebrow": "Meet the Cityzens",
+    "titleOne": "The people behind",
+    "titleTwo": "every reading.",
+    "body": "Run Leaders, coordinators and hub hosts across the network, in their own words.",
+    "source": "Words and photos from the <report>UrbanBetter 2025–2026 Annual Impact Report</report>.",
+    "readQuote": "Read what {name} says",
+    "sample": "Sample, replace before launch",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "JoinSteps": {
+    "eyebrow": "How to join",
+    "titleOne": "From sign-up to your",
+    "titleTwo": "first reading.",
+    "chips": {
+      "free": "Free to join",
+      "noExperience": "No running experience needed",
+      "sensors": "We bring the sensors"
+    },
+    "steps": {
+      "one": {
+        "title": "Sign up and pick your hub",
+        "body": "Tell us who you are and choose the hub nearest you. No experience needed, just curiosity about your city.",
+        "time": "2 minutes"
+      },
+      "two": {
+        "title": "Join a run or walk",
+        "body": "Turn up, warm up, and carry a sensor through your streets. Run leaders show you everything on the day.",
+        "time": "On run day"
+      },
+      "three": {
+        "title": "See your street in the data",
+        "body": "Your readings and photos land in the open data portal and feed real campaigns.",
+        "time": "Same week"
+      }
+    },
+    "becomeCityzen": "Become a Cityzen",
+    "hostRun": "Host a run",
+    "footnote": "Run with a hub near you, or start one where there isn't one yet."
+  },
   "ProjectsPage": {
     "eyebrow": "Our projects",
     "title": "Evidence in motion. Action with a destination.",
@@ -253,6 +335,25 @@
     "ctaJoin": "Become a Cityzen"
   },
   "ProjectDetail": {
+    "downloadReport": "Download report",
+    "journeyEyebrow": "The journey · in photos",
+    "journeyPhotos": "Every stage, as the people in it saw it. Tap any photo to see it full screen with the rest from that stage.",
+    "stagePhotos": "{date} · {count, plural, one {# photo} other {# photos}}",
+    "morePhotosWord": "{count, plural, one {more photo} other {more photos}}",
+    "comingNext": "Coming next",
+    "journeyOpen": "Every stage is laid out in order, with its story and photos: what is done, what is happening now and what comes next.",
+    "stagesReached": "{current} of {total} stages reached",
+    "stageMeta": "Stage {number} · {date}",
+    "objectivesEyebrow": "Objectives",
+    "objectivesTitle": "What we set out to do",
+    "morePhotos": "+{count} more",
+    "viewPhoto": "View photo {index} of {total}",
+    "closeViewer": "Close",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "readMore": "Read more",
+    "showLess": "Show less",
+    "seeRunPhotos": "See the run's photos",
     "projectStatus": {
       "live": "Live project",
       "upcoming": "Upcoming project",
@@ -302,6 +403,7 @@
     "onThisPage": "On this page",
     "nav": {
       "overview": "Overview",
+      "objectives": "Objectives",
       "journey": "Journey",
       "evidence": "Evidence",
       "gallery": "Gallery",
@@ -348,6 +450,16 @@
     "next": "Next stage"
   },
   "Globe": {
+    "reachOne": "Youth-powered hubs.",
+    "reachTwo": "One global network.",
+    "reachBody": "Hubs driving data, action and change for healthier, climate-resilient cities, each hosted by a local organisation.",
+    "goalProgress": "{live} of {goal} so far",
+    "hubName": "{city} Cityzens Hub",
+    "hostedBy": "hosted by {host}",
+    "keyHub": "Cityzens hub",
+    "keyHost": "Hub host organisation",
+    "yourCity": "Your city next?",
+    "hostHub": "Host a Cityzens hub",
     "sectionEyebrow": "Our reach",
     "seeAllHubs": "See All Our Hubs",
     "eyebrow": "Where we are",
@@ -942,6 +1054,8 @@
         "stageDescription": "Stage description",
         "stageStart": "Stage start",
         "stageEnd": "Stage end",
+        "participantCount": "Participants",
+        "participantCountPlaceholder": "Optional",
         "removeStage": "Remove stage",
         "stagePictures": "Stage pictures",
         "stagePicturesHint": "Choose optional evidence or storytelling images from your device. Photos are resized before they are stored.",
@@ -1001,6 +1115,7 @@
         "projectPeriod": "The project end date must be on or after its start date.",
         "stageOutsideProject": "Every stage date must fall within the project period.",
         "stagePeriod": "A stage end date must be on or after its start date.",
+        "participantCount": "Participants must be a whole number, zero or more.",
         "stageDatesRequired": "Enter a start and end date for every stage so its status can be calculated automatically.",
         "pictureType": "Choose a JPG, PNG, WebP or AVIF image.",
         "pictureSize": "Each picture must be 10 MB or smaller.",
@@ -1228,6 +1343,46 @@
     "missingToken": "This invitation link is missing its token."
   },
   "Lived": {
+    "placeLagos": "Run4Breath · Lagos",
+    "placeNairobi": "Clean Air walk · Nairobi",
+    "placeLagosCityzens": "Cityzens · Lagos",
+    "placeCommunity": "Cityzens community day",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "showPhoto": "Show photo",
+    "tNairobiWarmUp": "Warming up in Nairobi",
+    "altNairobiWarmUp": "Cityzens warming up together in a Nairobi park",
+    "tCleanerAirVest": "Cleaner air is life",
+    "altCleanerAirVest": "Runners from behind, one in an orange Cleaner air is life vest",
+    "tNairobiBanner": "Step by step, breath by breath",
+    "altNairobiBanner": "Cityzens in Nairobi holding a Step by step, breath by breath banner",
+    "tRoadSprint": "Sprinting the last stretch",
+    "altRoadSprint": "Two runners sprinting down a Lagos road",
+    "tCommunity": "Community day",
+    "altCommunity": "A big group of Cityzens smiling together at a community event",
+    "altStayAwareSign": "A Cityzen standing on a wall holding up a Stay Air Aware sign",
+    "tPackRun": "Running as a pack",
+    "altPackRun": "A pack of runners in Run4Breath vests running together",
+    "tNairobiWalk": "Walking Nairobi's streets",
+    "altNairobiWalk": "Cityzens in Run Nairobi shirts walking down a street",
+    "tFlagRun": "Flying the flag",
+    "altFlagRun": "A runner carrying a Run4Breath asthma awareness flag",
+    "tRunLeaders": "Run leaders, sensors in hand",
+    "altRunLeaders": "Three run leaders holding up air-quality sensors",
+    "tRun4Breath": "Run 4 Breath, Lagos",
+    "altRun4Breath": "Runners in Lagos, one holding a Run 4 Breath placard",
+    "tStartCrowd": "Ready at the start",
+    "altStartCrowd": "Cityzens gathered in Run Nairobi shirts before setting off",
+    "tOneBreath": "One breath, one hope, one Nigeria",
+    "altOneBreath": "Runners smiling behind a One Breath, One Hope, One Nigeria banner",
+    "tMuralBridge": "Under the mural bridge",
+    "altMuralBridge": "Runners passing under a bridge painted with murals in Lagos",
+    "quoteStepByStep": "Step by step, breath by breath.",
+    "quoteOneBreath": "One breath. One hope. One Nigeria.",
+    "quoteCleanerAir": "Cleaner air is life. Protect it.",
+    "capBannerNairobi": "Banner · Clean Air walk, Nairobi",
+    "capFlagLagos": "Flag · Run4Breath, Lagos",
+    "capVestLagos": "Vest · Run4Breath, Lagos",
     "badge": "From our runs",
     "moreTitle": "More photos and notes from every run",
     "moreCta": "See every run",
@@ -1271,5 +1426,38 @@
     "altCorner": "A crowd of Cityzens with placards on a street corner",
     "altKit": "Volunteers handing out t-shirts and kits",
     "altGroup": "The group walking towards the camera past a traffic officer"
+  },
+  "HomeFaq": {
+    "eyebrow": "Good questions",
+    "titleOne": "Before you",
+    "titleTwo": "lace up.",
+    "body": "The things people ask before their first run. If yours isn't here, ask us and the team will answer.",
+    "ask": "Ask a question",
+    "items": {
+      "runner": {
+        "q": "Do I need to be a runner?",
+        "a": "No. Most runs are run-walks at an easy pace, and plenty of Cityzens walk the whole route. What matters is that you come along and carry a sensor."
+      },
+      "free": {
+        "q": "Is it free?",
+        "a": "Yes. Joining Cityzens, coming to runs and the training are all free. The hub provides the sensors and kit on the day."
+      },
+      "who": {
+        "q": "Who can join?",
+        "a": "Anyone. No experience or pace is needed. Create a free account and choose the hub nearest you to see the runs you can sign up for."
+      },
+      "bring": {
+        "q": "What do I bring to a run?",
+        "a": "Comfortable shoes, water and a charged phone. Run leaders bring the sensors and show you how to use them before you set off."
+      },
+      "data": {
+        "q": "What happens to the data I collect?",
+        "a": "Every reading goes into the open data portal, where anyone can see it. Hubs use it to build briefs and campaigns for the people who can act on it."
+      },
+      "startHub": {
+        "q": "There's no hub in my city. Can I start one?",
+        "a": "Yes. Use Host a hub to tell us about your city and the team will help you set one up, with training and kit."
+      }
+    }
   }
 }

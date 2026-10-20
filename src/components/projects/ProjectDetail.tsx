@@ -1,19 +1,85 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Download } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Download, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { anton, sectionTitle, sectionTitleSm } from '@/lib/fonts';
-import type { Activation, Hub, Project, ProjectMedia, ProjectStage } from '@/data/types';
+import type { Activation, Hub, Project, ProjectMedia } from '@/data/types';
 
 const SKYLINE = "bg-[url('/brand/building-strip.svg')] bg-[length:auto_100%] bg-bottom bg-repeat-x";
-const GALLERY_PREVIEW = 5;
+const GALLERY_ROW_MIN = 6;
 
 function fmt(iso: string, locale: string, opts: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat(locale, opts).format(new Date(`${iso}T12:00:00`));
+}
+
+const CLAMP_LINES = {
+  3: 'line-clamp-3',
+  4: 'line-clamp-4',
+  6: 'line-clamp-6',
+} as const;
+
+/**
+ * Shows a few lines, then Read more, only when the copy actually overflows.
+ * Short text stays as it is, with no control.
+ */
+function ExpandableText({
+  paragraphs,
+  lines = 4,
+  className,
+  paragraphClass,
+  buttonClass,
+}: {
+  paragraphs: string[];
+  lines?: keyof typeof CLAMP_LINES;
+  className?: string;
+  paragraphClass?: (index: number) => string;
+  buttonClass?: string;
+}) {
+  const t = useTranslations('ProjectDetail');
+  const [open, setOpen] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const copy = paragraphs.filter(Boolean);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const measure = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [copy.join('\n'), open, lines]);
+
+  if (!copy.length) return null;
+
+  return (
+    <div className={className}>
+      <div ref={ref} className={cn(!open && CLAMP_LINES[lines], copy.length > 1 && 'space-y-4')}>
+        {copy.map((para, index) => (
+          <p key={`${index}-${para.slice(0, 32)}`} className={paragraphClass?.(index)}>
+            {para}
+          </p>
+        ))}
+      </div>
+      {overflows || open ? (
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className={cn(
+            'mt-3 text-sm font-extrabold underline-offset-4 hover:underline',
+            buttonClass ?? 'text-cyan-700',
+          )}
+        >
+          {open ? t('showLess') : t('readMore')}
+        </button>
+      ) : null}
+    </div>
+  );
 }
 
 function Media({ media, className, sizes }: { media: ProjectMedia; className?: string; sizes: string }) {
@@ -38,7 +104,148 @@ function Media({ media, className, sizes }: { media: ProjectMedia; className?: s
   );
 }
 
-const SECTION_LINKS = ['overview', 'journey', 'evidence', 'gallery', 'partners'] as const;
+const SECTION_LINKS = ['overview', 'objectives', 'journey', 'evidence', 'gallery', 'partners'] as const;
+const CHAPTER_PHOTOS = 5;
+
+/* One photo in a chapter. Opens the full-screen viewer; the last tile says how many more there are. */
+function PhotoTile({
+  media: m,
+  onOpen,
+  label,
+  className,
+  sizes,
+  more,
+  moreWord,
+  children,
+}: {
+  media: ProjectMedia;
+  onOpen: () => void;
+  label: string;
+  className?: string;
+  sizes: string;
+  more?: number;
+  moreWord?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <button type="button" onClick={onOpen} aria-label={label} className={cn('group relative block overflow-hidden bg-navy text-left', className)}>
+      {m.type === 'image' ? (
+        <Image src={m.src} alt={m.alt} fill sizes={sizes} className="object-cover transition-transform duration-700 group-hover:scale-105" />
+      ) : (
+        <video muted playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" aria-label={m.alt}>
+          <source src={m.src} />
+        </video>
+      )}
+      {children}
+      {more ? (
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-navy/70 text-white transition-colors group-hover:bg-navy/80">
+          <span className={cn(anton.className, 'text-4xl leading-none md:text-5xl')}>+{more}</span>
+          <span className="text-sm font-bold">{moreWord}</span>
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+/* Full-screen viewer for one stage's photos and video. Arrow keys move, Escape closes. */
+function Lightbox({
+  title,
+  media,
+  index,
+  onIndex,
+  onClose,
+  labels,
+}: {
+  title: string;
+  media: ProjectMedia[];
+  index: number;
+  onIndex: (index: number) => void;
+  onClose: () => void;
+  labels: { close: string; prev: string; next: string };
+}) {
+  const count = media.length;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') onIndex((index - 1 + count) % count);
+      if (e.key === 'ArrowRight') onIndex((index + 1) % count);
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [index, count, onIndex, onClose]);
+
+  const m = media[index];
+  if (!m) return null;
+  const arrow =
+    'absolute top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy shadow-lg transition-transform hover:scale-105';
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex flex-col bg-black/95 text-white">
+      <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-8">
+        <p className="min-w-0 truncate text-base font-extrabold md:text-lg">
+          {title}
+          <span className="ml-3 font-mono text-xs font-bold text-white/70">
+            {index + 1} / {count}
+          </span>
+        </p>
+        <button
+          type="button"
+          autoFocus
+          onClick={onClose}
+          aria-label={labels.close}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/30"
+        >
+          <X size={20} aria-hidden />
+        </button>
+      </div>
+
+      <div className="relative min-h-0 flex-1" onClick={onClose}>
+        <div className="absolute inset-x-4 inset-y-2 md:inset-x-20" onClick={(e) => e.stopPropagation()}>
+          {m.type === 'video' ? (
+            <video key={m.id} controls autoPlay className="h-full w-full object-contain" aria-label={m.alt}>
+              <source src={m.src} />
+            </video>
+          ) : (
+            <Image key={m.id} src={m.src} alt={m.alt} fill sizes="100vw" className="object-contain" />
+          )}
+        </div>
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onIndex((index - 1 + count) % count);
+              }}
+              aria-label={labels.prev}
+              className={cn(arrow, 'left-3 md:left-6')}
+            >
+              <ArrowLeft size={20} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onIndex((index + 1) % count);
+              }}
+              aria-label={labels.next}
+              className={cn(arrow, 'right-3 md:right-6')}
+            >
+              <ArrowRight size={20} aria-hidden />
+            </button>
+          </>
+        ) : null}
+      </div>
+
+      <p className="min-h-12 px-4 py-3 text-center text-sm text-white/85 md:px-8 md:text-base">{m.caption ?? m.alt}</p>
+    </div>
+  );
+}
 
 export function ProjectDetail({
   project: p,
@@ -59,26 +266,25 @@ export function ProjectDetail({
   const portalRunId = projectActivations.find((a) => a.portalRunId)?.portalRunId;
   const reached = p.stages.filter((s) => s.status !== 'upcoming').length;
 
-  const defaultStage = useMemo(() => {
-    const live = p.stages.findIndex((s) => s.status === 'live');
-    if (live !== -1) return live;
-    const lastDone = p.stages.map((s) => s.status).lastIndexOf('done');
-    return lastDone !== -1 ? lastDone : 0;
-  }, [p.stages]);
-  const [active, setActive] = useState(defaultStage);
-  const [showAll, setShowAll] = useState(false);
-
-  const stage: ProjectStage | undefined = p.stages[active];
-  const stageActivation = stage?.activationId
-    ? projectActivations.find((a) => a.id === stage.activationId)
-    : undefined;
-  const go = (i: number) => setActive((i + p.stages.length) % p.stages.length);
-  const railPct = p.stages.length > 1 ? (Math.max(reached - 1, 0) / (p.stages.length - 1)) * 100 : 0;
+  const [viewer, setViewer] = useState<{ title: string; media: ProjectMedia[]; index: number } | null>(null);
+  const told = p.stages.filter((s) => s.status !== 'upcoming');
+  const upcoming = p.stages.filter((s) => s.status === 'upcoming');
+  const objectives = p.objectives ?? [];
+  const sectionLinks = SECTION_LINKS.filter((id) => id !== 'objectives' || objectives.length > 0);
 
   const dates = `${fmt(p.startDate, locale, { day: 'numeric', month: 'short' })}${
     p.endDate ? ` – ${fmt(p.endDate, locale, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''
   }`;
-  const gallery = showAll ? p.gallery : p.gallery.slice(0, GALLERY_PREVIEW);
+  // The gallery drifts past in two rows once there are enough photos to fill them; fewer sit as a still grid.
+  const galleryImages = p.gallery.filter((m) => m.type === 'image');
+  const galleryMoves = galleryImages.length >= GALLERY_ROW_MIN;
+  const fillRow = (row: ProjectMedia[]) => {
+    const out = [...row];
+    while (row.length && out.length < GALLERY_ROW_MIN) out.push(...row);
+    return out;
+  };
+  const galleryHalf = Math.ceil(galleryImages.length / 2);
+  const galleryRows = [fillRow(galleryImages.slice(0, galleryHalf)), fillRow(galleryImages.slice(galleryHalf))];
   const statusPill =
     p.status === 'live'
       ? 'bg-emerald-400 text-[#04121C]'
@@ -95,7 +301,7 @@ export function ProjectDetail({
         <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/70 to-transparent" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-black/55 to-transparent" />
 
-        <div className="mx-auto max-w-7xl px-4 pb-36 pt-28 md:px-8 md:pb-44 lg:px-12 lg:pt-32">
+        <div className="mx-auto max-w-[1440px] px-4 pb-36 pt-28 md:px-8 md:pb-44 lg:px-20 lg:pt-32">
           <nav aria-label={t('breadcrumb')} className="font-mono text-xs text-white/80 md:text-[13px]">
             <Link href="/projects" className="hover:text-cyan">{t('allProjects')}</Link>
             <span className="mx-2 text-cyan">/</span>
@@ -113,7 +319,13 @@ export function ProjectDetail({
               </div>
               <h1 className={cn(anton.className, 'mt-4 text-6xl uppercase leading-[0.9] md:text-[88px] lg:text-[104px]')}>{p.title}</h1>
               <p className="mt-3 text-xl font-bold leading-snug text-cyan md:text-2xl">{p.subtitle}</p>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90 md:text-lg">{p.summary}</p>
+              <ExpandableText
+                paragraphs={[p.summary]}
+                lines={3}
+                className="mt-5 max-w-xl"
+                paragraphClass={() => 'text-base leading-relaxed text-white/90 md:text-lg'}
+                buttonClass="text-white"
+              />
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a
                   href="#journey"
@@ -160,10 +372,10 @@ export function ProjectDetail({
         aria-label={t('onThisPage')}
         className="sticky top-[76px] z-30 border-b border-[#E3EEF3] bg-white/95 shadow-[0_6px_20px_rgba(1,19,67,0.06)] backdrop-blur"
       >
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 md:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-2 px-4 py-3 md:px-8 lg:px-20">
           <span className="mr-3 hidden text-lg font-extrabold text-navy lg:inline">{p.title}</span>
           <div className="no-scrollbar flex gap-1 overflow-x-auto">
-            {SECTION_LINKS.map((id) => (
+            {sectionLinks.map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
@@ -197,7 +409,7 @@ export function ProjectDetail({
       </nav>
 
       {/* ───── Overview ───── */}
-      <section id="overview" className="scroll-mt-40 bg-white px-4 py-20 md:px-8 md:py-28 lg:px-12">
+      <section id="overview" className="scroll-mt-40 bg-white px-4 py-20 md:px-8 md:py-28 lg:px-20">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('theProject')}</p>
@@ -206,13 +418,14 @@ export function ProjectDetail({
               <br />
               <span className="text-cyan">{t('whyTwo')}</span>
             </h2>
-            <div className="mt-6 space-y-4">
-              {p.body.map((para, i) => (
-                <p key={para} className={cn('leading-relaxed', i === 0 ? 'text-lg font-semibold text-navy md:text-xl' : 'text-base text-ink-body md:text-[17px]')}>
-                  {para}
-                </p>
-              ))}
-            </div>
+            <ExpandableText
+              paragraphs={p.body}
+              lines={6}
+              className="mt-6"
+              paragraphClass={(index) =>
+                cn('leading-relaxed', index === 0 ? 'text-lg font-semibold text-navy md:text-xl' : 'text-base text-ink-body md:text-[17px]')
+              }
+            />
             {p.hashtags.length ? (
               <div className="mt-6 flex flex-wrap gap-2">
                 {p.hashtags.map((h) => (
@@ -246,253 +459,366 @@ export function ProjectDetail({
             ) : null}
           </div>
         </div>
+
+        {/* Objectives are optional: the block is left out when a project has none. */}
+        {objectives.length ? (
+          <div id="objectives" className="mx-auto mt-16 max-w-7xl scroll-mt-40 md:mt-20">
+            <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('objectivesEyebrow')}</p>
+            <h3 className={cn(sectionTitleSm, 'mt-2 text-navy')}>{t('objectivesTitle')}</h3>
+            <ul className={cn('mt-6 grid gap-4 sm:grid-cols-2', objectives.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4')}>
+              {objectives.map((o, i) => (
+                <li
+                  key={o.title}
+                  className={cn(
+                    'flex min-h-[210px] flex-col gap-3 rounded-[20px] p-6',
+                    i === 0 ? 'bg-cyan text-[#04121C]' : 'bg-cyan-50 text-navy',
+                  )}
+                >
+                  <span className={cn(anton.className, 'text-[44px] leading-none', i === 0 ? 'text-white' : 'text-cyan')}>
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="text-xl font-extrabold leading-tight">{o.title}</span>
+                  {o.text ? (
+                    <span className={cn('text-[15px] leading-relaxed', i === 0 ? 'text-[#04121C]' : 'text-ink-body')}>{o.text}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
-      {/* ───── Journey ───── */}
-      <section id="journey" className="scroll-mt-40 bg-cyan-50 px-4 py-20 md:px-8 md:py-28 lg:px-12">
+      {/* ───── Journey, told in photos: each stage is a photo chapter and the words are its caption ───── */}
+      <section id="journey" className="scroll-mt-40 bg-cyan-50 px-4 py-20 md:px-8 md:py-28 lg:px-20">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('theJourney')}</p>
+              <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('journeyEyebrow')}</p>
               <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
                 {t('journeyOne')}
                 <br />
                 <span className="text-cyan">{t('journeyTwo')}</span>
               </h2>
             </div>
-            <p className="max-w-md text-base leading-relaxed text-ink-body md:text-[17px]">{t('journeyPick')}</p>
-          </div>
-
-          {/* Stepper */}
-          <div className="relative mt-10">
-            <div aria-hidden className="absolute left-7 right-7 top-7 hidden h-1 bg-cyan-100 md:block" />
-            <div aria-hidden className="absolute left-7 top-7 hidden h-1 bg-cyan md:block" style={{ width: `calc((100% - 56px) * ${railPct / 100})` }} />
-            <div
-              role="tablist"
-              aria-label={t('projectJourney')}
-              className="no-scrollbar relative flex gap-3 overflow-x-auto md:grid md:overflow-visible"
-              style={{ gridTemplateColumns: `repeat(${p.stages.length}, minmax(0, 1fr))` }}
-            >
-              {p.stages.map((s, i) => {
-                const on = i === active;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    id={`stage-tab-${s.id}`}
-                    aria-selected={on}
-                    aria-controls="stage-panel"
-                    onClick={() => setActive(i)}
-                    className={cn(
-                      'flex min-w-[150px] shrink-0 flex-col items-start gap-2 border-b-4 pb-4 text-left transition-transform hover:-translate-y-0.5',
-                      on ? 'border-navy' : 'border-transparent',
-                    )}
-                  >
+            <div className="flex max-w-md flex-col gap-3 md:items-end">
+              <p className="text-base leading-relaxed text-ink-body md:text-right md:text-[17px]">{t('journeyPhotos')}</p>
+              <div className="flex items-center gap-2.5 text-sm font-bold text-navy">
+                <div className="flex gap-1" aria-hidden>
+                  {p.stages.map((s) => (
                     <span
-                      className={cn(
-                        anton.className,
-                        'flex h-14 w-14 items-center justify-center rounded-full border-4 text-xl',
-                        s.status === 'live'
-                          ? 'border-orange bg-orange text-[#04121C]'
-                          : s.status === 'done'
-                            ? 'border-cyan bg-cyan text-[#04121C]'
-                            : 'border-cyan-100 bg-white text-ink-body',
-                      )}
-                    >
-                      {s.status === 'done' ? <Check size={22} strokeWidth={3} aria-hidden /> : String(s.order).padStart(2, '0')}
-                    </span>
-                    <span
-                      className={cn(
-                        'font-mono text-[11px] font-bold uppercase',
-                        s.status === 'live' ? 'text-orange-800' : s.status === 'done' ? 'text-cyan-700' : 'text-ink-body',
-                      )}
-                    >
-                      {t(`stageStatus.${s.status}`)}
-                    </span>
-                    <span className="text-base font-extrabold leading-tight text-navy md:text-[17px]">{s.title}</span>
-                    <span className="font-mono text-[11px] text-ink-body">{s.dateLabel}</span>
-                  </button>
-                );
-              })}
+                      key={s.id}
+                      className={cn('h-2 w-8 rounded-full', s.status === 'done' ? 'bg-cyan' : s.status === 'live' ? 'bg-orange' : 'bg-cyan-100')}
+                    />
+                  ))}
+                </div>
+                {t('stagesReached', { current: reached, total: p.stages.length })}
+              </div>
             </div>
           </div>
 
-          {/* Stage panel */}
-          {stage ? (
-            <article
-              key={stage.id}
-              id="stage-panel"
-              role="tabpanel"
-              aria-labelledby={`stage-tab-${stage.id}`}
-              className="cz-pd-panel mt-8 grid gap-10 rounded-[28px] bg-white p-6 shadow-[0_18px_50px_rgba(1,19,67,0.08)] md:p-11 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14"
-            >
-              <style>{`
-                @keyframes cz-pd-in { from { opacity: .3; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-                .cz-pd-panel { animation: cz-pd-in .45s cubic-bezier(.16,1,.3,1); }
-                @media (prefers-reduced-motion: reduce) { .cz-pd-panel { animation: none; } }
-              `}</style>
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="rounded-full bg-cyan px-3 py-1.5 font-mono text-xs font-bold text-[#04121C]">
-                    {t('stageNumber', { number: String(stage.order).padStart(2, '0') })}
-                  </span>
-                  <span
-                    className={cn(
-                      'rounded-full px-3 py-1.5 font-mono text-xs font-bold',
-                      stage.status === 'live' ? 'bg-orange text-[#1A0A02]' : stage.status === 'done' ? 'bg-cyan-50 text-cyan-700' : 'bg-[#F4F7FB] text-ink-body',
-                    )}
-                  >
-                    {t(`stageStatus.${stage.status}`)}
-                  </span>
-                  <span className="font-mono text-xs font-bold text-orange-800">{stage.dateLabel}</span>
-                </div>
-                <h3 className={cn(sectionTitle, 'text-navy')}>{stage.title}</h3>
-                <p className="text-lg font-bold leading-snug text-navy md:text-[21px]">{stage.summary}</p>
-                <p className="text-base leading-relaxed text-ink-body md:text-[17px]">{stage.body}</p>
-                {stage.finding ? (
-                  <div className="self-start rounded-2xl bg-orange px-6 py-5 text-[#1A0A02]">
-                    <p className={cn(anton.className, 'text-5xl leading-none')}>{stage.finding.value}</p>
-                    <p className="mt-1 text-[15px] font-bold">{stage.finding.label}</p>
-                    {stage.finding.note ? <p className="mt-1 text-xs opacity-80">{stage.finding.note}</p> : null}
-                  </div>
-                ) : null}
-                {stage.quote ? (
-                  <blockquote className="mt-1 rounded-r-2xl border-l-[6px] border-cyan bg-cyan-50 px-6 py-5">
-                    <p className="text-lg font-semibold leading-relaxed text-navy md:text-xl">“{stage.quote.text}”</p>
-                    <footer className="mt-2.5 text-sm text-ink-body">
-                      <b className="text-navy">{stage.quote.name}</b> · {stage.quote.role}
-                    </footer>
-                  </blockquote>
-                ) : null}
-                {p.stages.length > 1 ? (
-                  <div className="mt-auto flex gap-2.5 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => go(active - 1)}
-                      aria-label={t('prevStage')}
-                      className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-navy text-navy transition-colors hover:bg-navy hover:text-white"
-                    >
-                      <ArrowLeft size={18} aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => go(active + 1)}
-                      aria-label={t('nextStage')}
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white transition-colors hover:bg-navy-700"
-                    >
-                      <ArrowRight size={18} aria-hidden />
-                    </button>
-                  </div>
-                ) : null}
-              </div>
+          <ol aria-label={t('projectJourney')} className="mt-14 flex flex-col gap-16 md:mt-[72px] md:gap-[72px]">
+            {told.map((s, i) => {
+              const live = s.status === 'live';
+              const flip = i % 2 === 1;
+              const activation = s.activationId ? projectActivations.find((a) => a.id === s.activationId) : undefined;
+              const shown = s.media.slice(0, CHAPTER_PHOTOS);
+              const extra = s.media.length - shown.length;
+              const [lead, ...rest] = shown;
+              const open = (index: number) => setViewer({ title: s.title, media: s.media, index });
+              const viewLabel = (index: number) => t('viewPhoto', { index: index + 1, total: s.media.length });
+              const quote = s.quote ? (
+                <>
+                  <p className="text-[17px] font-bold leading-snug text-navy">“{s.quote.text}”</p>
+                  <footer className="mt-2 text-[13px] text-ink-body">
+                    <b className="text-navy">{s.quote.name}</b> · {s.quote.role}
+                  </footer>
+                </>
+              ) : null;
 
-              {stage.media.length ? (
-                <div className="flex flex-col gap-3">
-                  <Media media={stage.media[0]} className="h-64 md:h-[330px]" sizes="(min-width: 1024px) 560px, 100vw" />
-                  {stage.media.length > 1 ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      {stage.media.slice(1, 3).map((m) => (
-                        <Media key={m.id} media={m} className="h-32 md:h-[170px]" sizes="(min-width: 1024px) 280px, 50vw" />
-                      ))}
+              return (
+                <li key={s.id} id={`stage-${s.id}`} className="flex scroll-mt-40 flex-col gap-5">
+                  {/* The words: short, and above the photos like a caption card. */}
+                  <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-end lg:gap-12">
+                    <div className="flex items-center gap-4 md:gap-5">
+                      <span className={cn(anton.className, 'text-6xl leading-[0.9] md:text-[96px]', live ? 'text-orange' : 'text-cyan')}>
+                        {String(s.order).padStart(2, '0')}
+                      </span>
+                      <div className="flex min-w-0 flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              'rounded-full px-3 py-1.5 text-[13px] font-extrabold',
+                              live ? 'bg-orange text-[#1A0A02]' : 'bg-white text-cyan-700',
+                            )}
+                          >
+                            {t(`stageStatus.${s.status}`)}
+                          </span>
+                          <span className="text-sm font-bold text-ink-body">
+                            {s.media.length ? t('stagePhotos', { date: s.dateLabel, count: s.media.length }) : s.dateLabel}
+                          </span>
+                        </div>
+                        <h3 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.02em] text-navy md:text-4xl">{s.title}</h3>
+                        {s.reports?.length ? (
+                          <div className="mt-1 flex flex-wrap gap-2.5">
+                            {s.reports.map((r, n) => (
+                              <a
+                                key={r.href}
+                                href={r.href}
+                                target="_blank"
+                                rel="noopener"
+                                title={r.filename}
+                                download
+                                className={cn(
+                                  'inline-flex min-h-11 items-center gap-2.5 rounded-full pl-3 pr-4 text-sm font-extrabold transition-colors',
+                                  n === 0 ? 'bg-navy text-white hover:bg-navy-700' : 'border-2 border-navy text-navy hover:bg-navy hover:text-white',
+                                )}
+                              >
+                                <Download size={17} aria-hidden />
+                                {r.label ?? t('downloadReport')}
+                                {r.detail ? <span className="font-semibold opacity-70">{r.detail}</span> : null}
+                              </a>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                    <ExpandableText
+                      paragraphs={s.body && s.body !== s.summary ? [s.summary, s.body] : [s.summary || s.body]}
+                      lines={3}
+                      paragraphClass={(index) =>
+                        index === 0 && s.body !== s.summary
+                          ? 'text-base font-bold leading-snug text-navy md:text-[17px]'
+                          : 'text-base leading-relaxed text-ink-body md:text-[17px]'
+                      }
+                    />
+                  </div>
+
+                  {/* On small screens the quote sits here; on large ones it rides on the lead photo. */}
+                  {quote ? <blockquote className="m-0 rounded-2xl bg-white p-5 lg:hidden">{quote}</blockquote> : null}
+
+                  {/* The photos: one large and up to four small. Sides swap from one stage to the next. */}
+                  {lead ? (
+                    <div
+                      className={cn(
+                        'grid gap-3 md:gap-3.5',
+                        rest.length ? (flip ? 'lg:h-[540px] lg:grid-cols-[520px_minmax(0,1fr)]' : 'lg:h-[540px] lg:grid-cols-[minmax(0,1fr)_520px]') : '',
+                      )}
+                    >
+                      <PhotoTile
+                        media={lead}
+                        onOpen={() => open(0)}
+                        label={viewLabel(0)}
+                        sizes="(min-width: 1024px) 760px, 100vw"
+                        className={cn(
+                          'h-64 rounded-3xl sm:h-80',
+                          rest.length ? 'lg:h-auto' : 'lg:h-[540px]',
+                          flip && rest.length ? 'lg:order-2' : '',
+                          live && 'border-4 border-orange',
+                        )}
+                      >
+                        {lead.caption ? (
+                          <span className={cn('absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-6 pb-5 pt-16 text-lg font-extrabold text-white md:text-xl', quote && 'lg:hidden')}>
+                            {lead.caption}
+                          </span>
+                        ) : null}
+                        {s.finding ? (
+                          <span className="absolute right-4 top-4 flex rotate-3 items-center gap-3 rounded-2xl bg-orange px-4 py-3 text-[#1A0A02] shadow-[0_14px_30px_rgba(0,0,0,0.3)] md:right-5 md:top-5 md:px-5 md:py-3.5">
+                            <span className={cn(anton.className, 'text-4xl leading-none md:text-[52px]')}>{s.finding.value}</span>
+                            <span className="max-w-[120px] text-sm font-extrabold leading-tight md:text-[15px]">{s.finding.label}</span>
+                          </span>
+                        ) : null}
+                        {quote ? (
+                          <span className="absolute bottom-5 left-5 hidden w-[430px] max-w-[calc(100%-2.5rem)] rounded-2xl bg-white px-5 py-4 shadow-[0_14px_30px_rgba(0,0,0,0.3)] lg:block">
+                            {quote}
+                          </span>
+                        ) : null}
+                      </PhotoTile>
+
+                      {rest.length ? (
+                        <div
+                          className={cn(
+                            'grid gap-3 md:gap-3.5',
+                            rest.length === 1 ? 'grid-cols-1' : 'grid-cols-2',
+                            rest.length <= 2 ? 'lg:grid-cols-1 lg:grid-rows-2' : 'lg:grid-rows-2',
+                          )}
+                        >
+                          {rest.map((m, n) => (
+                            <PhotoTile
+                              key={m.id}
+                              media={m}
+                              onOpen={() => open(n + 1)}
+                              label={n === rest.length - 1 && extra > 0 ? t('morePhotos', { count: extra }) : viewLabel(n + 1)}
+                              sizes="(min-width: 1024px) 260px, 50vw"
+                              more={n === rest.length - 1 && extra > 0 ? extra : undefined}
+                              moreWord={t('morePhotosWord', { count: extra })}
+                              className={cn('h-36 rounded-2xl sm:h-48 lg:h-auto', rest.length === 3 && n === 0 && 'col-span-2')}
+                            >
+                              {m.caption ? (
+                                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3.5 pb-3 pt-9 text-[13px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                                  {m.caption}
+                                </span>
+                              ) : null}
+                            </PhotoTile>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
-                </div>
-              ) : null}
 
-              {stageActivation ? (
-                <div id={stageActivation.id} className="overflow-hidden rounded-3xl bg-cyan px-6 pt-7 text-[#04121C] md:px-8 lg:col-span-2">
-                  <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                    <div className="flex flex-col gap-1.5">
-                      <span className="self-start rounded-full bg-orange px-3 py-1.5 font-mono text-xs font-bold text-[#1A0A02]">
-                        {t('activationEvidence')}
-                      </span>
-                      <span className={cn(sectionTitleSm, 'text-navy')}>{stageActivation.name}</span>
-                      <span className="font-mono text-xs font-bold md:text-[13px]">
-                        {fmt(stageActivation.date, locale, { day: 'numeric', month: 'short', year: 'numeric' })} · {stageActivation.location}
-                      </span>
+                  {/* Run stats sit under the photos as a slim strip. */}
+                  {activation ? (
+                    <div id={activation.id} className="flex scroll-mt-40 flex-col gap-5 rounded-3xl bg-cyan px-6 py-5 text-[#04121C] lg:flex-row lg:items-center lg:justify-between lg:gap-7">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[13px] font-extrabold text-navy">{t('activationEvidence')}</span>
+                        <span className="text-xl font-extrabold tracking-[-0.01em] text-navy md:text-[22px]">{activation.name}</span>
+                        <span className="text-[13px] font-semibold">
+                          {fmt(activation.date, locale, { day: 'numeric', month: 'short', year: 'numeric' })} · {activation.location}
+                        </span>
+                      </div>
+                      <dl className="flex flex-wrap gap-x-8 gap-y-3">
+                        {[
+                          activation.participants != null && { v: String(activation.participants), l: t('participants') },
+                          activation.distanceKm != null && { v: `${activation.distanceKm} km`, l: t('route') },
+                          activation.pmAverage != null && { v: `${activation.pmAverage} µg/m³`, l: t('averagePm') },
+                        ]
+                          .filter((m): m is { v: string; l: string } => Boolean(m))
+                          .map((m) => (
+                            <div key={m.l} className="flex flex-col-reverse">
+                              <dt className="text-[13px] font-semibold">{m.l}</dt>
+                              <dd className={cn(anton.className, 'text-[34px] leading-none text-navy')}>{m.v}</dd>
+                            </div>
+                          ))}
+                      </dl>
+                      <div className="flex flex-wrap gap-2.5">
+                        {activation.runSlug ? (
+                          <Link
+                            href={`/run_experience/${activation.runSlug}`}
+                            className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-extrabold text-navy transition-colors hover:bg-cyan-50"
+                          >
+                            {t('seeRunPhotos')}
+                          </Link>
+                        ) : null}
+                        {activation.portalRunId ? (
+                          <Link
+                            href={`/data?run=${activation.portalRunId}`}
+                            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-5 font-extrabold text-white transition-colors hover:bg-navy-700"
+                          >
+                            {t('openData')}
+                            <ArrowUpRight size={17} aria-hidden />
+                          </Link>
+                        ) : null}
+                      </div>
                     </div>
-                    {stageActivation.portalRunId ? (
-                      <Link
-                        href={`/data?run=${stageActivation.portalRunId}`}
-                        className="inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-navy px-6 font-extrabold text-white transition-colors hover:bg-navy-700 md:self-auto"
-                      >
-                        {t('openData')}
-                        <ArrowUpRight size={17} aria-hidden />
-                      </Link>
-                    ) : null}
-                  </div>
-                  <dl className="mt-5 grid grid-cols-2 gap-5 border-t-2 border-navy py-5 md:grid-cols-4">
-                    {[
-                      stageActivation.participants != null && { v: String(stageActivation.participants), l: t('participants') },
-                      stageActivation.distanceKm != null && { v: `${stageActivation.distanceKm} km`, l: t('route') },
-                      stageActivation.pmAverage != null && { v: `${stageActivation.pmAverage} µg/m³`, l: t('averagePm') },
-                      stageActivation.sensors?.length && { v: stageActivation.sensors.join(' · '), l: t('toolsUsed'), small: true },
-                    ]
-                      .filter((m): m is { v: string; l: string; small?: boolean } => Boolean(m))
-                      .map((m) => (
-                        <div key={m.l} className="flex flex-col-reverse">
-                          <dt className="text-sm font-semibold">{m.l}</dt>
-                          <dd className={cn(anton.className, 'leading-tight text-navy', m.small ? 'text-2xl' : 'text-[40px] leading-none')}>{m.v}</dd>
-                        </div>
-                      ))}
-                  </dl>
-                  <div aria-hidden className={cn('-mx-6 h-[80px] md:-mx-8 md:h-[90px]', SKYLINE)} />
-                </div>
-              ) : null}
-            </article>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+
+          {/* Coming next: no photos yet, so these stay small. */}
+          {upcoming.length ? (
+            <div className="mt-16 md:mt-[72px]">
+              <h3 className="text-[22px] font-extrabold text-navy">{t('comingNext')}</h3>
+              <ul className="mt-4 grid gap-4 md:grid-cols-2">
+                {upcoming.map((s) => (
+                  <li key={s.id} id={`stage-${s.id}`} className="flex scroll-mt-40 items-center gap-5 rounded-3xl border-[3px] border-dashed border-[#A9D9F2] px-6 py-5">
+                    <span className={cn(anton.className, 'text-5xl leading-none text-[#A9D9F2] md:text-[56px]')}>{String(s.order).padStart(2, '0')}</span>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="text-[13px] font-bold text-ink-body">{s.dateLabel}</span>
+                      <span className="text-xl font-extrabold leading-tight text-navy md:text-[22px]">{s.title}</span>
+                      <ExpandableText paragraphs={[s.summary || s.body]} lines={3} paragraphClass={() => 'text-[15px] leading-relaxed text-ink-body'} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </div>
       </section>
 
-      {/* ───── Gallery ───── */}
+      {viewer ? (
+        <Lightbox
+          title={viewer.title}
+          media={viewer.media}
+          index={viewer.index}
+          onIndex={(index) => setViewer({ ...viewer, index })}
+          onClose={() => setViewer(null)}
+          labels={{ close: t('closeViewer'), prev: t('prevPhoto'), next: t('nextPhoto') }}
+        />
+      ) : null}
+
+      {/* ───── Gallery: every photo from the project, drifting past edge to edge ───── */}
       {p.gallery.length ? (
-        <section id="gallery" className="scroll-mt-40 bg-white px-4 py-20 md:px-8 md:py-28 lg:px-12">
-          <div className="mx-auto max-w-7xl">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('gallery')}</p>
-                <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
-                  {t('streetsOne')}
-                  <br />
-                  <span className="text-cyan">{t('streetsTwo')}</span>
-                </h2>
-              </div>
-              {p.gallery.length > GALLERY_PREVIEW ? (
-                <button
-                  type="button"
-                  onClick={() => setShowAll((v) => !v)}
-                  aria-expanded={showAll}
-                  className="inline-flex min-h-11 items-center gap-2 self-start font-extrabold text-cyan-600 transition-colors hover:text-navy md:self-auto"
-                >
-                  {showAll ? t('showFewer') : t('viewAll', { count: p.gallery.length })}
-                  <ArrowRight size={16} aria-hidden />
-                </button>
-              ) : null}
+        <section id="gallery" className="scroll-mt-40 overflow-hidden bg-white py-20 md:py-28">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 md:flex-row md:items-end md:justify-between md:px-8 lg:px-20">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('gallery')}</p>
+              <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
+                {t('streetsOne')}
+                <br />
+                <span className="text-cyan">{t('streetsTwo')}</span>
+              </h2>
             </div>
-            <div className="mt-9 grid auto-rows-[160px] grid-cols-2 gap-3.5 md:auto-rows-[230px] md:grid-cols-4">
-              {gallery.map((m, i) => (
-                <Media
-                  key={m.id}
-                  media={m}
-                  sizes="(min-width: 768px) 25vw, 50vw"
-                  className={cn('h-full', i % 5 === 0 && 'col-span-2 row-span-2')}
-                />
+            <button
+              type="button"
+              onClick={() => setViewer({ title: p.title, media: p.gallery, index: 0 })}
+              className="inline-flex min-h-[52px] items-center gap-2 self-start rounded-full bg-navy px-6 font-extrabold text-white transition-colors hover:bg-navy-700 md:self-auto"
+            >
+              {t('viewAll', { count: p.gallery.length })}
+              <ArrowRight size={16} aria-hidden />
+            </button>
+          </div>
+
+          {galleryMoves ? (
+            <div className="cz-pg-track mt-9 flex flex-col gap-3.5">
+              <style>{`
+                @keyframes cz-pg-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+                @keyframes cz-pg-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+                .cz-pg-row { animation: cz-pg-left 70s linear infinite; }
+                .cz-pg-row.cz-pg-rev { animation-name: cz-pg-right; animation-duration: 84s; }
+                .cz-pg-track:hover .cz-pg-row, .cz-pg-track:focus-within .cz-pg-row { animation-play-state: paused; }
+              `}</style>
+              {galleryRows.map((row, r) => (
+                <div key={r} className={cn('cz-pg-row flex w-max', r === 1 && 'cz-pg-rev')}>
+                  {/* Rendered twice so the -50% slide loops without a jump; the copy is hidden from assistive tech. */}
+                  {[0, 1].map((copy) =>
+                    row.map((m, n) => (
+                      <button
+                        key={`${copy}-${n}`}
+                        type="button"
+                        tabIndex={copy === 1 ? -1 : undefined}
+                        aria-hidden={copy === 1 || undefined}
+                        aria-label={m.alt}
+                        onClick={() => setViewer({ title: p.title, media: p.gallery, index: Math.max(p.gallery.indexOf(m), 0) })}
+                        className="group relative mr-3.5 h-48 shrink-0 overflow-hidden rounded-2xl bg-cyan-50 md:h-[270px]"
+                        style={{ width: [400, 320, 440, 360, 300][(n + r * 2) % 5] * 0.9 }}
+                      >
+                        <Image src={m.src} alt="" fill sizes="400px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                      </button>
+                    )),
+                  )}
+                </div>
               ))}
             </div>
-          </div>
+          ) : (
+            <div className="mx-auto mt-9 grid max-w-[1440px] auto-rows-[160px] grid-cols-2 gap-3.5 px-4 md:auto-rows-[230px] md:grid-cols-4 md:px-8 lg:px-20">
+              {p.gallery.map((m, i) => (
+                <Media key={m.id} media={m} sizes="(min-width: 768px) 25vw, 50vw" className={cn('h-full', i % 5 === 0 && 'col-span-2 row-span-2')} />
+              ))}
+            </div>
+          )}
         </section>
       ) : null}
 
       {/* ───── Partners + resources ───── */}
       {p.sponsors.length || p.downloads.length ? (
-        <section id="partners" className="scroll-mt-40 bg-cyan-50 px-4 py-20 md:px-8 md:py-24 lg:px-12">
-          <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2">
+        <section id="partners" className="scroll-mt-40 bg-cyan-50 px-4 py-20 md:px-8 md:py-24 lg:px-20">
+          <div className="mx-auto flex max-w-7xl flex-col gap-16">
             {p.sponsors.length ? (
               <div>
                 <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('backedBy')}</p>
                 <h2 className={cn(sectionTitleSm, 'mt-2 text-navy')}>{t('partners')}</h2>
-                <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {p.sponsors.map((s) => (
                     <li key={s.name} className="flex items-center gap-4 rounded-2xl bg-white p-4">
                       {s.logo ? (
@@ -513,7 +839,7 @@ export function ProjectDetail({
               <div>
                 <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-cyan-600 md:text-sm">{t('resources')}</p>
                 <h2 className={cn(sectionTitleSm, 'mt-2 text-navy')}>{t('downloadsShort')}</h2>
-                <ul className="mt-6 flex flex-col gap-2.5">
+                <ul className="mt-6 grid grid-cols-1 gap-2.5 md:grid-cols-2">
                   {p.downloads.map((d) => {
                     const inner = (
                       <>
@@ -554,7 +880,7 @@ export function ProjectDetail({
 
       {/* ───── Data ───── */}
       <section id="evidence" className="scroll-mt-40 bg-cyan pt-20 text-[#04121C]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:px-8 lg:px-20">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-eyebrow text-navy md:text-sm">{t('dataEyebrow')}</p>
             <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>

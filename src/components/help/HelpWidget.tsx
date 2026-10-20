@@ -66,6 +66,13 @@ export function HelpWidget() {
   const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Other parts of the page (e.g. the homepage FAQ) can open the chat.
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener('cityzens:open-help', onOpen);
+    return () => window.removeEventListener('cityzens:open-help', onOpen);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {

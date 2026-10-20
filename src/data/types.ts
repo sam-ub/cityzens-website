@@ -15,6 +15,19 @@ export interface Hub {
   image: string;
   /** Short description for the hubs listing. */
   summary: string;
+  /** Number on the Our reach map and its legend (in the order hubs joined). */
+  mapNumber?: number;
+  /** The local organisation that hosts the hub. */
+  host?: HubHost;
+}
+
+export interface HubHost {
+  name: string;
+  /** Initials shown until a logo is added. */
+  short: string;
+  /** Logo under /public, e.g. '/hosts/ludi.png'. */
+  logo?: string;
+  url?: string;
 }
 
 export interface HeroBeat {
@@ -117,6 +130,8 @@ export interface Activation {
   distanceKm?: number;
   pmAverage?: number;
   portalRunId?: string;
+  /** Public slug of the backend run, for the link to its run experience page. */
+  runSlug?: string;
   registrationOpen?: boolean;
 }
 
@@ -131,6 +146,8 @@ export interface ProjectStage {
   body: string;
   media: ProjectMedia[];
   activationId?: string;
+  /** Optional downloads for this stage, e.g. {label: 'Training report', href: '/reports/c4ciii-training.pdf', detail: 'PDF · 1.8 MB'}. Without a label the button reads "Download report". */
+  reports?: Array<{label?: string; href: string; detail?: string; filename?: string}>;
   finding?: {
     value: string;
     label: string;
@@ -141,6 +158,11 @@ export interface ProjectStage {
     name: string;
     role: string;
   };
+}
+
+export interface ProjectObjective {
+  title: string;
+  text?: string;
 }
 
 export interface Project {
@@ -160,6 +182,8 @@ export interface Project {
   introImage: string;
   sponsors: ProjectPartner[];
   stats: ProjectStat[];
+  /** Optional. Shown as numbered cards under the project overview. */
+  objectives?: ProjectObjective[];
   stages: ProjectStage[];
   gallery: ProjectMedia[];
   downloads: Array<{
