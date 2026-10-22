@@ -36,6 +36,8 @@ import {
   type CreateProjectRequest,
   type HubOut,
   type PartnerOut,
+  type PresignProjectImageRequest,
+  type PresignProjectImageResponse,
   type Project,
   type ProjectActivationStatus,
   type ProjectHubReference,
@@ -90,6 +92,71 @@ class ProjectImageUploadError extends Error {
     super('Project image upload failed', options);
     this.name = 'ProjectImageUploadError';
   }
+}
+
+// Mirrors the backend's resize_project_image so photos stored via the direct
+// S3 upload look the same as the old relayed ones.
+const PROJECT_IMAGE_MAX_EDGE = 1600;
+const PROJECT_IMAGE_QUALITY = 0.82;
+
+/**
+ * Shrink a photo to a JPEG whose longest side is at most 1600px. Falls back
+ * to the original file if the browser can't decode it (e.g. AVIF on older
+ * Safari) — S3's policy still caps that at 10 MB.
+ */
+async function resizeProjectImage(file: File): Promise<File> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, {imageOrientation: 'from-image'});
+  } catch {
+    return file;
+  }
+  try {
+    const scale = Math.min(1, PROJECT_IMAGE_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext('2d');
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', PROJECT_IMAGE_QUALITY),
+    );
+    return blob ? new File([blob], 'stage.jpg', {type: 'image/jpeg'}) : file;
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Upload straight from the browser to S3 with a presigned POST. Sending the
+ * file through the /api proxy instead hits Vercel's 4.5 MB function body
+ * limit (413) for ordinary phone photos.
+ */
+async function uploadProjectImageToS3(
+  file: File,
+  target: Pick<PresignProjectImageRequest, 'project_name' | 'stage_name' | 'stage_position'>,
+): Promise<string> {
+  const image = await resizeProjectImage(file);
+  const presigned = await apiFetch<PresignProjectImageResponse>(MEDIA.presignUpload, {
+    method: 'POST',
+    body: {
+      ...target,
+      file_name: image.name,
+      content_type: image.type as PresignProjectImageRequest['content_type'],
+      size_bytes: image.size,
+    },
+  });
+
+  const form = new FormData();
+  for (const [name, value] of Object.entries(presigned.upload_fields)) form.append(name, value);
+  // S3 ignores every field after `file`, so it must be appended last.
+  form.append('file', image);
+  const response = await fetch(presigned.upload_url, {method: 'POST', body: form});
+  if (!response.ok) {
+    throw new Error(`S3 upload failed with ${response.status}: ${await response.text()}`);
+  }
+  return presigned.file_url;
 }
 
 const PROJECT_STATUSES: ProjectStatus[] = [
@@ -829,19 +896,14 @@ function ProjectForm({
         }
         if (!picture.file) throw new ProjectImageUploadError();
 
-        const uploadBody = new FormData();
-        uploadBody.append('file', picture.file);
-        uploadBody.append('project_name', draft.name.trim());
-        uploadBody.append('stage_name', stage.name.trim());
-        uploadBody.append('stage_position', String(stageIndex + 1));
-        const uploadedImage = await apiFetch<ProjectImageUploadResponse>(MEDIA.uploadProjectImage, {
-          method: 'POST',
-          body: uploadBody,
-          timeoutMs: 90_000,
+        const fileUrl = await uploadProjectImageToS3(picture.file, {
+          project_name: draft.name.trim(),
+          stage_name: stage.name.trim(),
+          stage_position: stageIndex + 1,
         });
 
-        uploaded.set(picture.key, uploadedImage.file_url);
-        patchPicture(stage.key, picture.key, {uploadedUrl: uploadedImage.file_url});
+        uploaded.set(picture.key, fileUrl);
+        patchPicture(stage.key, picture.key, {uploadedUrl: fileUrl});
         setUploadProgress({completed: index + 1, total: pictures.length});
       }
       return uploaded;
