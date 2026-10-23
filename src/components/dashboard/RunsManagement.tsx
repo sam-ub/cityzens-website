@@ -28,6 +28,7 @@ import {
 } from '@/lib/api';
 import {can, hasLevel} from '@/lib/permissions';
 import {hubCenter, hubCountry} from '@/lib/runs/hub-geo';
+import {RunConsent, runConsentBody} from '@/components/runs/RunConsent';
 import {Card, PageHeader, PrimaryButton, StatusBadge} from './DashboardUI';
 import {HeatDataUpload} from './HeatDataUpload';
 import {Toast, useToast, type ToastTone} from './Toast';
@@ -1249,7 +1250,8 @@ function ParticipantList({run, onClose}: {run: RunOut; onClose: () => void}) {
                   <th className="pb-3 pr-3 font-semibold">Name</th>
                   <th className="pb-3 pr-3 font-semibold">Email</th>
                   <th className="pb-3 pr-3 font-semibold">Shirt size</th>
-                  <th className="pb-3 font-semibold">WhatsApp</th>
+                  <th className="pb-3 pr-3 font-semibold">WhatsApp</th>
+                  <th className="pb-3 font-semibold">Consent</th>
                 </tr>
               </thead>
               <tbody>
@@ -1258,7 +1260,10 @@ function ParticipantList({run, onClose}: {run: RunOut; onClose: () => void}) {
                     <td className="py-3 pr-3 font-semibold text-navy">{participantName(person)}</td>
                     <td className="py-3 pr-3 break-all text-navy/70">{person.email_address || '—'}</td>
                     <td className="py-3 pr-3 text-navy/70">{person.runner_shirt_size || '—'}</td>
-                    <td className="py-3 text-navy/70">{person.whatsapp_number || '—'}</td>
+                    <td className="py-3 pr-3 text-navy/70">{person.whatsapp_number || '—'}</td>
+                    <td className="py-3 text-navy/70" title={person.consent_version ? `Terms version ${person.consent_version}` : undefined}>
+                      {person.consent_given_at ? `Agreed ${person.consent_given_at.slice(0, 10)}` : 'Not recorded'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1273,12 +1278,14 @@ function ParticipantList({run, onClose}: {run: RunOut; onClose: () => void}) {
 function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onCancel: () => void}) {
   const [shirtSize, setShirtSize] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [consented, setConsented] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [groupLink, setGroupLink] = useState('');
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (!consented) return;
     setSaving(true);
     setError('');
     try {
@@ -1287,6 +1294,7 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
         body: {
           shirt_size: isBangkokRun(run) ? null : shirtSize,
           whatsapp_number: whatsapp,
+          ...runConsentBody(),
         },
       });
       setGroupLink(result.whatsapp_group_chat_link);
@@ -1336,8 +1344,9 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
           <Field label="WhatsApp number">
             <input className="input" type="tel" required value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+234…" />
           </Field>
+          <RunConsent checked={consented} onChange={setConsented} />
           <div className="flex gap-2">
-            <PrimaryButton type="submit" disabled={saving}>{saving ? 'Joining…' : 'Confirm join'}</PrimaryButton>
+            <PrimaryButton type="submit" disabled={saving || !consented}>{saving ? 'Joining…' : 'Confirm join'}</PrimaryButton>
             <button type="button" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold" onClick={onCancel}>Cancel</button>
           </div>
         </form>

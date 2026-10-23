@@ -117,7 +117,7 @@
     "joinBody": "Corre con un centro cercano o crea uno donde todavía no exista.",
     "becomeCityzen": "Hazte cityzen",
     "hostRun": "Organiza una carrera",
-    "sponsors": "Nuestros patrocinadores",
+    "sponsors": "Nuestros patrocinadores y socios",
     "impactTitleOne": "Lo que las calles",
     "impactTitleTwo": "han logrado.",
     "impactStat": {
@@ -1229,6 +1229,22 @@
       "selectGender": "Selecciona género", "selectCountry": "Selecciona país", "selectHub": "Selecciona centro", "other": "Otro",
       "genders": {"woman": "Mujer", "man": "Hombre", "nonBinary": "No binario", "preferNot": "Prefiero no decirlo"}
     }
+  },
+  "RunConsent": {
+    "title": "Consentimiento del participante",
+    "intro": "Para unirte a esta carrera debes aceptar lo siguiente. Léelo con atención.",
+    "mediaTitle": "Fotos y vídeos",
+    "media": "UrbanBetter y el equipo de Cityzens pueden fotografiar, filmar y grabar la carrera. Acepto que las fotos, vídeos y grabaciones de audio en los que aparezco se utilicen, sin remuneración, en informes, sitios web, redes sociales, presentaciones, prensa y materiales para socios y financiadores de UrbanBetter y Cityzens.",
+    "dataTitle": "Datos recopilados",
+    "data": "Acepto que los datos recopilados durante la carrera, incluidas las mediciones de calidad del aire, calor y ruido, las rutas GPS y las observaciones, fotos y notas que envíe, sean almacenados, analizados y publicados por UrbanBetter y compartidos con socios para investigación, incidencia y políticas públicas. Los datos publicados no incluirán mis datos de contacto.",
+    "personalTitle": "Mis datos personales",
+    "personal": "Mi nombre, correo electrónico y número de WhatsApp se usarán para organizar esta carrera y contactarme sobre ella. No se venderán ni se compartirán con fines de marketing.",
+    "safetyTitle": "Participación",
+    "safety": "Participo de forma voluntaria y bajo mi propia responsabilidad. Seguiré las instrucciones de seguridad del líder de la carrera y estoy en condiciones de participar. Si soy menor de 18 años, mi madre, padre o tutor ha aceptado estas condiciones en mi nombre.",
+    "withdrawTitle": "Cambiar de opinión",
+    "withdraw": "Puedo pedir a UrbanBetter que deje de usar una imagen mía, o que elimine mis datos personales, en cualquier momento contactando a mi líder de carrera o al equipo de UrbanBetter. Es posible que el material ya publicado o impreso no pueda retirarse.",
+    "agree": "He leído y acepto las condiciones de consentimiento del participante.",
+    "required": "Acepta las condiciones de consentimiento para unirte a esta carrera."
   },
   "RunInvitations": {
     "eyebrow": "Invitación a una carrera Cityzens",

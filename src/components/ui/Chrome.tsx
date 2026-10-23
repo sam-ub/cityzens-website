@@ -11,15 +11,19 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui';
 import { ACADEMY_URL, URBANBETTER_URL } from '@/lib/urbanbetter';
 
-const NAV_LINKS = [
+type NavKey = 'projects' | 'impact' | 'about' | 'dataPortal' | 'forum' | 'knowledgeHub' | 'hostHub';
+
+// href null renders a non-clickable "coming soon" label.
+const NAV_LINKS: ReadonlyArray<{ href: string | null; key: NavKey }> = [
   { href: '/projects', key: 'projects' },
   { href: '/#impact', key: 'impact' },
   { href: '/#about', key: 'about' },
   { href: '/data', key: 'dataPortal' },
-  { href: null, key: 'forum' },
-  { href: null, key: 'knowledgeHub' },
+  // Hidden until they launch:
+  // { href: null, key: 'forum' },
+  // { href: null, key: 'knowledgeHub' },
   { href: '/register?intent=host', key: 'hostHub' },
-] as const;
+];
 
 export function LanguageSwitcher({
   compact = false,

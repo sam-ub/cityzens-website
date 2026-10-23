@@ -54,7 +54,18 @@ export default async function LandingPage({
     ]);
   // Live runs from the backend: upcoming first, then the most recent past runs.
   const runs = runFeed.all.slice(0, 4);
-  const impactStats = toImpactFigures(impact, locale);
+  // One source for hub and country counts, so "What the streets have added up
+  // to" and "Our reach" always agree. Hubs come from the backend (the static
+  // list if it's unreachable). Countries come from the curated hub list,
+  // because hubs.country is mostly empty in the backend data.
+  const reach = {
+    ...hubStats,
+    live: impact.hubs || hubStats.live,
+  };
+  const impactStats = toImpactFigures(
+    {...impact, hubs: reach.live, countries: reach.countries},
+    locale,
+  );
 
   return (
     <>
@@ -68,7 +79,7 @@ export default async function LandingPage({
         <MeetCityzens />
         <ImpactNumbers stats={impactStats} />
         <HowWeWork stages={stages} />
-        <HubReach hubs={hubs} stats={hubStats} />
+        <HubReach hubs={hubs} stats={reach} />
         <JoinSteps />
         <SponsorsSection partners={partners} />
         <HomeFaq />

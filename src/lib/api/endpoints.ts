@@ -128,6 +128,7 @@ export const MEDIA = {
   uploadProjectReport: '/media/project-reports',
   uploadPartnerLogo: '/media/partner-logos',
   presignUpload: '/media/presign-upload',
+  presignReportUpload: '/media/presign-report-upload',
   presignDownload: (key: string) => `/media/${key}/presign-download` as const, // UNIMPLEMENTED
   byKey: (key: string) => `/media/${key}` as const, // UNIMPLEMENTED
 } as const;

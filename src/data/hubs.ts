@@ -12,7 +12,7 @@ export function hubIdFromSlug(slug: string): string | null {
 }
 
 /**
- * Thirteen live hubs across Africa, South America, and Asia.
+ * Fourteen live hubs across Africa, South America, and Asia.
  */
 export const hubs: Hub[] = [
   {
@@ -209,6 +209,21 @@ export const hubs: Hub[] = [
     image: '/scenes/stage-01-scoping.jpg',
     summary:
       'Highland capital cityzens collecting evidence on air, heat, and active mobility.',
+  },
+  {
+    id: 'dakar',
+    city: 'Dakar',
+    name: 'Dakar Hub',
+    country: 'Senegal',
+    lat: 14.7167,
+    lng: -17.4677,
+    status: 'live',
+    major: false,
+    mapNumber: 14,
+    host: {name: 'adansonia.green', short: 'AG'},
+    image: '/hero/01-run.jpg',
+    summary:
+      'Atlantic-coast cityzens mapping air quality, heat, and walkability across Dakar.',
   },
 ];
 
