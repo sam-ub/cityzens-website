@@ -183,6 +183,17 @@
     "noPast": "Aún no hay carreras completadas."
   },
   "RunExperience": {
+    "noDescription": "Los organizadores aún no han añadido una descripción para esta carrera.",
+    "date": "Fecha",
+    "startTime": "Hora de inicio",
+    "location": "Dónde",
+    "project": "Parte del proyecto",
+    "participants": "Cityzens que participaron",
+    "distance": "Recorrido",
+    "prevPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente",
+    "showPhoto": "Mostrar foto",
+    "aboutRun": "Sobre esta carrera",
     "breadcrumb": "Ruta de navegación",
     "runs": "Carreras",
     "completed": "Carrera completada",

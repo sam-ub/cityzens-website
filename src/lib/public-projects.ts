@@ -8,7 +8,8 @@
  */
 import {apiFetch, PROJECTS} from '@/lib/api';
 import type {Project as ApiProject, ProjectStage as ApiStage} from '@/lib/api';
-import type {Project, ProjectMedia, ProjectStage, ProjectStageStatus, ProjectStatus} from '@/data/types';
+import type {Activation, Project, ProjectMedia, ProjectStage, ProjectStageStatus, ProjectStatus} from '@/data/types';
+import type {PublicRun} from '@/lib/public-runs';
 
 const FALLBACK_IMAGE = '/hero/01-run.jpg';
 const PUBLIC_STATUSES = new Set<ProjectStatus>(['live', 'upcoming', 'completed']);
@@ -66,6 +67,8 @@ function toStage(stage: ApiStage): ProjectStage {
     summary: stage.description?.trim() || '',
     body: stage.description?.trim() || '',
     media: picturesOf(stage),
+    startDate: stage.start_date?.slice(0, 10) || undefined,
+    endDate: stage.end_date?.slice(0, 10) || undefined,
     reports: stage.report_url
       ? [
           {
@@ -165,4 +168,31 @@ export async function getPublicProject(slug: string): Promise<Project | undefine
     console.error('[public-projects] failed to load project', slug, error);
     return undefined;
   }
+}
+
+/**
+ * Runs linked to a project (the "Project" field on a run) as the activations
+ * its page shows: each one becomes an "Activation evidence" card, placed in
+ * the stage whose dates it falls in, or in a list after the journey.
+ */
+export function projectActivations(project: Project, runs: PublicRun[]): Activation[] {
+  const id = Number(project.id);
+  return runs
+    .filter((run) => run.projectId != null && run.projectId === id)
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.id - b.id)
+    .map((run) => ({
+      id: `run-${run.id}`,
+      projectSlug: project.slug,
+      name: run.name,
+      date: run.date ?? '',
+      location: run.location,
+      hubId: '',
+      image: run.image ?? '',
+      summary: run.summary,
+      participants: run.participantCount || undefined,
+      distanceKm: run.distanceKm != null ? Math.round(run.distanceKm * 10) / 10 : undefined,
+      portalRunId: run.upcoming ? undefined : String(run.id),
+      runSlug: run.slug || undefined,
+      upcoming: run.upcoming,
+    }));
 }

@@ -183,6 +183,17 @@
     "noPast": "No completed runs yet."
   },
   "RunExperience": {
+    "noDescription": "The organisers haven't added a description for this run yet.",
+    "date": "Date",
+    "startTime": "Start time",
+    "location": "Where",
+    "project": "Part of the project",
+    "participants": "Cityzens who joined",
+    "distance": "Route covered",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "showPhoto": "Show photo",
+    "aboutRun": "About this run",
     "breadcrumb": "Breadcrumb",
     "runs": "Runs",
     "completed": "Completed run",

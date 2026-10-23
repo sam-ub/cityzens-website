@@ -7,7 +7,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Download, X } from 'luc
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { anton, sectionTitle, sectionTitleSm } from '@/lib/fonts';
-import type { Activation, Hub, Project, ProjectMedia } from '@/data/types';
+import type { Activation, Hub, Project, ProjectMedia, ProjectStage } from '@/data/types';
 
 const SKYLINE = "bg-[url('/brand/building-strip.svg')] bg-[length:auto_100%] bg-bottom bg-repeat-x";
 const GALLERY_ROW_MIN = 6;
@@ -247,6 +247,63 @@ function Lightbox({
   );
 }
 
+/* One run linked to the project: what it was, its numbers, and where to see more.
+   A run that hasn't happened yet links to its page so people can join it. */
+function EvidenceCard({ activation }: { activation: Activation }) {
+  const t = useTranslations('ProjectDetail');
+  const locale = useLocale();
+  const when = activation.date
+    ? fmt(activation.date, locale === 'en' ? 'en-GB' : locale, { day: 'numeric', month: 'short', year: 'numeric' })
+    : '';
+  const stats = [
+    activation.participants != null && { v: String(activation.participants), l: t('participants') },
+    activation.distanceKm != null && { v: `${activation.distanceKm} km`, l: t('route') },
+    activation.pmAverage != null && { v: `${activation.pmAverage} µg/m³`, l: t('averagePm') },
+  ].filter((m): m is { v: string; l: string } => Boolean(m));
+
+  return (
+    <div id={activation.id} className="scroll-mt-40 overflow-hidden rounded-3xl bg-cyan text-[#04121C]">
+      <div className="flex flex-col gap-5 px-6 pb-4 pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-7">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[13px] font-extrabold text-navy">{activation.upcoming ? t('upNext') : t('activationEvidence')}</span>
+          <span className="text-xl font-extrabold tracking-[-0.01em] text-navy md:text-[22px]">{activation.name}</span>
+          <span className="text-[13px] font-semibold">{[when, activation.location].filter(Boolean).join(' · ')}</span>
+        </div>
+        {stats.length ? (
+          <dl className="flex flex-wrap gap-x-8 gap-y-3">
+            {stats.map((m) => (
+              <div key={m.l} className="flex flex-col-reverse">
+                <dt className="text-[13px] font-semibold">{m.l}</dt>
+                <dd className={cn(anton.className, 'text-[34px] leading-none text-navy')}>{m.v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        <div className="flex shrink-0 flex-wrap gap-2.5">
+          {activation.runSlug ? (
+            <Link
+              href={activation.upcoming ? `/run/${activation.runSlug}` : `/run_experience/${activation.runSlug}`}
+              className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-extrabold text-navy transition-colors hover:bg-cyan-50"
+            >
+              {activation.upcoming ? t('joinRun') : t('seeRunPhotos')}
+            </Link>
+          ) : null}
+          {activation.portalRunId ? (
+            <Link
+              href={`/data?run=${activation.portalRunId}`}
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-5 font-extrabold text-white transition-colors hover:bg-navy-700"
+            >
+              {t('openData')}
+              <ArrowUpRight size={17} aria-hidden />
+            </Link>
+          ) : null}
+        </div>
+      </div>
+      <div aria-hidden className={cn('h-14 md:h-16', SKYLINE)} />
+    </div>
+  );
+}
+
 export function ProjectDetail({
   project: p,
   activations,
@@ -264,11 +321,46 @@ export function ProjectDetail({
     .filter((h): h is Hub => Boolean(h));
   const projectActivations = activations.filter((a) => a.projectSlug === p.slug);
   const portalRunId = projectActivations.find((a) => a.portalRunId)?.portalRunId;
+  // Runs linked to the project carry on the journey as stages of their own, in date order
+  // with the project's stages. A run pinned to a stage (activationId) stays inside that stage.
+  const pinned = new Set(p.stages.map((st) => st.activationId).filter(Boolean));
+  const runStages: ProjectStage[] = projectActivations
+    .filter((a) => !pinned.has(a.id))
+    .map((a) => ({
+      id: a.id,
+      order: 0,
+      kind: 'activation',
+      title: a.name,
+      // Same day-month-year order as the project's own stage dates.
+      dateLabel: a.date ? fmt(a.date, locale === 'en' ? 'en-GB' : locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '',
+      status: a.upcoming ? 'upcoming' : 'done',
+      summary: a.summary,
+      body: a.summary,
+      media: [],
+      activationId: a.id,
+      startDate: a.date || undefined,
+      endDate: a.date || undefined,
+    }));
+  // Stages without dates keep their place by borrowing the date of the stage before them.
+  let lastDate = '';
+  const dated = [...p.stages]
+    .sort((a, b) => a.order - b.order)
+    .map((st) => {
+      lastDate = st.startDate || st.endDate || lastDate;
+      return { st, key: lastDate };
+    });
+  const journey = [...dated, ...runStages.map((st) => ({ st, key: st.startDate ?? '' }))]
+    .map((item, index) => ({ ...item, index }))
+    .sort((a, b) => a.key.localeCompare(b.key) || a.index - b.index)
+    .map(({ st }) => st);
   const reached = p.stages.filter((s) => s.status !== 'upcoming').length;
 
   const [viewer, setViewer] = useState<{ title: string; media: ProjectMedia[]; index: number } | null>(null);
-  const told = p.stages.filter((s) => s.status !== 'upcoming');
-  const upcoming = p.stages.filter((s) => s.status === 'upcoming');
+  const told = journey.filter((s) => s.status !== 'upcoming');
+  const upcoming = journey.filter((s) => s.status === 'upcoming');
+  // Numbered in the order shown: what has happened first, then what comes next.
+  const stageNumber = new Map([...told, ...upcoming].map((s, i) => [s.id, i + 1]));
+  const numberOf = (s: ProjectStage) => String(stageNumber.get(s.id) ?? s.order).padStart(2, '0');
   const objectives = p.objectives ?? [];
   const sectionLinks = SECTION_LINKS.filter((id) => id !== 'objectives' || objectives.length > 0);
 
@@ -541,7 +633,7 @@ export function ProjectDetail({
                   <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-end lg:gap-12">
                     <div className="flex items-center gap-4 md:gap-5">
                       <span className={cn(anton.className, 'text-6xl leading-[0.9] md:text-[96px]', live ? 'text-orange' : 'text-cyan')}>
-                        {String(s.order).padStart(2, '0')}
+                        {numberOf(s)}
                       </span>
                       <div className="flex min-w-0 flex-col gap-2">
                         <div className="flex flex-wrap items-center gap-2">
@@ -665,51 +757,8 @@ export function ProjectDetail({
                     </div>
                   ) : null}
 
-                  {/* Run stats sit under the photos as a slim strip. */}
-                  {activation ? (
-                    <div id={activation.id} className="flex scroll-mt-40 flex-col gap-5 rounded-3xl bg-cyan px-6 py-5 text-[#04121C] lg:flex-row lg:items-center lg:justify-between lg:gap-7">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[13px] font-extrabold text-navy">{t('activationEvidence')}</span>
-                        <span className="text-xl font-extrabold tracking-[-0.01em] text-navy md:text-[22px]">{activation.name}</span>
-                        <span className="text-[13px] font-semibold">
-                          {fmt(activation.date, locale, { day: 'numeric', month: 'short', year: 'numeric' })} · {activation.location}
-                        </span>
-                      </div>
-                      <dl className="flex flex-wrap gap-x-8 gap-y-3">
-                        {[
-                          activation.participants != null && { v: String(activation.participants), l: t('participants') },
-                          activation.distanceKm != null && { v: `${activation.distanceKm} km`, l: t('route') },
-                          activation.pmAverage != null && { v: `${activation.pmAverage} µg/m³`, l: t('averagePm') },
-                        ]
-                          .filter((m): m is { v: string; l: string } => Boolean(m))
-                          .map((m) => (
-                            <div key={m.l} className="flex flex-col-reverse">
-                              <dt className="text-[13px] font-semibold">{m.l}</dt>
-                              <dd className={cn(anton.className, 'text-[34px] leading-none text-navy')}>{m.v}</dd>
-                            </div>
-                          ))}
-                      </dl>
-                      <div className="flex flex-wrap gap-2.5">
-                        {activation.runSlug ? (
-                          <Link
-                            href={`/run_experience/${activation.runSlug}`}
-                            className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-extrabold text-navy transition-colors hover:bg-cyan-50"
-                          >
-                            {t('seeRunPhotos')}
-                          </Link>
-                        ) : null}
-                        {activation.portalRunId ? (
-                          <Link
-                            href={`/data?run=${activation.portalRunId}`}
-                            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-5 font-extrabold text-white transition-colors hover:bg-navy-700"
-                          >
-                            {t('openData')}
-                            <ArrowUpRight size={17} aria-hidden />
-                          </Link>
-                        ) : null}
-                      </div>
-                    </div>
-                  ) : null}
+                  {/* Run stats sit under the photos as a slim strip, over the city skyline. */}
+                  {activation ? <EvidenceCard activation={activation} /> : null}
                 </li>
               );
             })}
@@ -722,11 +771,23 @@ export function ProjectDetail({
               <ul className="mt-4 grid gap-4 md:grid-cols-2">
                 {upcoming.map((s) => (
                   <li key={s.id} id={`stage-${s.id}`} className="flex scroll-mt-40 items-center gap-5 rounded-3xl border-[3px] border-dashed border-[#A9D9F2] px-6 py-5">
-                    <span className={cn(anton.className, 'text-5xl leading-none text-[#A9D9F2] md:text-[56px]')}>{String(s.order).padStart(2, '0')}</span>
+                    <span className={cn(anton.className, 'text-5xl leading-none text-[#A9D9F2] md:text-[56px]')}>{numberOf(s)}</span>
                     <div className="flex min-w-0 flex-col gap-1">
                       <span className="text-[13px] font-bold text-ink-body">{s.dateLabel}</span>
                       <span className="text-xl font-extrabold leading-tight text-navy md:text-[22px]">{s.title}</span>
                       <ExpandableText paragraphs={[s.summary || s.body]} lines={3} paragraphClass={() => 'text-[15px] leading-relaxed text-ink-body'} />
+                      {(() => {
+                        const run = s.activationId ? projectActivations.find((a) => a.id === s.activationId) : undefined;
+                        return run?.runSlug ? (
+                          <Link
+                            href={`/run/${run.runSlug}`}
+                            className="mt-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-orange px-5 text-sm font-extrabold text-[#1A0A02] transition-colors hover:bg-orange-600"
+                          >
+                            {t('joinRun')}
+                            <ArrowRight size={16} aria-hidden />
+                          </Link>
+                        ) : null;
+                      })()}
                     </div>
                   </li>
                 ))}

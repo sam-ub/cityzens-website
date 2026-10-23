@@ -18,8 +18,10 @@ export type StagePhoto = {
   alt: string;
   title: string;
   meta: string;
-  /** Width ÷ height. Anything well away from the 3:2 frame is shown whole on a blurred backdrop. */
+  /** Width ÷ height. Anything well away from the 3:2 frame, or of unknown shape, is shown whole on a blurred backdrop. */
   ratio?: number;
+  /** False for photos on hosts next/image isn't set up for (e.g. Spotteron); they load as they are. */
+  optimize?: boolean;
 };
 
 const FRAME = 3 / 2;
@@ -82,7 +84,8 @@ export function CentreStage({photos, labels}: {photos: StagePhoto[]; labels: {pr
           const k = Math.min(Math.abs(d), OFFSETS.length - 1);
           const sign = d < 0 ? -1 : 1;
           const off = k > 3;
-          const odd = Math.abs((photo.ratio ?? FRAME) - FRAME) > 0.15;
+          const odd = photo.ratio == null || Math.abs(photo.ratio - FRAME) > 0.15;
+          const raw = photo.optimize === false;
           return (
             <button
               key={photo.id}
@@ -105,11 +108,11 @@ export function CentreStage({photos, labels}: {photos: StagePhoto[]; labels: {pr
             >
               {odd ? (
                 <>
-                  <Image src={photo.src} alt="" fill sizes="600px" quality={40} className="scale-110 object-cover blur-2xl" aria-hidden />
-                  <Image src={photo.src} alt={photo.alt} fill sizes="600px" quality={85} className="object-contain" />
+                  <Image src={photo.src} alt="" fill sizes="600px" quality={40} unoptimized={raw} className="scale-110 object-cover blur-2xl" aria-hidden />
+                  <Image src={photo.src} alt={photo.alt} fill sizes="600px" quality={85} unoptimized={raw} className="object-contain" />
                 </>
               ) : (
-                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 600px, 80vw" quality={85} className="object-cover" />
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 600px, 80vw" quality={85} unoptimized={raw} className="object-cover" />
               )}
             </button>
           );
@@ -127,7 +130,7 @@ export function CentreStage({photos, labels}: {photos: StagePhoto[]; labels: {pr
           <ArrowLeft size={20} aria-hidden />
         </button>
         <div className="flex min-w-0 flex-col items-center gap-1 text-center" aria-live="polite">
-          <p key={current.id} className="cz-cs-cap text-xl font-extrabold leading-tight tracking-[-0.01em] md:text-[30px]">
+          <p key={current.id} className="cz-cs-cap line-clamp-2 text-xl font-extrabold leading-tight tracking-[-0.01em] md:text-[30px]">
             {current.title}
           </p>
           <p className="font-mono text-xs font-bold md:text-[13px]">{current.meta}</p>
@@ -143,7 +146,7 @@ export function CentreStage({photos, labels}: {photos: StagePhoto[]; labels: {pr
       </div>
 
       {/* position */}
-      <div className="mt-6 flex gap-2" aria-hidden>
+      <div className="mt-6 flex max-w-full flex-wrap justify-center gap-2" aria-hidden>
         {photos.map((photo, i) => (
           <span
             key={photo.id}

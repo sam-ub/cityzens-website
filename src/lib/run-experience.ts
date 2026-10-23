@@ -12,6 +12,8 @@ import type {ObservationOut, RunOut} from '@/lib/api';
 import {orderPublicRuns, toPublicRun, todayUtcIso} from '@/lib/public-runs';
 import type {PublicRun} from '@/lib/public-runs';
 import {fetchAllRunObservations, fetchAllRunReadings} from '@/lib/runs/run-data';
+import {BASEMAP_TILE_URL} from '@/lib/maps/basemap';
+import {getPublicProjects} from '@/lib/public-projects';
 
 const SPOTTERON_MEDIA_BASE = 'https://dl.spotteron.com/m/s/';
 const SUMMARY_TTL_SECONDS = 600;
@@ -21,6 +23,9 @@ export const ROUTE_H = 520;
 const ROUTE_PAD = 56;
 const MAX_DOTS = 320;
 const MAX_LINE_POINTS = 160;
+/** Street map under the route: OpenStreetMap's standard tiles (see src/lib/maps/basemap.ts). */
+const TILE_URL = BASEMAP_TILE_URL;
+const MAX_TILE_ZOOM = 18;
 
 export type RunPhotoTag = {label: string; tone: 'good' | 'bad'};
 
@@ -38,6 +43,8 @@ export type RunPhoto = {
 export type TagBar = {label: string; count: number; pct: number};
 
 export type RoutePoint = {x: number; y: number};
+/** One OpenStreetMap tile behind the route, placed in the route drawing's coordinate space. */
+export type RouteTile = {key: string; url: string; x: number; y: number; size: number};
 export type RouteDot = RoutePoint & {level: 0 | 1 | 2 | 3};
 
 export type RunAir = {
@@ -51,6 +58,8 @@ export type RunAir = {
   peakTime: string | null;
   line: RoutePoint[];
   dots: RouteDot[];
+  /** Street map tiles that sit under the route (empty when the route has no GPS fixes). */
+  tiles: RouteTile[];
   start: RoutePoint | null;
   finish: RoutePoint | null;
   peak: RoutePoint | null;
@@ -59,6 +68,10 @@ export type RunAir = {
 export type RunExperienceData = {
   run: PublicRun;
   hubName: string | null;
+  /** Where the run met, as the organiser typed it. */
+  startingAddress: string | null;
+  /** The project the run belongs to, when it is a published project. */
+  project: {name: string; slug: string} | null;
   place: string | null;
   tools: string[];
   air: RunAir | null;
@@ -220,6 +233,7 @@ async function loadAir(runId: number): Promise<RunAir | null> {
   let start: RoutePoint | null = null;
   let finish: RoutePoint | null = null;
   let peakPoint: RoutePoint | null = null;
+  const tiles: RouteTile[] = [];
 
   if (geo.length >= 2) {
     const lats = geo.map((p) => p.lat).sort((a, b) => a - b);
@@ -230,16 +244,49 @@ async function loadAir(runId: number): Promise<RunAir | null> {
     const lonHi = quantile(lons, 0.99);
     const inBox = (p: Pt) => p.lat >= latLo && p.lat <= latHi && p.lon >= lonLo && p.lon <= lonHi;
 
-    const kx = Math.cos((((latLo + latHi) / 2) * Math.PI) / 180);
-    const spanX = Math.max((lonHi - lonLo) * kx, 1e-6);
-    const spanY = Math.max(latHi - latLo, 1e-6);
-    const scale = Math.min((ROUTE_W - ROUTE_PAD * 2) / spanX, (ROUTE_H - ROUTE_PAD * 2) / spanY);
-    const offX = (ROUTE_W - spanX * scale) / 2;
-    const offY = (ROUTE_H - spanY * scale) / 2;
+    // Web Mercator, so the route lines up with the street map tiles drawn under it.
+    const mx = (lon: number) => ((lon + 180) / 360) * 256;
+    const my = (lat: number) => {
+      const r = (lat * Math.PI) / 180;
+      return ((1 - Math.log(Math.tan(Math.PI / 4 + r / 2)) / Math.PI) / 2) * 256;
+    };
+    const x0 = mx(lonLo);
+    const x1 = mx(lonHi);
+    const y0 = my(latHi);
+    const y1 = my(latLo);
+    const spanX = Math.max(x1 - x0, 1e-9);
+    const spanY = Math.max(y1 - y0, 1e-9);
+    // Drawing units per zoom-0 pixel, capped so a very short route doesn't zoom past street level.
+    const scale = Math.min((ROUTE_W - ROUTE_PAD * 2) / spanX, (ROUTE_H - ROUTE_PAD * 2) / spanY, 256 * 2 ** 18);
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
     const project = (p: Pt): RoutePoint => ({
-      x: Math.round((offX + (p.lon - lonLo) * kx * scale) * 10) / 10,
-      y: Math.round((offY + (latHi - p.lat) * scale) * 10) / 10,
+      x: Math.round(((mx(p.lon) - cx) * scale + ROUTE_W / 2) * 10) / 10,
+      y: Math.round(((my(p.lat) - cy) * scale + ROUTE_H / 2) * 10) / 10,
     });
+
+    // The tiles covering the drawing, at the zoom nearest its scale.
+    const z = Math.max(1, Math.min(MAX_TILE_ZOOM, Math.round(Math.log2(scale))));
+    const n = 2 ** z;
+    const size = (256 * scale) / n;
+    const left = cx - ROUTE_W / 2 / scale;
+    const top = cy - ROUTE_H / 2 / scale;
+    const tx0 = Math.floor((left * n) / 256);
+    const ty0 = Math.floor((top * n) / 256);
+    const tx1 = Math.floor(((left + ROUTE_W / scale) * n) / 256);
+    const ty1 = Math.floor(((top + ROUTE_H / scale) * n) / 256);
+    for (let tx = tx0; tx <= tx1; tx++) {
+      for (let ty = Math.max(0, ty0); ty <= Math.min(n - 1, ty1); ty++) {
+        const wrapped = ((tx % n) + n) % n;
+        tiles.push({
+          key: `${z}/${tx}/${ty}`,
+          url: TILE_URL.replace('{z}', String(z)).replace('{x}', String(wrapped)).replace('{y}', String(ty)),
+          x: Math.round(((tx * 256) / n - cx) * scale * 10 + (ROUTE_W / 2) * 10) / 10,
+          y: Math.round(((ty * 256) / n - cy) * scale * 10 + (ROUTE_H / 2) * 10) / 10,
+          size: Math.round(size * 10) / 10 + 0.5,
+        });
+      }
+    }
 
     const pms = geo.map((p) => p.pm).sort((a, b) => a - b);
     const cuts = [quantile(pms, 0.25), quantile(pms, 0.5), quantile(pms, 0.75)];
@@ -269,6 +316,7 @@ async function loadAir(runId: number): Promise<RunAir | null> {
     peakTime: clockOf(peak.time),
     line,
     dots,
+    tiles,
     start,
     finish,
     peak: peakPoint,
@@ -291,7 +339,7 @@ const getRunEvidence = unstable_cache(
     ]);
     return {air, observationCount: observations.length, ...summariseObservations(observations)};
   },
-  ['run-experience-evidence-v1'],
+  ['run-experience-evidence-v2'],
   {revalidate: SUMMARY_TTL_SECONDS},
 );
 
@@ -325,11 +373,18 @@ export async function getRunExperience(slug: string): Promise<RunExperienceData 
   const leaderPhotos: RunPhoto[] = [];
 
   const feed = orderPublicRuns(runs.map((item) => toPublicRun(item, today)));
+  const project = raw.project_id
+    ? await getPublicProjects()
+        .then((projects) => projects.find((item) => item.id === String(raw.project_id)))
+        .catch(() => undefined)
+    : undefined;
   const tools = [...new Set((raw.sensor_package_names ?? []).map((name) => name.trim()).filter(Boolean))];
 
   return {
     run,
     hubName: raw.hub_name?.trim() || null,
+    startingAddress: raw.starting_address?.trim() || null,
+    project: project ? {name: project.title, slug: project.slug} : null,
     place: raw.city?.trim() ? titleCase(raw.city.trim()) : null,
     tools,
     air: evidence.air,
