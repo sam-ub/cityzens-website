@@ -1,12 +1,12 @@
 import Image from 'next/image';
 import {useLocale, useTranslations} from 'next-intl';
-import {ArrowDown, ArrowRight, ArrowUpRight} from 'lucide-react';
+import {ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Clock, FolderOpen, MapPin, Route, UsersRound} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
 import {anton, sectionTitle, sectionTitleSm} from '@/lib/fonts';
 import {FALLBACK_IMAGE, RunCard, canOptimize} from '@/components/runs/RunCard';
 import {RunPhotoWall} from '@/components/runs/RunPhotoWall';
-import {TiltedPhotoWall} from '@/components/ui/TiltedPhotoWall';
+import {CentreStage} from '@/components/ui/CentreStage';
 import {ROUTE_H, ROUTE_W} from '@/lib/run-experience';
 import type {RoutePoint, RunAir, RunExperienceData, TagBar} from '@/lib/run-experience';
 
@@ -16,9 +16,10 @@ import type {RoutePoint, RunAir, RunExperienceData, TagBar} from '@/lib/run-expe
 
 const SKYLINE = "bg-[url('/brand/building-strip.svg')] bg-[length:auto_100%] bg-bottom bg-repeat-x";
 const EYEBROW = 'font-mono text-xs font-bold uppercase tracking-eyebrow md:text-[13px]';
-const WALL_MIN = 8;
-const PM_COLOURS = ['#FDE2C8', '#FDB07A', '#FF7A33', '#D9480F'] as const;
+const PM_COLOURS = ['#FFD3A8', '#FDA25E', '#F3722E', '#C2410C'] as const;
 const PM_RADIUS = [5, 6, 7, 9] as const;
+/** Fixes further apart than this (in drawing units) are a GPS gap, not a stretch of route. */
+const ROUTE_GAP = 60;
 
 /** "Pumzi ya Jiji: Kamukunji Run" reads better as two lines; short names split after the first word. */
 function splitTitle(name: string): [string, string | null] {
@@ -44,70 +45,116 @@ function RouteMap({air, distanceKm}: {air: RunAir; distanceKm: number | null}) {
   ]
     .filter(Boolean)
     .join(' · ');
-  const tag = 'absolute whitespace-nowrap rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase md:text-xs';
+  const tag = 'absolute z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-extrabold shadow-sm md:text-[13px]';
+  // The route is drawn only between fixes that sit close together, so a gap in the GPS trace
+  // shows as a gap instead of a straight line cutting across the map.
+  const legs: string[] = [];
+  let leg: string[] = [];
+  air.line.forEach((p, i) => {
+    const prev = air.line[i - 1];
+    if (prev && Math.hypot(p.x - prev.x, p.y - prev.y) > ROUTE_GAP) {
+      if (leg.length > 1) legs.push(leg.join(' '));
+      leg = [];
+    }
+    leg.push(`${p.x},${p.y}`);
+  });
+  if (leg.length > 1) legs.push(leg.join(' '));
 
+  // Same look as "Our reach" on the homepage: a white card, the map drawn in cyan line work,
+  // and the route and its readings on top.
   return (
-    <div className="relative aspect-[832/520] w-full overflow-hidden rounded-3xl bg-[#0E1E4F]">
-      <svg viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={t('mapAlt')}>
-        <g stroke="rgba(255,255,255,0.08)" strokeWidth="2" fill="none">
-          <path d="M0 80 L832 120" />
-          <path d="M0 200 L832 220" />
-          <path d="M0 330 L832 300" />
-          <path d="M0 450 L832 420" />
-          <path d="M110 0 L150 520" />
-          <path d="M290 0 L310 520" />
-          <path d="M480 0 L460 520" />
-          <path d="M660 0 L640 520" />
-        </g>
-        {air.dots.map((dot, i) => (
-          <circle key={i} cx={dot.x} cy={dot.y} r={PM_RADIUS[dot.level]} fill={PM_COLOURS[dot.level]} fillOpacity={0.85} />
-        ))}
-        {air.line.length > 1 ? (
-          <polyline
-            className="cz-rx-route"
-            points={air.line.map((p) => `${p.x},${p.y}`).join(' ')}
-            fill="none"
-            stroke="rgba(255,255,255,0.7)"
-            strokeWidth="2.5"
-            strokeDasharray="4 8"
-            strokeLinejoin="round"
-          />
+    <div className="rounded-[28px] bg-white p-3 shadow-[0_14px_40px_rgba(1,19,67,0.08)] md:p-5">
+      <div className="relative isolate aspect-[832/520] w-full overflow-hidden rounded-[20px] bg-[#F4FBFE]">
+        {air.tiles.length ? (
+          <div aria-hidden className="absolute inset-0 [filter:grayscale(1)_brightness(0.7)_contrast(3)]">
+            {air.tiles.map((tile) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={tile.key}
+                src={tile.url}
+                alt=""
+                loading="lazy"
+                draggable={false}
+                className="absolute max-w-none select-none"
+                style={{
+                  left: `${(tile.x / ROUTE_W) * 100}%`,
+                  top: `${(tile.y / ROUTE_H) * 100}%`,
+                  width: `${(tile.size / ROUTE_W) * 100}%`,
+                  height: `${(tile.size / ROUTE_H) * 100}%`,
+                }}
+              />
+            ))}
+          </div>
         ) : null}
-      </svg>
+        {/* Turns the grey street map into cyan line work on white. */}
+        <div aria-hidden className="absolute inset-0 bg-cyan mix-blend-screen" />
 
-      {air.start ? (
-        <span className={cn(tag, 'translate-x-[-50%] translate-y-[10px] bg-white text-navy')} style={pct(air.start)}>
-          {t('start')}
-        </span>
-      ) : null}
-      {air.finish ? (
-        <span className={cn(tag, 'translate-x-[-50%] translate-y-[calc(-100%-10px)] bg-white text-navy')} style={pct(air.finish)}>
-          {t('finish')}
-        </span>
-      ) : null}
-      {air.peak ? (
-        <span className={cn(tag, 'translate-x-[14px] translate-y-[-50%] bg-orange text-[#1A0A02]')} style={pct(air.peak)}>
-          {t('peak', {value: air.max})}
-          {air.peakTime ? ` · ${air.peakTime}` : ''}
-        </span>
-      ) : null}
-
-      {chip ? (
-        <div className="absolute left-3 top-3 rounded-lg bg-white/15 px-3 py-2 font-mono text-[11px] font-bold uppercase text-white md:left-5 md:top-5 md:text-xs">
-          {chip}
-        </div>
-      ) : null}
-      <div className="absolute bottom-3 right-3 flex flex-col gap-1.5 font-mono text-[10px] text-white md:bottom-5 md:right-5 md:gap-2 md:text-xs">
-        <span>{t('legend')}</span>
-        <div className="flex gap-[3px]">
-          {PM_COLOURS.map((colour) => (
-            <div key={colour} className="h-2.5 w-6 md:w-[30px]" style={{background: colour}} />
+        <svg viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={t('mapAlt')}>
+          {legs.map((points, i) => (
+            <polyline key={`halo-${i}`} points={points} fill="none" stroke="#FFFFFF" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" opacity="0.9" />
           ))}
+          {air.dots.map((dot, i) => (
+            <circle key={i} cx={dot.x} cy={dot.y} r={PM_RADIUS[dot.level]} fill={PM_COLOURS[dot.level]} stroke="#FFFFFF" strokeWidth="1.5" />
+          ))}
+          {legs.map((points, i) => (
+            <polyline
+              key={`leg-${i}`}
+              className="cz-rx-route"
+              points={points}
+              fill="none"
+              stroke="#011343"
+              strokeWidth="2.5"
+              strokeDasharray="4 7"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          ))}
+        </svg>
+
+        {air.start ? (
+          <span className={cn(tag, '-translate-x-1/2 translate-y-[10px] bg-navy text-white')} style={pct(air.start)}>
+            {t('start')}
+          </span>
+        ) : null}
+        {air.finish ? (
+          <span className={cn(tag, '-translate-x-1/2 translate-y-[calc(-100%-10px)] bg-navy text-white')} style={pct(air.finish)}>
+            {t('finish')}
+          </span>
+        ) : null}
+        {air.peak ? (
+          <span className={cn(tag, 'translate-x-[14px] -translate-y-1/2 bg-orange text-[#1A0A02]')} style={pct(air.peak)}>
+            {t('peak', {value: air.max})}
+            {air.peakTime ? ` · ${air.peakTime}` : ''}
+          </span>
+        ) : null}
+
+        {chip ? (
+          <div className="absolute left-3 top-3 z-10 rounded-full bg-white px-3.5 py-2 text-xs font-extrabold text-navy shadow-[0_8px_24px_rgba(1,19,67,0.1)] md:left-5 md:top-5 md:text-sm">
+            {chip}
+          </div>
+        ) : null}
+        <div className="absolute bottom-3 left-3 z-10 flex flex-col gap-1.5 rounded-2xl bg-white/90 px-3.5 py-3 text-[11px] font-bold text-navy shadow-[0_8px_24px_rgba(1,19,67,0.1)] md:bottom-5 md:left-5 md:gap-2 md:px-4 md:text-xs">
+          <span>{t('legend')}</span>
+          <div className="flex gap-[3px]">
+            {PM_COLOURS.map((colour) => (
+              <div key={colour} className="h-2.5 w-6 rounded-sm md:w-[30px]" style={{background: colour}} />
+            ))}
+          </div>
+          <div className="flex justify-between font-semibold text-ink-body">
+            <span>{t('low')}</span>
+            <span>{t('high')}</span>
+          </div>
         </div>
-        <div className="flex justify-between">
-          <span>{t('low')}</span>
-          <span>{t('high')}</span>
-        </div>
+        {air.tiles.length ? (
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+            className="absolute bottom-1.5 right-2 z-10 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-ink-body hover:text-navy"
+          >
+            © OpenStreetMap
+          </a>
+        ) : null}
       </div>
     </div>
   );
@@ -166,6 +213,29 @@ export function RunExperience({data}: {data: RunExperienceData}) {
     : null;
   const meta = [dateLabel, run.time, run.location].filter(Boolean).join(' · ');
   const number = new Intl.NumberFormat(locale);
+  const longDate = run.date
+    ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}).format(
+        new Date(`${run.date}T12:00:00`),
+      )
+    : null;
+  // Meeting point, then city and country, without repeating a place the address already names.
+  const where = [data.startingAddress, run.location]
+    .filter(Boolean)
+    .join(', ')
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part, i, all) => part && all.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === i)
+    .join(', ');
+  type Detail = {icon: typeof CalendarDays; label: string; value: string; href?: string; wide?: boolean};
+  const detailRows: Array<Detail | null> = [
+    longDate ? {icon: CalendarDays, label: t('date'), value: longDate} : null,
+    run.time ? {icon: Clock, label: t('startTime'), value: run.time} : null,
+    where ? {icon: MapPin, label: t('location'), value: where, wide: true} : null,
+    data.project ? {icon: FolderOpen, label: t('project'), value: data.project.name, href: `/projects/${data.project.slug}`, wide: true} : null,
+    {icon: UsersRound, label: t('participants'), value: number.format(run.participantCount)},
+    run.distanceKm ? {icon: Route, label: t('distance'), value: `${run.distanceKm} km`} : null,
+  ];
+  const details = detailRows.filter((item): item is Detail => Boolean(item));
 
   const glance = [
     run.participantCount > 0 ? {value: number.format(run.participantCount), label: t('statRan')} : null,
@@ -175,8 +245,20 @@ export function RunExperience({data}: {data: RunExperienceData}) {
   ].filter((item): item is {value: string; label: string} => Boolean(item));
 
   const hasPhotos = photos.length > 0;
-  // Enough photos to fill the drifting wall without obvious repeats; fewer sit as still tiles.
-  const wallMode = photos.length >= WALL_MIN;
+  // The homepage's centre stage: the first 24 photos, captioned with the Cityzen's note
+  // (or, without one, the first tag), then the other tags and the time it was logged.
+  const photoSlides = photos.slice(0, 24).map((photo) => {
+    const tags = photo.tags.map((tag) => tag.label);
+    const title = photo.note || tags[0] || t('photoAlt');
+    return {
+      id: photo.id,
+      src: photo.src,
+      alt: photo.note || t('photoAlt'),
+      title,
+      meta: [...(photo.note ? tags : tags.slice(1)).slice(0, 2), photo.time].filter(Boolean).join(' · '),
+      optimize: false,
+    };
+  });
   const photoLabels = {
     seeAll: t('seeAll', {count: photos.length}),
     showMore: t('showMore'),
@@ -273,58 +355,98 @@ export function RunExperience({data}: {data: RunExperienceData}) {
         <div aria-hidden className={cn('absolute inset-x-0 bottom-0 h-20 md:h-[110px]', SKYLINE)} />
       </section>
 
-      {/* ───── Route + air ───── */}
-      {air ? (
-        <section id="route" className="bg-white py-16 md:py-24">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-9 px-4 md:px-8 lg:px-20">
-            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
-              <div>
-                <p className={cn(EYEBROW, 'text-cyan-600')}>{t('routeEyebrow')}</p>
-                <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
-                  {t('routeTitleOne')}
-                  <br />
-                  <span className="text-cyan">{t('routeTitleTwo')}</span>
-                </h2>
+      {/* ───── Route + air, with the run's details beside the map ───── */}
+      <section id="route" className="bg-white py-16 md:py-24">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-9 px-4 md:px-8 lg:px-20">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+            <div>
+              <p className={cn(EYEBROW, 'text-cyan-600')}>{t('routeEyebrow')}</p>
+              <h2 className={cn(sectionTitle, 'mt-2 text-navy')}>
+                {t('routeTitleOne')}
+                <br />
+                <span className="text-cyan">{t('routeTitleTwo')}</span>
+              </h2>
+            </div>
+            <Link
+              href={dataHref}
+              className="inline-flex min-h-[52px] items-center gap-2 self-start rounded-full bg-navy px-6 font-extrabold text-white transition-colors hover:bg-navy-700 md:self-auto"
+            >
+              {t('openPortal')}
+              <ArrowUpRight size={17} aria-hidden />
+            </Link>
+          </div>
+
+          <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_420px]">
+            <div className="flex min-w-0 flex-col gap-7">
+              {air?.dots.length ? <RouteMap air={air} distanceKm={run.distanceKm} /> : null}
+              {/* The organiser's description of the run. */}
+              <div className="flex flex-col gap-3 rounded-3xl border-2 border-[#CFEBFA] p-6 md:p-8 lg:flex-1">
+                <span className={cn(EYEBROW, 'text-cyan-600')}>{t('aboutRun')}</span>
+                {run.summary ? (
+                  <p className="whitespace-pre-line text-base leading-relaxed text-navy md:text-[17px]">{run.summary}</p>
+                ) : (
+                  <p className="text-base text-ink-body">{t('noDescription')}</p>
+                )}
               </div>
-              <Link
-                href={dataHref}
-                className="inline-flex min-h-[52px] items-center gap-2 self-start rounded-full bg-navy px-6 font-extrabold text-white transition-colors hover:bg-navy-700 md:self-auto"
-              >
-                {t('openPortal')}
-                <ArrowUpRight size={17} aria-hidden />
-              </Link>
             </div>
 
-            <div className={cn('grid gap-7', air.dots.length ? 'lg:grid-cols-[minmax(0,1fr)_420px]' : '')}>
-              {air.dots.length ? <RouteMap air={air} distanceKm={run.distanceKm} /> : null}
-              <div className="flex flex-col gap-3.5">
-                <div className="flex flex-col gap-1.5 rounded-[20px] bg-cyan p-6 text-[#04121C]">
-                  <span className={cn(EYEBROW, 'text-navy')}>{t('avgPm')}</span>
-                  <div className="flex items-baseline gap-2">
-                    <span className={cn(anton.className, 'text-[88px] leading-none text-navy')}>{air.avg}</span>
-                    <span className="text-lg font-bold">µg/m³</span>
+            <div className="flex flex-col gap-3.5">
+              {air ? (
+                <>
+                  <div className="flex flex-col gap-1.5 rounded-[20px] bg-cyan p-6 text-[#04121C]">
+                    <span className={cn(EYEBROW, 'text-navy')}>{t('avgPm')}</span>
+                    <div className="flex items-baseline gap-2">
+                      <span className={cn(anton.className, 'text-[88px] leading-none text-navy')}>{air.avg}</span>
+                      <span className="text-lg font-bold">µg/m³</span>
+                    </div>
+                    {air.band ? (
+                      <span className="self-start rounded-full bg-navy px-3 py-1.5 font-mono text-xs font-bold text-white">
+                        {air.band}
+                      </span>
+                    ) : null}
                   </div>
-                  {air.band ? (
-                    <span className="self-start rounded-full bg-navy px-3 py-1.5 font-mono text-xs font-bold text-white">
-                      {air.band}
-                    </span>
-                  ) : null}
-                </div>
-                <dl className="grid grid-cols-2 gap-3.5">
-                  {[
-                    {value: number.format(air.max), label: t('highest')},
-                    {value: number.format(air.min), label: t('lowest')},
-                    {value: number.format(air.readings), label: t('readings')},
-                    {value: number.format(air.sensors), label: t('sensors')},
-                  ].map((item) => (
-                    <div key={item.label} className="flex flex-col-reverse gap-0.5 rounded-[18px] bg-cyan-50 p-[18px]">
-                      <dt className="text-[13px] text-ink-body">{item.label}</dt>
-                      <dd className={cn(anton.className, 'text-[38px] leading-none text-navy')}>{item.value}</dd>
+                  <dl className="grid grid-cols-2 gap-3.5">
+                    {[
+                      {value: number.format(air.max), label: t('highest')},
+                      {value: number.format(air.min), label: t('lowest')},
+                      {value: number.format(air.readings), label: t('readings')},
+                      {value: number.format(air.sensors), label: t('sensors')},
+                    ].map((item) => (
+                      <div key={item.label} className="flex flex-col-reverse gap-0.5 rounded-[18px] bg-cyan-50 p-[18px]">
+                        <dt className="text-[13px] text-ink-body">{item.label}</dt>
+                        <dd className={cn(anton.className, 'text-[38px] leading-none text-navy')}>{item.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              ) : null}
+
+              {/* When, where, which project, who came: two to a row so the column ends level with the description. */}
+              <div className="flex flex-col gap-4 rounded-[20px] border-2 border-[#CFEBFA] p-5 lg:flex-1">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+                  {details.map((item) => (
+                    <div key={item.label} className={cn('flex min-w-0 items-start gap-2.5', item.wide && 'col-span-2')}>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cyan-50 text-cyan-600">
+                        <item.icon size={15} aria-hidden />
+                      </span>
+                      <div className="flex min-w-0 flex-col">
+                        <dt className="text-xs font-semibold text-ink-body">{item.label}</dt>
+                        <dd className="text-[15px] font-extrabold leading-snug text-navy">
+                          {item.href ? (
+                            <Link href={item.href} className="inline-flex items-center gap-1 underline decoration-cyan decoration-2 underline-offset-4 hover:text-cyan-600">
+                              {item.value}
+                              <ArrowRight size={14} aria-hidden />
+                            </Link>
+                          ) : (
+                            item.value
+                          )}
+                        </dd>
+                      </div>
                     </div>
                   ))}
                 </dl>
                 {tools.length ? (
-                  <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#CFEBFA] p-[18px]">
+                  <div className="flex flex-col gap-2 border-t-2 border-[#CFEBFA] pt-4">
                     <span className="text-xs font-semibold text-ink-body">{t('tools')}</span>
                     <div className="flex flex-wrap gap-2">
                       {tools.map((tool) => (
@@ -336,44 +458,16 @@ export function RunExperience({data}: {data: RunExperienceData}) {
               </div>
             </div>
           </div>
-        </section>
-      ) : null}
+        </div>
+      </section>
 
-      {/* ───── Lived experiences ───── */}
-      {hasPhotos && wallMode ? (
-        <section id="lived-experiences" className="scroll-mt-20 bg-orange text-[#140A04]">
-          <div className="relative overflow-hidden">
-            <div className="mx-auto max-w-[1440px] px-4 md:px-8 lg:px-20">
-              <div className="relative z-10 flex flex-col gap-4 pb-10 pt-16 md:pt-20 lg:min-h-[760px] lg:w-[480px] lg:justify-center lg:py-24">
-                <p className="font-mono text-xs font-bold uppercase tracking-eyebrow md:text-sm">{t('livedEyebrow')}</p>
-                <h2 className={cn(anton.className, 'text-[52px] uppercase md:text-7xl lg:text-[80px]', 'leading-[0.92]')}>
-                  {t('livedTitleOne', {place: data.place ?? t('livedPlaceFallback')})}{' '}
-                  <span className="text-white">{t('livedTitleTwo')}</span>
-                </h2>
-                <p className="mt-2 max-w-md text-base font-medium leading-relaxed md:text-lg">{t('livedBody')}</p>
-              </div>
-            </div>
-            <TiltedPhotoWall
-              items={photos.slice(0, 20).map((photo) => ({
-                kind: 'photo' as const,
-                id: photo.id,
-                src: photo.src,
-                alt: t('photoAlt'),
-                title: photo.note || photo.tags[0]?.label,
-                optimize: false,
-              }))}
-            />
-          </div>
-          <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 md:px-8 md:pb-20 lg:px-20">
-            <RunPhotoWall wall photos={photos} labels={photoLabels} />
-          </div>
-        </section>
-      ) : hasPhotos ? (
-        <section id="lived-experiences" className="flex scroll-mt-20 flex-col gap-10 bg-orange py-16 text-[#140A04] md:gap-12 md:py-24">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:gap-12 md:px-8 lg:px-20">
+      {/* ───── Lived experiences: the homepage's centre-stage photo display ───── */}
+      {hasPhotos ? (
+        <section id="lived-experiences" className="scroll-mt-20 overflow-hidden bg-orange py-16 text-[#140A04] md:py-24">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:gap-12 md:px-8 lg:px-20">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-eyebrow md:text-sm">{t('livedEyebrow')}</p>
-              <h2 className={cn(anton.className, 'mt-2 text-[52px] uppercase md:text-7xl lg:text-[80px]', 'leading-[0.9]')}>
+              <h2 className={cn(anton.className, 'mt-2 text-[52px] uppercase md:text-7xl lg:text-[84px]', 'leading-[0.92]')}>
                 {t('livedTitleOne', {place: data.place ?? t('livedPlaceFallback')})}
                 <br />
                 <span className="text-white">{t('livedTitleTwo')}</span>
@@ -381,7 +475,14 @@ export function RunExperience({data}: {data: RunExperienceData}) {
             </div>
             <p className="max-w-sm text-base font-medium leading-relaxed md:pb-2 md:text-lg">{t('livedBody')}</p>
           </div>
-          <RunPhotoWall photos={photos} labels={photoLabels} />
+          <div className="mx-auto mt-12 max-w-[1440px] px-4 md:mt-16 md:px-8 lg:px-20">
+            <CentreStage photos={photoSlides} labels={{prev: t('prevPhoto'), next: t('nextPhoto'), show: t('showPhoto')}} />
+          </div>
+          {photos.length > 1 ? (
+            <div className="mx-auto mt-10 max-w-[1440px] px-4 md:px-8 lg:px-20">
+              <RunPhotoWall wall photos={photos} labels={photoLabels} />
+            </div>
+          ) : null}
         </section>
       ) : null}
 

@@ -3,8 +3,9 @@ import {notFound} from 'next/navigation';
 import {setRequestLocale} from 'next-intl/server';
 import {Nav, Footer} from '@/components/ui/Chrome';
 import {ProjectDetail} from '@/components/projects/ProjectDetail';
-import {getActivations, getHubs} from '@/lib/content';
-import {getPublicProject, getPublicProjects} from '@/lib/public-projects';
+import {getHubs} from '@/lib/content';
+import {getPublicProject, getPublicProjects, projectActivations} from '@/lib/public-projects';
+import {getPublicRuns} from '@/lib/public-runs';
 import type {Locale} from '@/i18n/routing';
 
 type Props = {
@@ -36,13 +37,15 @@ export default async function ProjectPage({params}: Props) {
   const {locale, slug} = await params;
   setRequestLocale(locale);
 
-  const [project, activations, hubs] = await Promise.all([
+  const [project, runs, hubs] = await Promise.all([
     getPublicProject(slug),
-    getActivations(),
+    getPublicRuns(),
     getHubs(locale as Locale),
   ]);
 
   if (!project) notFound();
+  // Runs whose organiser linked them to this project.
+  const activations = projectActivations(project, runs.all);
 
   return (
     <>

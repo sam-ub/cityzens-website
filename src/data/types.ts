@@ -133,6 +133,8 @@ export interface Activation {
   /** Public slug of the backend run, for the link to its run experience page. */
   runSlug?: string;
   registrationOpen?: boolean;
+  /** Not run yet: the card links to the run page to sign up instead of to its evidence. */
+  upcoming?: boolean;
 }
 
 export interface ProjectStage {
@@ -146,6 +148,9 @@ export interface ProjectStage {
   body: string;
   media: ProjectMedia[];
   activationId?: string;
+  /** ISO dates of the stage, used to place the project's runs inside the stage they happened in. */
+  startDate?: string;
+  endDate?: string;
   /** Optional downloads for this stage, e.g. {label: 'Training report', href: '/reports/c4ciii-training.pdf', detail: 'PDF · 1.8 MB'}. Without a label the button reads "Download report". */
   reports?: Array<{label?: string; href: string; detail?: string; filename?: string}>;
   finding?: {

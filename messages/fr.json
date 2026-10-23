@@ -183,6 +183,17 @@
     "noPast": "Aucune course terminée pour l'instant."
   },
   "RunExperience": {
+    "noDescription": "Les organisateurs n'ont pas encore ajouté de description pour cette course.",
+    "date": "Date",
+    "startTime": "Heure de départ",
+    "location": "Où",
+    "project": "Fait partie du projet",
+    "participants": "Cityzens présents",
+    "distance": "Parcours",
+    "prevPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "showPhoto": "Afficher la photo",
+    "aboutRun": "À propos de cette course",
     "breadcrumb": "Fil d'Ariane",
     "runs": "Courses",
     "completed": "Course terminée",
