@@ -117,7 +117,7 @@
     "joinBody": "Run with a hub near you, or start one where there isn't one yet.",
     "becomeCityzen": "Become a cityzen",
     "hostRun": "Host a run",
-    "sponsors": "Our sponsors",
+    "sponsors": "Our sponsors and partners",
     "impactTitleOne": "What the streets",
     "impactTitleTwo": "have added up to.",
     "impactStat": {
@@ -1332,6 +1332,22 @@
         "preferNot": "Prefer not to say"
       }
     }
+  },
+  "RunConsent": {
+    "title": "Participant consent",
+    "intro": "To join this run you need to agree to the following. Please read it carefully.",
+    "mediaTitle": "Photos and videos",
+    "media": "UrbanBetter and the Cityzens team may photograph, film and record the run. I agree that photos, videos and audio in which I appear may be used, without payment, in UrbanBetter and Cityzens reports, websites, social media, presentations, press and materials for partners and funders.",
+    "dataTitle": "Data collected",
+    "data": "I agree that data collected during the run, including air quality, heat and noise readings, GPS routes, and the observations, photos and notes I submit, may be stored, analysed and published by UrbanBetter and shared with partners for research, advocacy and policy work. Published data will not include my contact details.",
+    "personalTitle": "My personal details",
+    "personal": "My name, email address and WhatsApp number will be used to organise this run and contact me about it. They will not be sold or shared for marketing.",
+    "safetyTitle": "Taking part",
+    "safety": "I am taking part voluntarily and at my own risk. I will follow the run leader's safety instructions and I am fit to take part. If I am under 18, my parent or guardian has agreed to these terms on my behalf.",
+    "withdrawTitle": "Changing my mind",
+    "withdraw": "I can ask UrbanBetter to stop using an image of me, or to delete my personal details, at any time by contacting my run leader or the UrbanBetter team. Material that has already been published or printed may not be recallable.",
+    "agree": "I have read and agree to the participant consent terms above.",
+    "required": "Please agree to the participant consent terms to join this run."
   },
   "RunInvitations": {
     "eyebrow": "Cityzens run invitation",

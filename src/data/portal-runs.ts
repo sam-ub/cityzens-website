@@ -2,13 +2,15 @@
  * Turns the backend's `GET /runs` list into the hub / year / run options the
  * data portal filter bar offers.
  *
- * There is no hubs endpoint yet, so hubs are derived from `runs.city` —
- * matching how the backend links a run to a hub (`runs.city` -> `hubs.hub_city`).
+ * Hubs are derived from `runs.city` — matching how the backend links a run to
+ * a hub (`runs.city` -> `hubs.hub_city`) — plus every hub in the public hub
+ * list, so hubs without a run yet are still offered (with no runs).
  * Runs with no city or no date still get an option rather than silently
  * disappearing from the catalogue. A run becomes archive data at 00:00 UTC
  * on its own date, so that day is included. Only later dates are left out.
  */
 import type {RunOut} from '@/lib/api';
+import {hubs as publicHubs} from '@/data/hubs';
 
 export const UNASSIGNED_HUB = 'unassigned';
 export const UNDATED_YEAR = 'undated';
@@ -39,6 +41,11 @@ function titleCaseCity(city: string): string {
     .join(' ');
 }
 
+/** "Bogotá" and "bogota" are the same hub. */
+function hubKey(city: string): string {
+  return city.normalize('NFKD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+}
+
 function formatDateLabel(date: string | null): string {
   if (!date) return 'No date';
   // Parsed as local midnight, not UTC — `new Date('2026-07-13')` is UTC and
@@ -65,7 +72,7 @@ function toRunOption(run: RunOut): PortalRunOption {
   return {
     id: run.id,
     label: name ? `${name} · ${dateLabel}` : `Run ${run.id} · ${dateLabel}`,
-    hubId: city ? city.toLowerCase() : UNASSIGNED_HUB,
+    hubId: city ? hubKey(city) : UNASSIGNED_HUB,
     year: run.date?.slice(0, 4) || UNDATED_YEAR,
     dateLabel,
   };
@@ -76,6 +83,9 @@ export function buildPortalCatalogue(runs: RunOut[]): PortalCatalogue {
   const completed = runs.filter((run) => !(run.date && run.date > today));
   const hubLabels = new Map<string, string>();
   const years = new Set<string>();
+  for (const hub of publicHubs) {
+    if (hub.status === 'live') hubLabels.set(hubKey(hub.city), hub.city);
+  }
 
   const options = completed.map((run) => {
     const option = toRunOption(run);

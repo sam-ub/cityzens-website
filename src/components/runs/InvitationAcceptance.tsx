@@ -9,6 +9,7 @@ import {
   type JoinRunOut,
   type RunInvitationDetails,
 } from '@/lib/api';
+import {RunConsent, runConsentBody} from './RunConsent';
 
 const SHIRT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 
@@ -22,6 +23,7 @@ export function InvitationAcceptance({token}: {token: string}) {
   const [loading, setLoading] = useState(true);
   const [shirtSize, setShirtSize] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [consented, setConsented] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [whatsappGroupLink, setWhatsappGroupLink] = useState('');
   const [error, setError] = useState('');
@@ -43,6 +45,7 @@ export function InvitationAcceptance({token}: {token: string}) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (!consented) return;
     setSubmitting(true);
     setError('');
     try {
@@ -51,6 +54,7 @@ export function InvitationAcceptance({token}: {token: string}) {
         body: {
           shirt_size: invitation && isBangkokRun(invitation) ? null : shirtSize,
           whatsapp_number: whatsapp,
+          ...runConsentBody(),
         },
       });
       setWhatsappGroupLink(result.whatsapp_group_chat_link);
@@ -101,7 +105,8 @@ export function InvitationAcceptance({token}: {token: string}) {
                 {t('whatsapp')}
                 <input className="input mt-1.5" type="tel" required value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+234…" />
               </label>
-              <button type="submit" disabled={submitting} className="w-full rounded-full bg-orange px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">
+              <RunConsent checked={consented} onChange={setConsented} />
+              <button type="submit" disabled={submitting || !consented} className="w-full rounded-full bg-orange px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">
                 {submitting ? `${t('accept')}…` : t('accept')}
               </button>
             </form>

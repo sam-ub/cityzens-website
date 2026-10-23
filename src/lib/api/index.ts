@@ -100,6 +100,7 @@ export type {
   CreateProjectRequest,
   PresignProjectImageRequest,
   PresignProjectImageResponse,
+  PresignProjectReportRequest,
   ProjectImageUploadResponse,
   ManagedDeviceOut,
   DeviceReportOut,

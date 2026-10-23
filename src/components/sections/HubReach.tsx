@@ -46,6 +46,7 @@ const BADGE_OFFSETS: Record<string, [number, number]> = {
   'addis-ababa': [43, -60],
   'cape-town': [-67, 14],
   freetown: [-41, 70],
+  dakar: [-48, -40],
   gaborone: [-80, -13],
   kampala: [-48, 74],
 };

@@ -24,6 +24,8 @@ const VIDEO = {
   mp4: `${HERO_BASE}/cityzens-hero-lagos-1080p.mp4`,
 };
 
+const STORY_URL = 'https://www.youtube.com/@UrbanBetter';
+
 /** Waypoints on the route line, as % of the hero box (the SVG path passes through them). */
 const PINS = [
   { left: '62.5%', top: '80%' },
@@ -199,15 +201,17 @@ export function Hero({activations}: {activations: Activation[]}) {
               {nextRun ? t('joinNext') : t('becomeCityzen')}
               <ArrowRight size={18} aria-hidden />
             </Link>
-            <Link
-              href="/#about"
+            <a
+              href={STORY_URL}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-2 border-white/70 bg-white/10 py-2 pl-2 pr-6 text-base font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20 md:text-lg"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-950">
                 <Play size={16} fill="currentColor" aria-hidden />
               </span>
               {t('watchStory')}
-            </Link>
+            </a>
           </div>
         </div>
       </div>

@@ -38,10 +38,10 @@ import {
   type PartnerOut,
   type PresignProjectImageRequest,
   type PresignProjectImageResponse,
+  type PresignProjectReportRequest,
   type Project,
   type ProjectActivationStatus,
   type ProjectHubReference,
-  type ProjectImageUploadResponse,
   type ProjectStageStatus,
   type ProjectStatus,
 } from '@/lib/api';
@@ -148,15 +148,34 @@ async function uploadProjectImageToS3(
     },
   });
 
+  await postToS3(presigned, image);
+  return presigned.file_url;
+}
+
+/** Same direct-to-S3 flow for stage report PDFs (up to 15 MB). */
+async function uploadProjectReportToS3(
+  file: File,
+  target: Pick<PresignProjectReportRequest, 'project_name' | 'stage_name' | 'stage_position'>,
+): Promise<string> {
+  const presigned = await apiFetch<PresignProjectImageResponse>(MEDIA.presignReportUpload, {
+    method: 'POST',
+    body: {...target, file_name: file.name, size_bytes: file.size},
+  });
+  // The policy pins Content-Type to application/pdf, so send it as one even
+  // if the browser left the file's type blank.
+  await postToS3(presigned, new Blob([file], {type: 'application/pdf'}));
+  return presigned.file_url;
+}
+
+async function postToS3(presigned: PresignProjectImageResponse, file: Blob): Promise<void> {
   const form = new FormData();
   for (const [name, value] of Object.entries(presigned.upload_fields)) form.append(name, value);
   // S3 ignores every field after `file`, so it must be appended last.
-  form.append('file', image);
+  form.append('file', file);
   const response = await fetch(presigned.upload_url, {method: 'POST', body: form});
   if (!response.ok) {
     throw new Error(`S3 upload failed with ${response.status}: ${await response.text()}`);
   }
-  return presigned.file_url;
 }
 
 const PROJECT_STATUSES: ProjectStatus[] = [
@@ -921,18 +940,13 @@ function ProjectForm({
         continue;
       }
       if (!stage.reportFile) continue;
-      const uploadBody = new FormData();
-      uploadBody.append('file', stage.reportFile);
-      uploadBody.append('project_name', draft.name.trim());
-      uploadBody.append('stage_name', stage.name.trim());
-      uploadBody.append('stage_position', String(stageIndex + 1));
-      const stored = await apiFetch<ProjectImageUploadResponse>(MEDIA.uploadProjectReport, {
-        method: 'POST',
-        body: uploadBody,
-        timeoutMs: 90_000,
+      const fileUrl = await uploadProjectReportToS3(stage.reportFile, {
+        project_name: draft.name.trim(),
+        stage_name: stage.name.trim(),
+        stage_position: stageIndex + 1,
       });
-      uploaded.set(stage.key, {url: stored.file_url, filename: stage.reportFile.name});
-      patchStage(stage.key, {reportUrl: stored.file_url, reportName: stage.reportFile.name});
+      uploaded.set(stage.key, {url: fileUrl, filename: stage.reportFile.name});
+      patchStage(stage.key, {reportUrl: fileUrl, reportName: stage.reportFile.name});
     }
     return uploaded;
   }

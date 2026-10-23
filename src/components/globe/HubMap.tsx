@@ -24,6 +24,7 @@ const LABEL_POSITIONS: Partial<Record<string, 'left' | 'right'>> = {
   accra: 'left',
   abuja: 'right',
   freetown: 'left',
+  dakar: 'left',
   bangkok: 'left',
   kampala: 'right',
   'addis-ababa': 'right',

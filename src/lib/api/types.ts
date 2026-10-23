@@ -245,6 +245,9 @@ export type BookingOut = {
   runner_shirt_size: string | null;
   email_address: string | null;
   whatsapp_number: string | null;
+  /** Consent terms version the runner agreed to; null for older or organiser-added bookings. */
+  consent_version?: string | null;
+  consent_given_at?: string | null;
 };
 
 export type RunParticipantInput = {
@@ -684,6 +687,14 @@ export type CreateProjectRequest = {
 export type PresignProjectImageRequest = {
   file_name: string;
   content_type: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
+  size_bytes: number;
+  project_name: string;
+  stage_name: string;
+  stage_position: number;
+};
+
+export type PresignProjectReportRequest = {
+  file_name: string;
   size_bytes: number;
   project_name: string;
   stage_name: string;
