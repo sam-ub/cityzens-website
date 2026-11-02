@@ -272,6 +272,7 @@ function SelectionBox({
   onOpen,
   onCompare,
   onClear,
+  canClear,
 }: {
   count: number;
   noun: {one: string; many: string};
@@ -280,6 +281,8 @@ function SelectionBox({
   onOpen: () => void;
   onCompare: () => void;
   onClear: () => void;
+  /** Whether there's anything to clear: ticks, or a run / session / comparison on screen. */
+  canClear: boolean;
 }) {
   const comparing = count >= 2;
   return (
@@ -304,7 +307,7 @@ function SelectionBox({
       </button>
       <div className="flex items-center justify-between gap-3 text-xs">
         <span className="text-navy/45">{openHint ?? `Pick 1 to open, or up to ${MAX_SELECTED} to compare`}</span>
-        {count ? (
+        {canClear ? (
           <button type="button" onClick={onClear} className="font-semibold text-navy/60 hover:text-orange">
             Clear
           </button>
@@ -665,6 +668,16 @@ export function DataPortalShell({
     setViewInUrl({});
   }
 
+  /** Clear: untick everything and go back to the summary map, keeping the hub / year / city filters. */
+  function clearAll() {
+    setSelected([]);
+    setSelectedSessions([]);
+    setFocusHotspot(null);
+    closeRun();
+  }
+
+  const viewOpen = Boolean(activeRun || activeSession || compareIds || compareSessions);
+
   const downloadSessionData = useCallback(async () => {
     if (!canDownload || !activeSession || downloading) return;
     setDownloading('readings');
@@ -913,7 +926,8 @@ export function DataPortalShell({
             openHint={selected.length === 1 && selected[0] === activeRun?.id ? 'This run is open' : null}
             onOpen={submitRun}
             onCompare={openCompare}
-            onClear={() => setSelected([])}
+            onClear={clearAll}
+            canClear={selected.length > 0 || selectedSessions.length > 0 || viewOpen}
           />
         </>
       ) : (
@@ -952,7 +966,8 @@ export function DataPortalShell({
             }
             onOpen={openSelectedSession}
             onCompare={openCompareSessions}
-            onClear={() => setSelectedSessions([])}
+            onClear={clearAll}
+            canClear={selected.length > 0 || selectedSessions.length > 0 || viewOpen}
           />
         </>
       )}

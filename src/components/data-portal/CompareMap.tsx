@@ -53,6 +53,7 @@ export function CompareMap({
   observations,
   hotspots = NO_HOTSPOTS,
   label,
+  className,
   children,
 }: {
   route: ColoredPoint[];
@@ -61,6 +62,8 @@ export function CompareMap({
   /** Drawn over the route when the hotspot view is on. */
   hotspots?: MapHotspot[];
   label: string;
+  /** Replaces the default height (`h-[260px]`), e.g. for a taller report map. */
+  className?: string;
   /** Overlays drawn on top of the map (sensor name, notes). */
   children?: ReactNode;
 }) {
@@ -218,7 +221,7 @@ export function CompareMap({
   }, [ready, route, frame, observations, hotspots]);
 
   return (
-    <div className="compare-map relative h-[260px] overflow-hidden bg-[#f1f2f4]">
+    <div className={`compare-map relative overflow-hidden bg-[#f1f2f4] ${className ?? 'h-[260px]'}`}>
       <div ref={el} className="absolute inset-0" aria-label={label} />
       {children}
     </div>

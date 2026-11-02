@@ -10,6 +10,7 @@ import {
   fetchAllRunReadings,
   fetchAllSessionReadings,
   fetchRunHeat,
+  spotteronImageUrl,
 } from '@/lib/runs/run-data';
 import {findRunHotspots, type RunHotspots} from '@/lib/runs/hotspots';
 
@@ -23,6 +24,10 @@ export type SensorTrack = {
   /** "AirBeam3 ·1E2C" */
   name: string;
   readings: number;
+  /** Readings the portal actually holds for this sensor (can be fewer than `readings`, which is what the sensor reported). */
+  stored: number;
+  /** Recording sessions merged into this sensor (a sensor stopped and started again). */
+  sessions: number;
   start: string | null;
   end: string | null;
   points: PmPoint[];
@@ -30,12 +35,15 @@ export type SensorTrack = {
 };
 
 export type ObservationPoint = {
+  id: number;
   lat: number;
   lon: number;
   kind: 'positive' | 'negative' | 'neutral';
   /** Same clock as the readings (see parseTime); NaN when the time is missing. */
   t: number;
   tags: string[];
+  photo: string | null;
+  description: string | null;
 };
 
 export type CompareRunData = {
@@ -53,7 +61,17 @@ export type CompareRunData = {
     aboveWho: number;
   } | null;
   heat: HeatReadingsOut['summary'];
-  observations: {total: number; positive: number; negative: number; neutral: number; points: ObservationPoint[]};
+  observations: {
+    total: number;
+    positive: number;
+    negative: number;
+    neutral: number;
+    points: ObservationPoint[];
+    /** Every observation linked to the run, located or not (for spotting the same observations on two runs). */
+    ids: number[];
+    /** Tag counts over every observation, by kind. */
+    tags: {positive: Record<string, number>; negative: Record<string, number>};
+  };
   /** Same analysis as the run page (all sensors vote), or null without usable readings. */
   hotspots: RunHotspots | null;
 };
@@ -158,7 +176,9 @@ async function load(kind: CompareKind, runId: number): Promise<CompareRunData> {
         key,
         packageName,
         name: sensorShortName(session.sensor_package_name ?? session.sensor_name),
-        readings: session.measurements_count ?? points.length,
+        readings: session.measurements_count ?? session.readings.length,
+        stored: session.readings.length,
+        sessions: 1,
         start: session.start_time_local,
         end: session.end_time_local,
         points,
@@ -178,6 +198,8 @@ async function load(kind: CompareKind, runId: number): Promise<CompareRunData> {
     }
     existing.points = [...existing.points, ...track.points].sort((a, b) => a.t - b.t);
     existing.readings += track.readings;
+    existing.stored += track.stored;
+    existing.sessions += track.sessions;
     if (track.start && (!existing.start || track.start < existing.start)) existing.start = track.start;
     if (track.end && (!existing.end || track.end > existing.end)) existing.end = track.end;
   }
@@ -215,16 +237,30 @@ async function load(kind: CompareKind, runId: number): Promise<CompareRunData> {
   let positive = 0;
   let negative = 0;
   let neutral = 0;
+  const tagCounts: CompareRunData['observations']['tags'] = {positive: {}, negative: {}};
   for (const o of observations.observations) {
     const kind = observationKind(o);
     if (kind === 'positive') positive += 1;
     else if (kind === 'negative') negative += 1;
     else neutral += 1;
+    const tags = kind === 'negative' ? pgArrayItems(o.negative_features_spot) : pgArrayItems(o.positive_features_spot);
+    if (kind !== 'neutral') {
+      const counts = tagCounts[kind];
+      for (const tag of tags) counts[tag] = (counts[tag] ?? 0) + 1;
+    }
     const lat = Number(o.latitude);
     const lon = Number(o.longitude);
     if (Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0)) {
-      const tags = kind === 'negative' ? pgArrayItems(o.negative_features_spot) : pgArrayItems(o.positive_features_spot);
-      obsPoints.push({lat, lon, kind, t: parseTime(o.spotted_at), tags});
+      obsPoints.push({
+        id: o.root_id,
+        lat,
+        lon,
+        kind,
+        t: parseTime(o.spotted_at),
+        tags,
+        photo: spotteronImageUrl(o.image ?? o.images_path?.[0]),
+        description: o.description,
+      });
     }
   }
 
@@ -257,6 +293,8 @@ async function load(kind: CompareKind, runId: number): Promise<CompareRunData> {
       negative,
       neutral,
       points: obsPoints,
+      ids: observations.observations.map((o) => o.root_id),
+      tags: tagCounts,
     },
     hotspots,
   };

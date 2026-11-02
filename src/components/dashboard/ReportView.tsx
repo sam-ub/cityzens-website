@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import Image from 'next/image';
 import {
   Activity,
@@ -37,13 +37,23 @@ import {
   RUNS,
   type BriefDraft,
   type BriefNarrative,
-  type HeatPointOut,
   type ObservationHighlight,
   type RunOut,
-  type SensorFacts,
 } from '@/lib/api';
-import {fetchRunHeat} from '@/lib/runs/run-data';
+import {loadCompareRun, type CompareRunData, type PmPoint} from '@/lib/runs/compare-data';
+import {clock, runDataChecks, runPeak, runSummary, runWindow} from '@/lib/runs/report-analysis';
 import SensorTrackMap from '@/components/dashboard/SensorTrackMap';
+import {SensorPmChart} from '@/components/dashboard/report/SensorPmChart';
+import {
+  AnalystsSection,
+  AtAGlance,
+  HotspotsSection,
+  LinkedToAir,
+  PlainWords,
+  SensorCards,
+} from '@/components/dashboard/report/RunReportSections';
+import {checkText, DataChecksBox, fmt1, useHotspotNames} from '@/components/dashboard/report/shared';
+import {CompareReport} from '@/components/dashboard/report/CompareReport';
 import {
   buildPortalCatalogue,
   firstYearWithRuns,
@@ -87,191 +97,6 @@ function formatDuration(minutes: number | null): string {
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
   return remainder ? `${hours} hr ${remainder} min` : `${hours} hr`;
-}
-
-function sampleRows<T>(rows: T[], limit = 240): T[] {
-  if (rows.length <= limit) return rows;
-  const step = (rows.length - 1) / (limit - 1);
-  return Array.from({length: limit}, (_, index) => rows[Math.round(index * step)]);
-}
-
-function clockMillis(value: string) {
-  const millis = new Date(value).getTime();
-  return Number.isNaN(millis) ? null : millis;
-}
-
-function SensorChart({
-  sensor,
-  heatPoints,
-  emptyLabel,
-}: {
-  sensor: SensorFacts;
-  heatPoints: HeatPointOut[];
-  emptyLabel: string;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || sensor.readings.length < 2) return;
-    const linkedHeat = heatPoints.filter(
-      (point) =>
-        sensor.sensor_package_name &&
-        point.sensor_package_name.toLowerCase() === sensor.sensor_package_name.toLowerCase(),
-    );
-    let chart: import('chart.js').Chart | null = null;
-    let disposed = false;
-
-    void (async () => {
-      const {default: Chart} = await import('chart.js/auto');
-      if (disposed || !canvasRef.current) return;
-      const pm = sampleRows(sensor.readings)
-        .map((reading) => {
-          const x = clockMillis(reading.time);
-          return x == null ? null : {x, y: reading.pm2_5};
-        })
-        .filter((point): point is {x: number; y: number} => point != null);
-      const heat = sampleRows(linkedHeat);
-      const temperature = heat
-        .map((point) => {
-          const x = clockMillis(point.recorded_at);
-          return x == null ? null : {x, y: point.temperature};
-        })
-        .filter((point): point is {x: number; y: number} => point != null);
-      const humidity = heat
-        .map((point) => {
-          const x = clockMillis(point.recorded_at);
-          return x == null ? null : {x, y: point.humidity};
-        })
-        .filter((point): point is {x: number; y: number} => point != null);
-      const datasets: import('chart.js').ChartDataset<'line'>[] = [
-        {
-          label: 'PM2.5',
-          yAxisID: 'y',
-          data: pm,
-          borderColor: '#f47b20',
-          backgroundColor: 'rgba(244, 123, 32, 0.12)',
-          borderWidth: 2,
-          pointRadius: 0,
-          pointHitRadius: 8,
-          fill: true,
-          tension: 0.25,
-        },
-      ];
-      if (temperature.length > 1) {
-        datasets.push({
-          label: 'Temperature',
-          yAxisID: 'yTemp',
-          data: temperature,
-          borderColor: '#c2410c',
-          borderWidth: 2,
-          pointRadius: 0,
-          pointHitRadius: 8,
-          tension: 0.25,
-        });
-      }
-      if (humidity.length > 1) {
-        datasets.push({
-          label: 'Humidity',
-          yAxisID: 'yHum',
-          data: humidity,
-          borderColor: '#0f8fa5',
-          borderDash: [5, 4],
-          borderWidth: 2,
-          pointRadius: 0,
-          pointHitRadius: 8,
-          tension: 0.25,
-        });
-      }
-      chart = new Chart(canvasRef.current, {
-        type: 'line',
-        data: {datasets},
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          parsing: false,
-          interaction: {intersect: false, mode: 'nearest', axis: 'x'},
-          plugins: {
-            legend: {display: temperature.length > 1 || humidity.length > 1},
-            tooltip: {
-              callbacks: {
-                title: (items) => {
-                  const millis = items[0]?.parsed.x;
-                  if (millis == null) return '';
-                  return new Date(millis).toLocaleTimeString(undefined, {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  });
-                },
-                label: (context) => {
-                  const name = context.dataset.label ?? '';
-                  const unit = name === 'Humidity' ? '%' : name === 'Temperature' ? ' °C' : ' µg/m³';
-                  return `${name}: ${context.parsed.y}${unit}`;
-                },
-              },
-            },
-          },
-          scales: {
-            x: {
-              type: 'linear',
-              grid: {display: false},
-              ticks: {
-                color: '#697386',
-                maxTicksLimit: 6,
-                maxRotation: 0,
-                callback: (value) =>
-                  new Date(Number(value)).toLocaleTimeString(undefined, {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  }),
-              },
-            },
-            y: {
-              beginAtZero: true,
-              grid: {color: 'rgba(1, 19, 67, 0.08)'},
-              ticks: {color: '#f47b20'},
-              title: {display: true, text: 'PM2.5 (µg/m³)', color: '#f47b20'},
-            },
-            yTemp: {
-              position: 'right',
-              stack: 'temp',
-              display: temperature.length > 1,
-              grid: {drawOnChartArea: false},
-              ticks: {color: '#c2410c'},
-              title: {display: true, text: '°C', color: '#c2410c'},
-            },
-            yHum: {
-              position: 'right',
-              stack: 'humidity',
-              display: humidity.length > 1,
-              grid: {drawOnChartArea: false},
-              ticks: {color: '#0f8fa5'},
-              title: {display: true, text: '%', color: '#0f8fa5'},
-            },
-          },
-        },
-      });
-    })();
-
-    return () => {
-      disposed = true;
-      chart?.destroy();
-    };
-  }, [sensor, heatPoints]);
-
-  if (sensor.readings.length < 2) {
-    return (
-      <div className="flex h-56 items-center justify-center rounded-2xl bg-navy/[0.025] text-sm text-navy/40">
-        {emptyLabel}
-      </div>
-    );
-  }
-
-  return (
-    <div className="h-64 rounded-2xl bg-navy/[0.025] p-4">
-      <canvas ref={canvasRef} aria-label={`${sensor.name} PM2.5 chart`} role="img" />
-    </div>
-  );
 }
 
 const TILE_TONES = {
@@ -439,7 +264,25 @@ function TextEditor({
   );
 }
 
-export function ReportView({initialRunId = null}: {initialRunId?: number | null} = {}) {
+const NO_RUNS: CompareRunData[] = [];
+
+/** Facts readings in the shape the sensor maps and charts take (used when the full run data can't load). */
+function factsPoints(readings: Array<{time: string; pm2_5: number; latitude: number | null; longitude: number | null}>): PmPoint[] {
+  return readings
+    .map((r) => ({
+      t: Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(r.time) ? r.time : `${r.time}Z`),
+      pm: r.pm2_5,
+      lat: r.latitude,
+      lon: r.longitude,
+      rh: null,
+    }))
+    .filter((p) => Number.isFinite(p.t));
+}
+
+export function ReportView({
+  initialRunId = null,
+  initialCompareIds = [],
+}: {initialRunId?: number | null; initialCompareIds?: number[]} = {}) {
   const t = useTranslations('Dashboard');
   const router = useRouter();
   const [state, setState] = useState<CatalogueState>({status: 'loading'});
@@ -448,7 +291,10 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
   const [runId, setRunId] = useState('');
   const [activeRun, setActiveRun] = useState<PortalRunOption | null>(null);
   const [report, setReport] = useState<BriefDraft | null>(null);
-  const [heatPoints, setHeatPoints] = useState<HeatPointOut[]>([]);
+  const [runData, setRunData] = useState<CompareRunData | null>(null);
+  const [mode, setMode] = useState<'one' | 'compare'>(initialCompareIds.length >= 2 ? 'compare' : 'one');
+  const [pickedIds, setPickedIds] = useState<number[]>(initialCompareIds.slice(0, 4));
+  const [compareRuns, setCompareRuns] = useState<PortalRunOption[] | null>(null);
   const [narrative, setNarrative] = useState<BriefNarrative | null>(null);
   const [savedNarrative, setSavedNarrative] = useState<BriefNarrative | null>(null);
   const [findingsText, setFindingsText] = useState('');
@@ -471,6 +317,14 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
         setState({status: 'ready', catalogue});
         // Deep link from the data portal: pick the run, but leave generating
         // the draft to the user (it calls the AI and takes a while).
+        const picked = initialCompareIds
+          .map((id) => catalogue.runs.find((option) => option.id === id))
+          .filter((option): option is PortalRunOption => option != null);
+        if (picked.length) {
+          setHubId(picked[0].hubId);
+          setYear(picked[0].year);
+          return;
+        }
         const preselected =
           initialRunId != null ? catalogue.runs.find((option) => option.id === initialRunId) : undefined;
         if (preselected) {
@@ -491,6 +345,7 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
       }
     })();
     return () => abort.abort();
+    // initialCompareIds is read once, on load.
   }, [t, initialRunId]);
 
   const catalogue = state.status === 'ready' ? state.catalogue : null;
@@ -522,16 +377,18 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
     try {
       // apiFetch only infers POST when a body is present, and this draft
       // request has none.
-      const [generated, heat] = await Promise.all([
+      const [generated, data] = await Promise.all([
         apiFetch<BriefDraft>(RUNS.briefDraft(selected.id), {
           method: 'POST',
           timeoutMs: BRIEF_TIMEOUT_MS,
         }),
-        fetchRunHeat(selected.id).catch(() => null),
+        // Every reading, the hotspots and the data checks. The brief still
+        // works without it (maps and charts then use the brief's readings).
+        loadCompareRun(selected.id).catch(() => null),
       ]);
       setActiveRun(selected);
       setReport(generated);
-      setHeatPoints(heat?.points ?? []);
+      setRunData(data);
       setNarrative(generated.narrative);
       setSavedNarrative(generated.narrative);
       setFindingsText(generated.narrative.findings.join('\n'));
@@ -599,6 +456,62 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
   }
 
   const canGenerate = Boolean(runId) && busy === null;
+  const summary = useMemo(() => (runData ? runSummary(runData) : null), [runData]);
+  const span = useMemo(() => (runData ? runWindow(runData) : null), [runData]);
+  const peak = useMemo(() => (runData ? runPeak(runData) : null), [runData]);
+  const checks = useMemo(
+    () => (runData && activeRun ? runDataChecks(activeRun, runData) : []),
+    [runData, activeRun],
+  );
+  const nameMap = useHotspotNames(runData ? [runData] : NO_RUNS, 10);
+  const names = runData ? nameMap[runData.runId] : undefined;
+
+  const pickedRuns = useMemo(
+    () =>
+      catalogue
+        ? pickedIds
+            .map((id) => catalogue.runs.find((option) => option.id === id))
+            .filter((option): option is PortalRunOption => option != null)
+        : [],
+    [catalogue, pickedIds],
+  );
+  const canCompare = pickedRuns.length >= 2 && pickedRuns.length <= 4;
+
+  function togglePicked(id: number) {
+    setPickedIds((current) =>
+      current.includes(id) ? current.filter((x) => x !== id) : current.length >= 4 ? current : [...current, id],
+    );
+  }
+
+  function generateComparison() {
+    if (!canCompare) return;
+    setError(null);
+    setCompareRuns(pickedRuns);
+    setCollapsed(true);
+    setMobileFiltersOpen(false);
+  }
+
+  const modeToggle = (
+    <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label={t('report.mode.label')}>
+      {(['one', 'compare'] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={mode === value}
+          onClick={() => {
+            setMode(value);
+            setError(null);
+          }}
+          className={cn(
+            'h-9 flex-1 rounded-lg text-[13px] font-semibold text-navy/60 transition',
+            mode === value && 'bg-navy text-white',
+          )}
+        >
+          {value === 'one' ? t('report.mode.one') : t('report.mode.compare')}
+        </button>
+      ))}
+    </div>
+  );
   const facts = report?.facts ?? null;
   const findings = narrative ? linesToList(findingsText) : [];
   const recommendations = narrative ? linesToList(recommendationsText) : [];
@@ -620,9 +533,11 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        void generateReport();
+        if (mode === 'compare') generateComparison();
+        else void generateReport();
       }}
     >
+      {modeToggle}
       <label className="block">
         <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
           {t('report.hub')}
@@ -670,35 +585,99 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
         </select>
       </label>
 
-      <label className="block">
-        <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
-          {t('report.run')}
-        </span>
-        <select
-          value={runId}
-          onChange={(event) => setRunId(event.target.value)}
-          disabled={!runOptions.length}
-          className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40 disabled:opacity-50"
-        >
-          <option value="" disabled>
-            {runOptions.length ? t('report.chooseRun') : t('report.noRuns')}
-          </option>
-          {runOptions.map((run) => (
-            <option key={run.id} value={run.id}>
-              {run.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      {mode === 'one' ? (
+        <>
+          <label className="block">
+            <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
+              {t('report.run')}
+            </span>
+            <select
+              value={runId}
+              onChange={(event) => setRunId(event.target.value)}
+              disabled={!runOptions.length}
+              className="w-full rounded-xl border border-navy/12 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-orange/40 disabled:opacity-50"
+            >
+              <option value="" disabled>
+                {runOptions.length ? t('report.chooseRun') : t('report.noRuns')}
+              </option>
+              {runOptions.map((run) => (
+                <option key={run.id} value={run.id}>
+                  {run.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-      <button
-        type="submit"
-        disabled={!canGenerate}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange px-3 py-3 text-sm font-semibold text-white transition hover:bg-orange/90 disabled:cursor-not-allowed disabled:bg-navy/12 disabled:text-navy/40"
-      >
-        <Sparkles size={16} aria-hidden />
-        {busy === 'generate' ? t('report.drafting') : t('report.generate')}
-      </button>
+          <button
+            type="submit"
+            disabled={!canGenerate}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange px-3 py-3 text-sm font-semibold text-white transition hover:bg-orange/90 disabled:cursor-not-allowed disabled:bg-navy/12 disabled:text-navy/40"
+          >
+            <Sparkles size={16} aria-hidden />
+            {busy === 'generate' ? t('report.drafting') : t('report.generate')}
+          </button>
+        </>
+      ) : (
+        <>
+          <div>
+            <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
+              {t('report.compare.pick')}
+            </span>
+            <div className="max-h-64 space-y-0.5 overflow-y-auto rounded-xl border border-navy/12 p-1.5">
+              {runOptions.length ? (
+                runOptions.map((run) => {
+                  const checked = pickedIds.includes(run.id);
+                  return (
+                    <label
+                      key={run.id}
+                      className={cn(
+                        'flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 text-[13px] leading-5 text-navy/80',
+                        checked && 'bg-navy/[0.05] text-navy',
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        className="mt-1 accent-orange"
+                        checked={checked}
+                        disabled={!checked && pickedIds.length >= 4}
+                        onChange={() => togglePicked(run.id)}
+                      />
+                      <span>{run.label}</span>
+                    </label>
+                  );
+                })
+              ) : (
+                <p className="px-2 py-1.5 text-xs text-navy/45">{t('report.noRuns')}</p>
+              )}
+            </div>
+          </div>
+          {pickedRuns.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {pickedRuns.map((run) => (
+                <button
+                  key={run.id}
+                  type="button"
+                  onClick={() => togglePicked(run.id)}
+                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-navy/[0.06] px-2.5 py-1 text-[11.5px] font-medium text-navy/75 hover:bg-orange-50 hover:text-orange"
+                  title={t('report.compare.remove')}
+                >
+                  <span className="truncate">{run.name}</span>
+                  <X size={12} aria-hidden />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <p className="text-xs leading-5 text-navy/50">{t('report.compare.pickHint', {count: pickedRuns.length})}</p>
+          <button
+            type="submit"
+            disabled={!canCompare}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange px-3 py-3 text-sm font-semibold text-white transition hover:bg-orange/90 disabled:cursor-not-allowed disabled:bg-navy/12 disabled:text-navy/40"
+          >
+            <Sparkles size={16} aria-hidden />
+            {t('report.compare.generate')}
+          </button>
+        </>
+      )}
 
       {state.status === 'loading' ? (
         <p className="text-xs leading-relaxed text-navy/45">{t('report.loadingRuns')}</p>
@@ -709,7 +688,9 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
       ) : runOptions.length === 0 ? (
         <p className="text-xs leading-relaxed text-navy/45">{t('report.noRuns')}</p>
       ) : (
-        <p className="text-xs leading-relaxed text-navy/45">{t('report.generateHint')}</p>
+        <p className="text-xs leading-relaxed text-navy/45">
+          {mode === 'one' ? t('report.generateHint') : t('report.compare.hint')}
+        </p>
       )}
 
       {error ? (
@@ -841,7 +822,21 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
         ) : null}
 
         <main className="min-h-0 flex-1 overflow-y-auto">
-          {!report || !facts || !narrative ? (
+          {mode === 'compare' ? (
+            compareRuns ? (
+              <CompareReport key={compareRuns.map((run) => run.id).join(',')} runs={compareRuns} />
+            ) : (
+              <div className="flex min-h-full items-center justify-center p-6">
+                <div className="max-w-lg rounded-3xl border border-dashed border-navy/15 bg-white/70 px-8 py-16 text-center">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange">
+                    <FileBarChart size={25} />
+                  </span>
+                  <h2 className="mt-5 text-xl font-semibold text-navy">{t('report.compare.emptyTitle')}</h2>
+                  <p className="mt-2 text-sm leading-6 text-navy/55">{t('report.compare.emptyBody')}</p>
+                </div>
+              </div>
+            )
+          ) : !report || !facts || !narrative ? (
             <div className="flex min-h-full items-center justify-center p-6">
               <div className="max-w-lg rounded-3xl border border-dashed border-navy/15 bg-white/70 px-8 py-16 text-center">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange">
@@ -932,13 +927,20 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                     </span>
                     <span className="inline-flex items-center gap-2">
                       <Clock3 size={15} className="text-orange" />
-                      {displayTime(facts.starting_time)}
+                      {span
+                        ? t('report.sensorsTime', {from: clock(span.start), to: clock(span.end)})
+                        : displayTime(facts.starting_time)}
                     </span>
                     <span className="inline-flex items-center gap-2">
                       <Activity size={15} className="text-orange" />
-                      {facts.distance_km == null ? t('report.distanceUnknown') : `${facts.distance_km} km`}
+                      {runData?.hotspots
+                        ? t('report.walked', {km: (runData.hotspots.routeM / 1000).toFixed(1)})
+                        : facts.distance_km == null
+                          ? t('report.distanceUnknown')
+                          : `${facts.distance_km} km`}
                     </span>
                   </div>
+                  {runData ? <AtAGlance summary={summary} data={runData} names={names} /> : null}
                 </div>
               </header>
 
@@ -1012,8 +1014,11 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                       icon={Wind}
                       tone="cyan"
                       label={t('report.sensorsUsed')}
-                      value={String(facts.air_quality.sensor_count)}
-                      note={facts.air_quality.sensor_names.join(' · ') || undefined}
+                      value={String(runData ? runData.sensors.length : facts.air_quality.sensor_count)}
+                      note={
+                        (runData ? runData.sensors.map((sensor) => sensor.name) : facts.air_quality.sensor_names).join(' · ') ||
+                        undefined
+                      }
                     />
                     <StatTile
                       icon={Database}
@@ -1031,11 +1036,15 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                   </div>
                   {facts.air_quality.sensors.length ? (
                     <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                      {facts.air_quality.sensors.map((sensor, index) => (
-                        <div
-                          key={sensor.session_id}
-                          className="rounded-2xl border border-navy/10 bg-navy/[0.02] p-4"
-                        >
+                      {(runData
+                        ? runData.sensors.map((sensor) => ({key: sensor.key, name: sensor.name, count: sensor.points.length}))
+                        : facts.air_quality.sensors.map((sensor) => ({
+                            key: String(sensor.session_id),
+                            name: sensor.name,
+                            count: sensor.readings_count,
+                          }))
+                      ).map((sensor, index) => (
+                        <div key={sensor.key} className="rounded-2xl border border-navy/10 bg-navy/[0.02] p-4">
                           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-orange">
                             {t('report.sensorNumber', {number: index + 1})}
                           </p>
@@ -1043,10 +1052,18 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                             {sensor.name}
                           </p>
                           <p className="mt-2 text-xs text-navy/50">
-                            {sensor.readings_count.toLocaleString()} {t('report.readings')}
+                            {sensor.count.toLocaleString()} {t('report.readings')}
                           </p>
                         </div>
                       ))}
+                    </div>
+                  ) : null}
+                  {checks.length ? (
+                    <div className="mt-5">
+                      <DataChecksBox
+                        title={t('report.checks.title', {count: checks.length})}
+                        checks={checks.map((check) => checkText(t, check))}
+                      />
                     </div>
                   ) : null}
                 </ReportSection>
@@ -1056,91 +1073,103 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                     <Metric
                       icon={Wind}
                       label={t('report.meanPm')}
-                      value={facts.air_quality.mean_pm2_5 == null ? '—' : `${facts.air_quality.mean_pm2_5} µg/m³`}
+                      value={
+                        summary
+                          ? `${fmt1(summary.mean)} µg/m³`
+                          : facts.air_quality.mean_pm2_5 == null
+                            ? '—'
+                            : `${facts.air_quality.mean_pm2_5} µg/m³`
+                      }
                       note={facts.air_quality.aqi_band ?? t('report.noAirData')}
                     />
+                    {summary ? (
+                      <Metric
+                        icon={Activity}
+                        label={t('report.medianPm')}
+                        value={`${fmt1(summary.median)} µg/m³`}
+                        note={t('report.medianNote')}
+                      />
+                    ) : (
+                      <Metric
+                        icon={Activity}
+                        label={t('report.lowPm')}
+                        value={facts.air_quality.min_pm2_5 == null ? '—' : `${facts.air_quality.min_pm2_5} µg/m³`}
+                      />
+                    )}
                     <Metric
                       icon={BarChart3}
                       label={t('report.peakPm')}
-                      value={facts.air_quality.max_pm2_5 == null ? '—' : `${facts.air_quality.max_pm2_5} µg/m³`}
-                      note={
-                        facts.air_quality.peak?.time
-                          ? new Date(facts.air_quality.peak.time).toLocaleTimeString(undefined, {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })
-                          : undefined
+                      value={
+                        peak
+                          ? `${Math.round(peak.pm)} µg/m³`
+                          : facts.air_quality.max_pm2_5 == null
+                            ? '—'
+                            : `${facts.air_quality.max_pm2_5} µg/m³`
                       }
-                    />
-                    <Metric
-                      icon={Activity}
-                      label={t('report.lowPm')}
-                      value={facts.air_quality.min_pm2_5 == null ? '—' : `${facts.air_quality.min_pm2_5} µg/m³`}
+                      note={peak ? t('report.peakNote', {time: clock(peak.t), sensor: peak.sensor}) : undefined}
                     />
                     <Metric
                       icon={Clock3}
                       label={t('report.monitoringTime')}
-                      value={formatDuration(facts.air_quality.duration_minutes)}
+                      value={
+                        span
+                          ? formatDuration(Math.round((span.end - span.start) / 60_000))
+                          : formatDuration(facts.air_quality.duration_minutes)
+                      }
+                      note={span ? `${clock(span.start)}–${clock(span.end)}` : undefined}
                     />
                   </div>
 
-                  <div className="space-y-5">
-                    {facts.air_quality.sensors.length ? (
-                      facts.air_quality.sensors.map((sensor, index) => (
-                        <section key={sensor.session_id} className="overflow-hidden rounded-2xl border border-navy/10">
-                          <div className="flex flex-col gap-4 border-b border-navy/10 bg-navy/[0.025] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-orange">
-                                {t('report.sensorNumber', {number: index + 1})}
-                              </p>
-                              <h3 className="mt-1 font-semibold text-navy">{sensor.name}</h3>
+                  {runData && summary ? <PlainWords summary={summary} data={runData} names={names} /> : null}
+
+                  {runData ? (
+                    <SensorCards data={runData} checks={checks} />
+                  ) : facts.air_quality.sensors.length ? (
+                    <div className="grid gap-4 lg:grid-cols-2">
+                      {facts.air_quality.sensors.map((sensor, index) => {
+                        const points = factsPoints(sensor.readings);
+                        return (
+                          <section key={sensor.session_id} className="overflow-hidden rounded-2xl border border-navy/10">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
+                              <h3 className="font-semibold text-navy">
+                                {t('report.sensorNumber', {number: index + 1})} · {sensor.name}
+                              </h3>
+                              <span className="text-xs text-navy/55">
+                                {sensor.mean_pm2_5 == null ? '—' : `${sensor.mean_pm2_5} µg/m³`} ·{' '}
+                                {sensor.readings_count.toLocaleString()} {t('report.readings')}
+                              </span>
                             </div>
-                            <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-                              <div>
-                                <dt className="text-navy/40">{t('report.mean')}</dt>
-                                <dd className="mt-0.5 font-semibold text-navy">
-                                  {sensor.mean_pm2_5 == null ? '—' : `${sensor.mean_pm2_5} µg/m³`}
-                                </dd>
-                              </div>
-                              <div>
-                                <dt className="text-navy/40">{t('report.peak')}</dt>
-                                <dd className="mt-0.5 font-semibold text-navy">
-                                  {sensor.max_pm2_5 == null ? '—' : `${sensor.max_pm2_5} µg/m³`}
-                                </dd>
-                              </div>
-                              <div>
-                                <dt className="text-navy/40">{t('report.readings')}</dt>
-                                <dd className="mt-0.5 font-semibold text-navy">
-                                  {sensor.readings_count.toLocaleString()}
-                                </dd>
-                              </div>
-                            </dl>
-                          </div>
-                          <div className="space-y-4 p-4 md:p-5">
                             <SensorTrackMap
-                              readings={sensor.readings}
+                              points={points}
                               label={t('report.sensorMapLabel', {name: sensor.name})}
                               emptyLabel={t('report.noMapPoints')}
+                              className="h-60"
                             />
-                            <SensorChart
-                              sensor={sensor}
-                              heatPoints={heatPoints}
-                              emptyLabel={t('report.noChartReadings')}
-                            />
-                          </div>
-                        </section>
-                      ))
-                    ) : (
-                      <p className="rounded-2xl bg-navy/[0.025] p-6 text-sm text-navy/50">
-                        {t('report.noAirData')}
-                      </p>
-                    )}
-                  </div>
+                            <div className="p-4">
+                              <SensorPmChart
+                                points={points}
+                                heat={[]}
+                                xMin={points[0]?.t ?? 0}
+                                xMax={points[points.length - 1]?.t ?? 1}
+                                windows={[]}
+                                label={t('report.sensorCards.chartLabel', {name: sensor.name})}
+                                emptyLabel={t('report.noChartReadings')}
+                              />
+                            </div>
+                          </section>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="rounded-2xl bg-navy/[0.025] p-6 text-sm text-navy/50">{t('report.noAirData')}</p>
+                  )}
                   <p className="mt-5 text-xs leading-5 text-navy/40">{t('report.indicativeNote')}</p>
                 </ReportSection>
 
+                {runData?.hotspots ? <HotspotsSection data={runData} names={names} /> : null}
+
                 {facts.heat?.has_data ? (
-                  <ReportSection icon={Thermometer} eyebrow="03b" title={t('report.heatTitle')}>
+                  <ReportSection icon={Thermometer} eyebrow="05" title={t('report.heatTitle')}>
                     <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-navy/70">
                       {t('report.heatTempTitle')}
                     </h3>
@@ -1206,9 +1235,13 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                       ))}
                     </div>
                   </ReportSection>
-                ) : null}
+                ) : (
+                  <ReportSection icon={Thermometer} eyebrow="05" title={t('report.heatTitle')}>
+                    <p className="rounded-2xl bg-navy/[0.035] px-5 py-4 text-sm leading-6 text-navy/70">{t('report.noHeat')}</p>
+                  </ReportSection>
+                )}
 
-                <ReportSection icon={Camera} eyebrow="04" title={t('report.observationsTitle')}>
+                <ReportSection icon={Camera} eyebrow="06" title={t('report.observationsTitle')}>
                   {editing ? (
                     <TextEditor
                       value={narrative.lived_experience}
@@ -1292,6 +1325,8 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                     </div>
                   </div>
 
+                  {runData ? <LinkedToAir data={runData} names={names} /> : null}
+
                   {facts.observations.snippets.length ? (
                     <blockquote className="mt-6 rounded-2xl bg-navy px-6 py-5 text-[15px] italic leading-7 text-white/85">
                       “{facts.observations.snippets[0]}”
@@ -1320,7 +1355,7 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                   ) : null}
                 </ReportSection>
 
-                <ReportSection icon={Lightbulb} eyebrow="05" title={t('report.summaryTitle')}>
+                <ReportSection icon={Lightbulb} eyebrow="07" title={t('report.summaryTitle')}>
                   <div className="grid gap-8 lg:grid-cols-2">
                     <div>
                       <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-navy/45">
@@ -1387,6 +1422,8 @@ export function ReportView({initialRunId = null}: {initialRunId?: number | null}
                     </div>
                   </div>
                 </section>
+
+                {runData && activeRun ? <AnalystsSection runId={activeRun.id} data={runData} names={names} /> : null}
               </div>
 
               <div className="mt-8 border-t border-navy/10 pt-8 text-center">

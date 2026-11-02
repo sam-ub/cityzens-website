@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {Check, Copy, Download, Loader2, Plus, Share2, X} from 'lucide-react';
+import {Check, Copy, Download, FileText, Loader2, Plus, Share2, X} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
 import {pm25Band, pm25Legend, PM25_BANDS} from '@/lib/aqi';
@@ -400,6 +400,15 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            {canReport && kind === 'run' ? (
+              <Link
+                href={{pathname: '/dashboard/report', query: {compare: runs.map((run) => run.id).join(',')}}}
+                className={BUTTON}
+              >
+                <FileText size={16} aria-hidden />
+                Report
+              </Link>
+            ) : null}
             <div className="relative">
               <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => setShareOpen((v) => !v)}>
                 <Share2 size={16} aria-hidden />

@@ -195,7 +195,7 @@ const OBSERVATIONS_HEADER = [
   'images_path',
 ];
 
-function spotteronImageUrl(path: string | null | undefined): string | null {
+export function spotteronImageUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
   return `${SPOTTERON_MEDIA_BASE}${path.replace(/^\/+/, '')}`;
