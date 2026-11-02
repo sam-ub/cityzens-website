@@ -145,14 +145,14 @@ export const MEDIA = {
 } as const;
 
 /**
- * NOT IMPLEMENTED — the router is mounted on the backend with this prefix
- * but declares zero routes. Every path below is a placeholder shape; calling
- * one today returns 404.
+ * The data portal's agent (run leaders and up). `chat` and `starter` are
+ * live; conversations aren't stored yet, so the last two return 404.
  */
 export const AI = {
   chat: '/ai/chat',
-  conversations: '/ai/conversations',
-  conversation: (id: string) => `/ai/conversations/${id}` as const,
+  starter: '/ai/starter',
+  conversations: '/ai/conversations', // UNIMPLEMENTED
+  conversation: (id: string) => `/ai/conversations/${id}` as const, // UNIMPLEMENTED
 } as const;
 
 /**
