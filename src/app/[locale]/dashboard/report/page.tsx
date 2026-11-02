@@ -8,13 +8,19 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{locale: string}>;
-  searchParams: Promise<{run?: string}>;
+  searchParams: Promise<{run?: string; compare?: string}>;
 }) {
   const locale = (await params).locale as Locale;
   const user = await getSession();
   if (!user || !can(user, 'generate-report')) redirect({href: '/dashboard', locale});
   // `?run=<id>` (the data portal's "View report") opens with that run picked.
-  const {run} = await searchParams;
+  // `?compare=1,2,3` (the compare page's "Report") opens a 2–4 run comparison.
+  const {run, compare} = await searchParams;
   const initialRunId = run && /^\d+$/.test(run) ? Number(run) : null;
-  return <ReportView initialRunId={initialRunId} />;
+  const initialCompareIds = (compare ?? '')
+    .split(',')
+    .filter((id) => /^\d+$/.test(id))
+    .map(Number)
+    .slice(0, 4);
+  return <ReportView initialRunId={initialRunId} initialCompareIds={initialCompareIds} />;
 }
