@@ -1,15 +1,20 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import 'leaflet/dist/leaflet.css';
-import 'leaflet.markercluster/dist/MarkerCluster.css';
-import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import './data-portal.css';
-import {initDataPortal, type DataPortalController} from './initPortal';
+import {initDataPortal, type DataPortalController, type PortalTarget} from './initPortal';
+import {HotspotsCard} from './HotspotsCard';
+import type {RunHotspots} from '@/lib/runs/hotspots';
+import {reversePlaceName} from '@/lib/maps/reverse-geocode';
 
 type DataPortalProps = {
-  /** Null until the filter bar's Submit button applies a run. */
-  runId: number | null;
+  /** The run or session on screen; null until the filter bar's Submit button applies one. */
+  target: PortalTarget | null;
+  /** Signed-in users with download rights also get the hotspot files. */
+  canDownload?: boolean;
+  /** Rank of a hotspot to select once the run's hotspots are worked out. */
+  focusHotspot?: number | null;
 };
 
 type PortalStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -19,17 +24,29 @@ type PortalStatus = 'idle' | 'loading' | 'ready' | 'error';
  * map animates from its zoomed-out idle view into the selected run, which it
  * couldn't do if a new run remounted Leaflet from scratch.
  */
-export function DataPortal({runId}: DataPortalProps) {
+export function DataPortal({target, canDownload = false, focusHotspot = null}: DataPortalProps) {
+  // Effects key on this string: a new object for the same target mustn't reload it.
+  const targetKey = target ? `${target.kind}:${target.id}` : null;
   const rootRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<Promise<DataPortalController> | null>(null);
   const [status, setStatus] = useState<PortalStatus>('idle');
+  // Hotspot state is owned by the map/chart controller and mirrored here so
+  // the card, the KPI tile and the map switch can render it.
+  const [hotspots, setHotspots] = useState<RunHotspots | null>(null);
+  const [selectedHotspot, setSelectedHotspot] = useState<number | null>(null);
+  const [hotspotsVisible, setHotspotsVisible] = useState(false);
+  const [hotspotNames, setHotspotNames] = useState<Array<string | null>>([]);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
     const abort = new AbortController();
-    const portal = initDataPortal(root, abort.signal);
+    const portal = initDataPortal(root, abort.signal, {
+      onHotspots: setHotspots,
+      onHotspotSelect: setSelectedHotspot,
+      onHotspotsVisible: setHotspotsVisible,
+    });
     portalRef.current = portal;
 
     return () => {
@@ -44,21 +61,22 @@ export function DataPortal({runId}: DataPortalProps) {
     if (!portal) return;
 
     let cancelled = false;
-    setStatus(runId == null ? 'idle' : 'loading');
+    setStatus(targetKey == null ? 'idle' : 'loading');
 
     void (async () => {
       try {
         const controller = await portal;
         if (cancelled) return;
-        if (runId == null) {
+        if (targetKey == null) {
           controller.reset();
           return;
         }
-        await controller.loadRun(runId);
+        const [kind, id] = targetKey.split(':');
+        await controller.load({kind: kind as PortalTarget['kind'], id: Number(id)});
         if (!cancelled) setStatus('ready');
       } catch (error) {
         if (cancelled) return;
-        console.error('[data-portal] failed to load run', runId, error);
+        console.error('[data-portal] failed to load', targetKey, error);
         setStatus('error');
       }
     })();
@@ -66,7 +84,48 @@ export function DataPortal({runId}: DataPortalProps) {
     return () => {
       cancelled = true;
     };
-  }, [runId]);
+  }, [targetKey]);
+
+  // Street names for the hotspot pins, one at a time (Nominatim's rate limit).
+  useEffect(() => {
+    setHotspotNames([]);
+    if (!hotspots?.hotspots.length) return;
+    const abort = new AbortController();
+    const names: Array<string | null> = hotspots.hotspots.map(() => null);
+    void (async () => {
+      for (let i = 0; i < hotspots.hotspots.length && i < 20; i++) {
+        const [lat, lon] = hotspots.hotspots[i].pin;
+        const name = await reversePlaceName(lat, lon, abort.signal);
+        if (abort.signal.aborted) return;
+        names[i] = name;
+        setHotspotNames([...names]);
+        void portalRef.current?.then((controller) => controller.setHotspotNames([...names]));
+      }
+    })();
+    return () => abort.abort();
+  }, [hotspots]);
+
+  // Arriving from the compare page (or a link) on a particular hotspot.
+  const focusedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (focusHotspot == null || !hotspots?.hotspots.length) return;
+    const index = Math.min(Math.max(focusHotspot, 1), hotspots.hotspots.length) - 1;
+    const key = `${targetKey}:${focusHotspot}:${hotspots.routeM}`;
+    if (focusedRef.current === key) return;
+    focusedRef.current = key;
+    void portalRef.current?.then((controller) => controller.selectHotspot(index, {zoom: true}));
+  }, [focusHotspot, hotspots, targetKey]);
+
+  const selectHotspot = useCallback((index: number | null) => {
+    void portalRef.current?.then((controller) => controller.selectHotspot(index, {zoom: index != null}));
+  }, []);
+
+  const toggleHotspots = useCallback(() => {
+    void portalRef.current?.then((controller) => controller.setHotspotsVisible(!hotspotsVisible));
+  }, [hotspotsVisible]);
+
+  const hotspotCount = hotspots?.hotspots.length ?? 0;
+  const showHotspots = status === 'ready' && hotspots != null;
 
   return (
     <div
@@ -135,6 +194,17 @@ export function DataPortal({runId}: DataPortalProps) {
             <span className="k-short">max Δ</span>
           </div>
         </div>
+        <div className={`panel kpi kpi-hotspots${showHotspots && hotspotCount ? ' has-hotspots' : ''}`}>
+          <div className="k-label">Hotspots</div>
+          <div className="k-value">{showHotspots ? hotspotCount : '—'}</div>
+          <div className="k-sub">
+            {!showHotspots
+              ? 'places that stood out'
+              : hotspotCount
+                ? `worst ${hotspots?.hotspots[0]?.ratio.toFixed(1)}× typical`
+                : 'none stood out'}
+          </div>
+        </div>
 
         <section className="panel map-panel">
           <div className="p-head">
@@ -163,8 +233,23 @@ export function DataPortal({runId}: DataPortalProps) {
               <div className="mf-body" id="mapFilterBody" />
             </div>
             <div className="sensor-legend" id="sensorLegend" hidden>
-              <div className="sl-head" id="sensorLegendTitle">
-                AirBeam sensors
+              <div className="sl-pick">
+                <span className="sl-pick-label" id="sensorLegendTitle">
+                  AirBeam sensors
+                </span>
+                <button
+                  type="button"
+                  className="sl-pick-btn"
+                  id="sensorPickToggle"
+                  aria-expanded="false"
+                  aria-controls="sensorLegendBody"
+                >
+                  <span className="sl-pick-current" id="sensorPickCurrent" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+                <div className="sl-body" id="sensorLegendBody" hidden />
               </div>
               <div className="sl-color" id="sensorColorMode">
                 <span className="sl-color-label">Colour route by</span>
@@ -180,13 +265,49 @@ export function DataPortal({runId}: DataPortalProps) {
                   </button>
                 </div>
               </div>
-              <div className="sl-body" id="sensorLegendBody" />
-              <div className="sl-note">One sensor shown at a time</div>
+              {showHotspots ? (
+                <div className="sl-hotspots">
+                  <div className="sl-hs-row">
+                    <span className="sl-hs-title">
+                      Hotspots <span>· {hotspotCount ? `${hotspotCount} found` : 'none found'}</span>
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      className="sl-switch"
+                      aria-checked={hotspotsVisible && hotspotCount > 0}
+                      aria-label="Show hotspots on the map and chart"
+                      disabled={!hotspotCount}
+                      onClick={toggleHotspots}
+                    >
+                      <span />
+                    </button>
+                  </div>
+                  {hotspotsVisible && hotspotCount ? (
+                    <div className="sl-hs-legend">
+                      <span><i className="sl-hs-swatch" />Confirmed · most sensors agree</span>
+                      <span><i className="sl-hs-swatch is-dashed" />One sensor only</span>
+                      <span><i className="sl-hs-swatch is-rest" />Rest of the route</span>
+                      <span className="sl-hs-note">Line colour = average PM2.5 in the hotspot</span>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
 
         <aside className="panel insight">
+          {showHotspots && hotspots ? (
+            <HotspotsCard
+              result={hotspots}
+              selected={selectedHotspot}
+              names={hotspotNames}
+              fileStem={target ? `${target.kind}-${target.id}` : 'portal'}
+              canDownload={canDownload}
+              onSelect={selectHotspot}
+            />
+          ) : null}
           <div className="heat-cards" id="heatCards" hidden>
             <div className="p-head">
               <h2>Temperature</h2>

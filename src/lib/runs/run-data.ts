@@ -1,13 +1,15 @@
 /**
- * Complete readings and observations for one run.
+ * Complete readings and observations for one run (or readings for one
+ * AirCasting session).
  *
  * `GET /runs/{id}/readings` and `/observations` page at most 10,000 rows per
  * call. The data portal map and the CSV download both want every row, so
  * these helpers walk the pages and merge them. Readings are ordered by time
  * then session on the backend, which keeps the pages stable while walking.
  */
-import {apiFetch, RUNS} from '@/lib/api';
+import {AIRCAST_SESSIONS, apiFetch, RUNS} from '@/lib/api';
 import type {
+  AircastSessionReadingsOut,
   HeatReadingsOut,
   ObservationOut,
   ReadingOut,
@@ -22,14 +24,29 @@ const SPOTTERON_MEDIA_BASE = 'https://dl.spotteron.com/m/s/';
 
 type FetchOptions = {signal?: AbortSignal};
 
+/** What run and single-session readings pages have in common. */
+type ReadingPages = Omit<RunReadingsOut, 'run_id'>;
+
 export async function fetchAllRunReadings(
   runId: number,
   {signal}: FetchOptions = {},
 ): Promise<RunReadingsOut> {
-  const first = await apiFetch<RunReadingsOut>(
-    `${RUNS.readings(runId)}?limit=${RUN_DATA_PAGE_SIZE}&offset=0`,
-    {signal},
-  );
+  return fetchAllReadingPages<RunReadingsOut>(RUNS.readings(runId), {signal});
+}
+
+/** Every reading of one AirCasting session, in the run readings shape. */
+export async function fetchAllSessionReadings(
+  sessionId: number,
+  {signal}: FetchOptions = {},
+): Promise<AircastSessionReadingsOut> {
+  return fetchAllReadingPages<AircastSessionReadingsOut>(AIRCAST_SESSIONS.readings(sessionId), {signal});
+}
+
+async function fetchAllReadingPages<T extends ReadingPages>(
+  path: string,
+  {signal}: FetchOptions,
+): Promise<T> {
+  const first = await apiFetch<T>(`${path}?limit=${RUN_DATA_PAGE_SIZE}&offset=0`, {signal});
   const bySession = new Map<number, SessionReadingsOut>();
   for (const session of first.sessions) {
     bySession.set(session.id, {...session, readings: [...session.readings]});
@@ -37,10 +54,7 @@ export async function fetchAllRunReadings(
 
   let fetched = first.readings_returned;
   while (fetched < first.readings_total) {
-    const page = await apiFetch<RunReadingsOut>(
-      `${RUNS.readings(runId)}?limit=${RUN_DATA_PAGE_SIZE}&offset=${fetched}`,
-      {signal},
-    );
+    const page = await apiFetch<T>(`${path}?limit=${RUN_DATA_PAGE_SIZE}&offset=${fetched}`, {signal});
     if (!page.readings_returned) break;
     for (const session of page.sessions) {
       if (!session.readings.length) continue;
@@ -130,7 +144,8 @@ const READINGS_HEADER = [
   'pm2_5_airquality',
 ];
 
-export function readingsToCsv(payload: RunReadingsOut): string {
+/** Run readings, or one session's (run_id is null for a personal recording). */
+export function readingsToCsv(payload: Pick<RunReadingsOut, 'sessions'> & {run_id: number | null}): string {
   const rows: CsvCell[][] = [];
   for (const session of payload.sessions) {
     const readings = [...session.readings].sort((a, b) => a.time.localeCompare(b.time));
@@ -142,7 +157,7 @@ export function readingsToCsv(payload: RunReadingsOut): string {
 }
 
 function readingRow(
-  runId: number,
+  runId: number | null,
   session: SessionReadingsOut,
   reading: ReadingOut,
 ): CsvCell[] {

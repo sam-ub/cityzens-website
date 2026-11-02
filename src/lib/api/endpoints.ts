@@ -104,6 +104,17 @@ export const PROJECTS = {
   byId: (projectId: number) => `/projects/${projectId}` as const,
 } as const;
 
+/**
+ * Public AirCasting sessions outside the run model (contributed personal
+ * recordings as well as run sessions), behind the data portal's "All sensor
+ * data" tab. Contract: docs/portal-sessions-endpoint.md.
+ */
+export const AIRCAST_SESSIONS = {
+  list: '/aircast-sessions',
+  cities: '/aircast-sessions/cities',
+  readings: (sessionId: number) => `/aircast-sessions/${sessionId}/readings` as const,
+} as const;
+
 export const PARTNERS = {
   list: '/partners',
   byId: (partnerId: number) => `/partners/${partnerId}` as const,
@@ -162,6 +173,7 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/training',
   '/runs',
   '/projects',
+  '/aircast-sessions',
   '/partners',
   '/comms',
   '/media',
