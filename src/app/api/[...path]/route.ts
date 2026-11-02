@@ -1,7 +1,7 @@
 import {cookies} from 'next/headers';
 import {NextRequest} from 'next/server';
 import {BRIEF_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, REFRESH_TOKEN_COOKIE, resolveApiBase} from '@/lib/api/config';
-import {MEDIA, PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
+import {AI, MEDIA, PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
 import {ApiError} from '@/lib/api/errors';
 import {clearSession, getAccessToken, refreshTokenPair, storeRefreshedTokens} from '@/lib/auth';
 
@@ -85,10 +85,12 @@ async function handler(
   // typings and is fragile with retries / next dev's request wrapping.
   // Revisit only when a streaming upload (e.g. /media) needs it.
   const body = hasBody ? await request.arrayBuffer() : undefined;
-  // Gemini brief generation, PPTX export and multipart image uploads all
-  // routinely outlast the default timeout.
+  // Gemini brief generation, PPTX export, multipart image uploads and a data
+  // agent turn (several model calls and queries) all routinely outlast the
+  // default timeout.
   const slowUpstream =
     /\/brief\/(draft|export)$/.test(upstreamPath) ||
+    upstreamPath === AI.chat ||
     upstreamPath === MEDIA.uploadProjectImage ||
     upstreamPath === MEDIA.profileImages ||
     upstreamPath === MEDIA.deviceReportImages ||

@@ -9,6 +9,7 @@ import {
   MapPin,
   PanelLeftClose,
   PanelLeftOpen,
+  Sparkles,
 } from 'lucide-react';
 import {Link, useRouter} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
@@ -38,8 +39,10 @@ import {
   type PortalCatalogue,
   type PortalRunOption,
 } from '@/data/portal-runs';
+import type {AgentCard} from '@/lib/ai/data-agent';
 import {DataPortal} from './DataPortal';
 import {CompareView} from './CompareView';
+import {PortalAgent, useAgentChat} from './PortalAgent';
 import {PortalOverview, type OverviewItem} from './PortalOverview';
 import {RunHeader, type DownloadKind} from './RunHeader';
 import {
@@ -58,7 +61,7 @@ type CatalogueState =
   | {status: 'error'; message: string}
   | {status: 'ready'; catalogue: PortalCatalogue};
 
-type Mode = 'runs' | 'sessions';
+type Mode = 'runs' | 'sessions' | 'agent';
 
 /** Up to this many runs (or sessions) can be ticked for a comparison. */
 const MAX_SELECTED = 4;
@@ -325,6 +328,7 @@ export function DataPortalShell({
   initialCompareSessionIds = null,
   canDownload = false,
   canReport = false,
+  canUseAgent = false,
 }: {
   /** Run to open on load (from `/data?run=<id>`); ignored when it isn't in the catalogue. */
   initialRunId?: number | null;
@@ -343,6 +347,8 @@ export function DataPortalShell({
   canDownload?: boolean;
   /** Whether the visitor may open the Generate Report page (run leaders and staff). */
   canReport?: boolean;
+  /** Whether the visitor may use the data agent (run leaders and staff). */
+  canUseAgent?: boolean;
 }) {
   const router = useRouter();
   const [state, setState] = useState<CatalogueState>({status: 'loading'});
@@ -375,6 +381,9 @@ export function DataPortalShell({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(true);
   const [sessionQuery, setSessionQuery] = useState<SessionQuery>(() => defaultSessionQuery(''));
   const [selectedSessions, setSelectedSessions] = useState<number[]>([]);
+  const agentOn = canUseAgent && mode === 'agent';
+  // Kept here, not in the panel: the rail renders twice (desktop and mobile).
+  const agentChat = useAgentChat(agentOn);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -676,6 +685,48 @@ export function DataPortalShell({
     closeRun();
   }
 
+  /**
+   * Opens one of the agent's result cards in the usual views. Returns false
+   * when the portal can't show it (e.g. a run that isn't in the archive).
+   * The conversation stays open beside the result on desktop.
+   */
+  async function openAgentCard(card: AgentCard): Promise<boolean> {
+    if (card.kind === 'run' || card.kind === 'compare_runs') {
+      const options = card.ids
+        .map((id) => catalogue?.runs.find((run) => run.id === id))
+        .filter((option): option is PortalRunOption => Boolean(option));
+      if (card.kind === 'run') {
+        if (!options[0]) return false;
+        openRun(options[0]);
+      } else {
+        const ids = options.map((option) => option.id).slice(0, MAX_SELECTED);
+        if (ids.length < 2) return false;
+        clearViews();
+        setSelected(ids);
+        setCompareIds(ids);
+        showView();
+        setViewInUrl({compare: ids});
+      }
+    } else {
+      const found = await Promise.all(card.ids.map((id) => fetchPortalSession(id).catch(() => null)));
+      const portalSessions = found.filter((session): session is PortalSession => Boolean(session));
+      if (card.kind === 'session') {
+        if (!portalSessions[0]) return false;
+        openSession(portalSessions[0]);
+      } else {
+        const picked = portalSessions.slice(0, MAX_SELECTED);
+        if (picked.length < 2) return false;
+        clearViews();
+        setSelectedSessions(picked.map((session) => session.option.id));
+        setCompareSessions(picked);
+        showView();
+        setViewInUrl({compareSessions: picked.map((session) => session.option.id)});
+      }
+    }
+    setCollapsed(false);
+    return true;
+  }
+
   const viewOpen = Boolean(activeRun || activeSession || compareIds || compareSessions);
 
   const downloadSessionData = useCallback(async () => {
@@ -838,33 +889,58 @@ export function DataPortalShell({
     }
   }
 
+  // The two ways to filter share the toggle; the agent (asking instead of
+  // filtering) gets its own row, so neither is squeezed.
+  const filterModes: Array<{id: Mode; label: string}> = [
+    {id: 'runs', label: 'Organised runs'},
+    ...(PORTAL_SESSIONS_ENABLED ? [{id: 'sessions' as const, label: 'All sensor data'}] : []),
+  ];
+
   const filterFields = (
     <div className="space-y-4">
-      {PORTAL_SESSIONS_ENABLED ? (
-        <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label="What to explore">
-          {(
-            [
-              {id: 'runs', label: 'Organised runs'},
-              {id: 'sessions', label: 'All sensor data'},
-            ] as Array<{id: Mode; label: string}>
-          ).map((option) => (
+      {filterModes.length > 1 || canUseAgent ? (
+        <div className="space-y-2">
+          <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label="What to explore">
+            {filterModes.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={mode === option.id}
+                onClick={() => switchMode(option.id)}
+                className={cn(
+                  'h-9 flex-1 rounded-lg text-[13px] font-semibold text-navy/55 transition',
+                  mode === option.id && 'bg-white text-navy shadow-sm',
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          {canUseAgent ? (
             <button
-              key={option.id}
               type="button"
-              aria-pressed={mode === option.id}
-              onClick={() => switchMode(option.id)}
+              aria-pressed={agentOn}
+              onClick={() => switchMode('agent')}
               className={cn(
-                'h-9 flex-1 rounded-lg text-[13px] font-semibold text-navy/55 transition',
-                mode === option.id && 'bg-white text-navy shadow-sm',
+                'flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition',
+                agentOn
+                  ? 'border-orange/40 bg-orange-50'
+                  : 'border-navy/12 hover:border-orange/30 hover:bg-orange-50',
               )}
             >
-              {option.label}
+              <Sparkles size={16} className="shrink-0 text-orange" aria-hidden />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold text-navy">Ask the agent</span>
+                <span className="block text-[11px] text-navy/50">Not sure what you&apos;re looking for?</span>
+              </span>
             </button>
-          ))}
+          ) : null}
         </div>
       ) : null}
 
-      {mode === 'runs' || !PORTAL_SESSIONS_ENABLED ? (
+      {agentOn ? (
+        <PortalAgent chat={agentChat} onOpen={openAgentCard} />
+      ) : mode === 'runs' || !PORTAL_SESSIONS_ENABLED ? (
         <>
           <div className="grid grid-cols-[1.4fr_1fr] gap-2.5">
             <label className="block">
@@ -990,7 +1066,8 @@ export function DataPortalShell({
       <aside
         className={cn(
           'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-navy/10 bg-white py-5 transition-[width] duration-300 ease-out md:flex',
-          collapsed ? 'w-[76px]' : 'w-72'
+          // The conversation needs more room than the filters.
+          collapsed ? 'w-[76px]' : agentOn ? 'w-96' : 'w-72'
         )}
       >
         <div
@@ -1076,7 +1153,7 @@ export function DataPortalShell({
                 Data portal
               </p>
               <h1 className="mt-1 text-lg font-semibold tracking-tight text-navy">
-                Filter data
+                {agentOn ? 'Ask about the data' : 'Filter data'}
               </h1>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
