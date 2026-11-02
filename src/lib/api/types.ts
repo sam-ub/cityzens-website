@@ -402,6 +402,48 @@ export type ObservationOut = {
   observation_type_on_the_move: string | null;
 };
 
+/**
+ * One row of `GET /aircast-sessions` (see docs/portal-sessions-endpoint.md).
+ * Mirrors the `aircast_sessions` table.
+ */
+export type AircastSessionOut = {
+  id: number;
+  title: string | null;
+  start_time_local: string | null;
+  end_time_local: string | null;
+  city: string | null;
+  sensor_package_name: string | null;
+  measurements_count: number | null;
+  pm2_5_average_value: number | null;
+  /** A representative point for the session (e.g. its first located reading). */
+  latitude: number | null;
+  longitude: number | null;
+  /** Set when the session belongs to an organised run. */
+  run_id: number | null;
+};
+
+export type AircastSessionsOut = {
+  sessions: AircastSessionOut[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+/** `GET /aircast-sessions/cities`: cities with public sessions, busiest first. */
+export type SessionCityOut = {
+  /** Normalised key to send back as `city` ("addis ababa"). */
+  key: string;
+  label: string;
+  sessions: number;
+};
+
+/** `GET /aircast-sessions/{id}/readings`: same shape as RunReadingsOut, one session. */
+export type AircastSessionReadingsOut = Omit<RunReadingsOut, 'run_id'> & {
+  session_id: number;
+  /** Null for a personal recording. */
+  run_id: number | null;
+};
+
 export type RunObservationsOut = {
   run_id: number;
   observations: ObservationOut[];

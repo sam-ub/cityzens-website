@@ -6,11 +6,22 @@ import type {
   LayerGroup,
   Map as LeafletMap,
   Marker,
-  MarkerClusterGroup,
 } from 'leaflet';
 import type {HeatPointOut, ObservationOut, SessionReadingsOut} from '@/lib/api';
 import {addBasemap} from '@/lib/maps/basemap';
-import {fetchAllRunObservations, fetchAllRunReadings, fetchRunHeat} from '@/lib/runs/run-data';
+import {observationIconSvg} from '@/lib/observation-icons';
+import {
+  fetchAllRunObservations,
+  fetchAllRunReadings,
+  fetchAllSessionReadings,
+  fetchRunHeat,
+} from '@/lib/runs/run-data';
+import {
+  findRunHotspots,
+  type HotspotObservation,
+  type HotspotTrack,
+  type RunHotspots,
+} from '@/lib/runs/hotspots';
 
 type AqiBand = {
   min: number;
@@ -34,7 +45,7 @@ type Spot = {
 };
 
 type Session = {
-  pts: Array<{t: number; lat: number; lon: number; pm: number}>;
+  pts: Array<{t: number; lat: number; lon: number; pm: number; rh: number | null}>;
   track: Array<[number, number]>;
   dist: number;
   /** Points plotted: every reading with a usable position and PM2.5 value. */
@@ -58,11 +69,6 @@ type PortalDataset = ChartDataset<'line', Array<{x: number; y: number}>> & {
   metric: 'pm' | 'temp' | 'humidity';
 };
 
-type SpotMarkerOptions = {
-  spotType?: Spot['type'];
-  spotKey?: string;
-};
-
 type ChartScales = NonNullable<ChartConfiguration<'line'>['options']>['scales'];
 
 /** A sensor's chart series: x is epoch ms, y is PM2.5. */
@@ -83,15 +89,34 @@ type SensorView = {
 };
 
 /**
- * Drives the dashboard after the map/chart shell is built. `loadRun` is what
+ * What the dashboard shows: an organised run (every sensor, observations and
+ * heat) or a single AirCasting session (its readings only).
+ */
+export type PortalTarget = {kind: 'run' | 'session'; id: number};
+
+/**
+ * Drives the dashboard after the map/chart shell is built. `load` is what
  * the Submit button ultimately triggers — the portal renders empty and
  * zoomed out until then.
  */
 export type DataPortalController = {
-  loadRun: (runId: number) => Promise<void>;
+  load: (target: PortalTarget) => Promise<void>;
   /** Empty the dashboard and pull the map back out to the idle view. */
   reset: () => void;
   destroy: () => void;
+  /** Show or hide the hotspot view (map sections, pins, chart shading). */
+  setHotspotsVisible: (visible: boolean) => void;
+  /** Highlight one hotspot (index into the ranked list); zoom flies the map to it. */
+  selectHotspot: (index: number | null, options?: {zoom?: boolean}) => void;
+  /** Place names for the hotspots, by rank order, used in the map popup. */
+  setHotspotNames: (names: Array<string | null>) => void;
+};
+
+/** How the React shell hears about hotspot state the map and chart own. */
+export type DataPortalHooks = {
+  onHotspots?: (result: RunHotspots | null) => void;
+  onHotspotSelect?: (index: number | null) => void;
+  onHotspotsVisible?: (visible: boolean) => void;
 };
 
 const AQI_BANDS: AqiBand[] = [
@@ -109,7 +134,6 @@ const UNNTAGGED_LABEL = '(Untagged)';
 const GAUGE_TICKS = [0, 12, 35, 55, 150, 250, 300];
 const CHART_Y_MAX = 300;
 const SENSOR_COLORS = ['#E8593C', '#1F5C3F', '#3B6EA5', '#D69A2D', '#8E44AD', '#127475', '#B5651D'];
-const POPUP_GROUP_M = 80;
 /** Window used to line sensors up for the mean and spread figures. */
 const STATS_BUCKET_MS = 30_000;
 /** How far the tooltip will reach for another sensor's reading at that moment. */
@@ -313,6 +337,24 @@ function crossSensorStats(series: SensorSeries[]) {
 }
 
 /** Fades a sensor's line without hiding it, so the selected one reads first. */
+/** A hotspot's time window on the chart, at least 6px wide so short spots still show. */
+function hotspotBox(
+  x0: number,
+  x1: number,
+  area: {left: number; right: number}
+): {left: number; width: number} | null {
+  if (!Number.isFinite(x0) || !Number.isFinite(x1)) return null;
+  let left = Math.max(area.left, Math.min(x0, x1));
+  let right = Math.min(area.right, Math.max(x0, x1));
+  if (right < area.left || left > area.right) return null;
+  if (right - left < 6) {
+    const mid = (left + right) / 2;
+    left = Math.max(area.left, mid - 3);
+    right = Math.min(area.right, mid + 3);
+  }
+  return {left, width: right - left};
+}
+
 function withAlpha(hex: string, alpha: number) {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!match) return hex;
@@ -321,6 +363,11 @@ function withAlpha(hex: string, alpha: number) {
 }
 
 const NO_HEAT_COLOR = '#b7c0cc';
+/** Route dots while the hotspot view is on: the hotspots carry the colour. */
+const HOTSPOT_DIM_COLOR = '#a3aec0';
+const HOTSPOT_SELECTED = '#F3722E';
+/** Long runs can have dozens of hotspots; only the worst get a numbered pin and badge. */
+const HOTSPOT_PIN_LIMIT = 10;
 const TEMP_STOPS: Array<[number, number, number]> = [
   [37, 99, 235],
   [234, 179, 8],
@@ -432,10 +479,12 @@ function spotFromObservation(o: ObservationOut): Spot | null {
 }
 
 function sensorLabel(session: SessionReadingsOut): string {
-  const name = session.sensor_name?.trim() || session.sensor_package_name?.trim();
+  // The package name ("AirBeam3:0cb815a91e2c") ends in the device's MAC, which
+  // tells sensors apart; sensor_name is the same "AirBeam3-PM2.5" on every one.
+  const name = session.sensor_package_name?.trim() || session.sensor_name?.trim();
   if (!name) return String(session.id);
   const compact = name.replace(/[^0-9a-z]/gi, '');
-  return compact ? compact.slice(-4) : name;
+  return compact ? compact.slice(-4).toUpperCase() : name;
 }
 
 function sessionFromReadings(session: SessionReadingsOut): Session | null {
@@ -454,7 +503,8 @@ function sessionFromReadings(session: SessionReadingsOut): Session | null {
     ) {
       continue;
     }
-    pts.push({t, lat, lon, pm});
+    const rh = r.rh == null ? null : Number(r.rh);
+    pts.push({t, lat, lon, pm, rh: Number.isFinite(rh) ? rh : null});
   }
   if (pts.length < 2) return null;
 
@@ -534,16 +584,19 @@ function resetMapContainer(el: HTMLElement) {
 
 export async function initDataPortal(
   root: HTMLElement,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  hooks: DataPortalHooks = {}
 ): Promise<DataPortalController> {
   const noop: DataPortalController = {
-    loadRun: async () => {},
+    load: async () => {},
     reset: () => {},
     destroy: () => {},
+    setHotspotsVisible: () => {},
+    selectHotspot: () => {},
+    setHotspotNames: () => {},
   };
 
   const L = (await import('leaflet')).default;
-  await import('leaflet.markercluster');
   const {Chart} = await import('chart.js/auto');
 
   if (signal?.aborted) return noop;
@@ -631,12 +684,28 @@ export async function initDataPortal(
   // Object holder so TS tracks mutations from nested async loaders.
   const chartRef: {current: ChartType | null} = {current: null};
   let allSpots: Spot[] = [];
-  let spotClusterGroup: MarkerClusterGroup | null = null;
+  // Observations are never grouped: every one keeps its own icon at any zoom.
+  let spotLayer: LayerGroup | null = null;
   let activeCategories = new Set<string>();
   let sensorViews: SensorView[] = [];
   let activeSensor = 0;
   let routeColorMode: RouteColorMode = 'pm';
   let heatByPackage = new Map<string, HeatSample[]>();
+
+  // Hotspots sit in their own pane above the route dots. The pane ignores the
+  // pointer so the route's own tooltips still work; only the pins are clickable.
+  const hotspotPane = map.createPane('hotspots');
+  hotspotPane.style.zIndex = '450';
+  hotspotPane.style.pointerEvents = 'none';
+  const hotspotRenderer = L.canvas({pane: 'hotspots', padding: 0.5});
+  const hotspotLayer: LayerGroup = L.layerGroup();
+  let hotspots: RunHotspots | null = null;
+  // Off on load: the route shows plain PM2.5 until the switch (or a hotspot
+  // picked in the card or from a link) turns the hotspot view on.
+  let hotspotsOn = false;
+  let selectedHotspot: number | null = null;
+  let hotspotNames: Array<string | null> = [];
+  let hotspotPopup: ReturnType<typeof L.popup> | null = null;
 
   function ensureSensorMarker(at: LatLngExpression) {
     if (sensorMarker) return;
@@ -687,6 +756,156 @@ export async function initDataPortal(
 
   function hideSensorMarker() {
     if (sensorMarker) sensorMarker.setOpacity(0);
+  }
+
+  /** The hotspot view only applies to the PM2.5 colouring of the route. */
+  function hotspotViewShown() {
+    return hotspotsOn && Boolean(hotspots?.hotspots.length) && shownColorMode() === 'pm';
+  }
+
+  function hotspotPopupHtml(index: number) {
+    const h = hotspots?.hotspots[index];
+    if (!h || !hotspots) return '';
+    const name = hotspotNames[index] || `Hotspot ${h.rank}`;
+    const when = Number.isFinite(h.windowStart)
+      ? `${fmtHM(h.windowStart).slice(0, 5)}–${fmtHM(h.windowEnd).slice(0, 5)}`
+      : '';
+    const sensors = h.confirmed
+      ? `seen by ${h.seenBy.length} of ${h.passedBy.length} sensors`
+      : 'one sensor only';
+    return `<div class="hs-popup">
+      <span class="hs-pop-k">Hotspot ${h.rank} of ${hotspots.hotspots.length}</span>
+      <b>${escapeHtml(name)}</b>
+      <span><strong>${h.ratio.toFixed(1)}×</strong> the typical level around it · peak ${Math.round(h.peak)} µg/m³</span>
+      <span class="hs-pop-sub">${h.lengthM} m${when ? ` · ${when}` : ''} · ${sensors}</span>
+    </div>`;
+  }
+
+  function drawHotspots() {
+    hotspotLayer.clearLayers();
+    if (!hotspots || !hotspotViewShown()) {
+      map.removeLayer(hotspotLayer);
+      return;
+    }
+    // Lowest rank first so the worst hotspot is drawn on top.
+    const list = hotspots.hotspots.map((h, index) => ({h, index})).reverse();
+    const selected = list.find((item) => item.index === selectedHotspot);
+    const ordered = selected ? [...list.filter((item) => item !== selected), selected] : list;
+    ordered.forEach(({h, index}) => {
+      if (h.line.length < 2) return;
+      const isSelected = index === selectedHotspot;
+      const base = {renderer: hotspotRenderer, interactive: false, lineCap: 'round', lineJoin: 'round'} as const;
+      if (isSelected) {
+        L.polyline(h.line, {...base, color: '#011343', weight: 17, opacity: 0.9}).addTo(hotspotLayer);
+      }
+      L.polyline(h.line, {...base, color: '#ffffff', weight: 13, opacity: 1}).addTo(hotspotLayer);
+      L.polyline(h.line, {
+        ...base,
+        color: aqiCategory(h.mean).bar,
+        weight: 8,
+        opacity: 1,
+        // One sensor only: dashed, so it reads as weaker evidence.
+        dashArray: h.confirmed ? undefined : '10 9',
+        lineCap: h.confirmed ? 'round' : 'butt',
+      }).addTo(hotspotLayer);
+    });
+    ordered.forEach(({h, index}) => {
+      const isSelected = index === selectedHotspot;
+      if (index >= HOTSPOT_PIN_LIMIT && !isSelected) return;
+      const size = isSelected ? 32 : 26;
+      const marker = L.marker(h.pin, {
+        icon: L.divIcon({
+          className: 'hs-pin-icon',
+          html: `<span class="hs-pin${isSelected ? ' is-selected' : ''}">${h.rank}</span>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        }),
+        title: `Hotspot ${h.rank}`,
+        alt: `Hotspot ${h.rank}`,
+        keyboard: true,
+        riseOnHover: true,
+        zIndexOffset: isSelected ? 900 : 700,
+      });
+      marker.on('click', () => selectHotspot(index, {zoom: false, popup: true}));
+      marker.addTo(hotspotLayer);
+    });
+    if (!map.hasLayer(hotspotLayer)) hotspotLayer.addTo(map);
+  }
+
+  function refreshHotspotViews() {
+    drawHotspots();
+    applyRouteColors();
+    chartRef.current?.update('none');
+  }
+
+  function selectHotspot(
+    index: number | null,
+    options: {zoom?: boolean; popup?: boolean} = {}
+  ) {
+    const h = index == null ? null : hotspots?.hotspots[index];
+    selectedHotspot = h ? index : null;
+    if (h && !hotspotsOn) {
+      setHotspotsVisible(true);
+    } else {
+      drawHotspots();
+      chartRef.current?.update('none');
+    }
+    hooks.onHotspotSelect?.(selectedHotspot);
+    if (!h) {
+      map.closePopup();
+      return;
+    }
+    if (options.zoom && h.line.length) {
+      map.flyToBounds(L.latLngBounds(h.line).pad(0.8), {maxZoom: 16, duration: 0.8});
+    }
+    if (options.popup || options.zoom) {
+      hotspotPopup = L.popup({className: 'hs-popup-wrap', offset: [0, -14], autoPan: !options.zoom, closeButton: true})
+        .setLatLng(h.pin)
+        .setContent(hotspotPopupHtml(selectedHotspot!))
+        .openOn(map);
+    }
+  }
+
+  function setHotspotsVisible(visible: boolean) {
+    hotspotsOn = visible;
+    if (visible && routeColorMode !== 'pm') routeColorMode = 'pm';
+    if (!visible) map.closePopup();
+    syncColorModeButtons();
+    refreshHotspotViews();
+    hooks.onHotspotsVisible?.(hotspotsOn);
+  }
+
+  function computeHotspots() {
+    try {
+      const tracks: HotspotTrack[] = sensorViews.map((view) => ({
+        key: packageKey(view.session.packageName) || view.label,
+        label: view.label,
+        points: view.session.pts,
+      }));
+      const observations: HotspotObservation[] = allSpots.map((spot) => ({
+        t: parseTime(spot.time),
+        lat: spot.lat,
+        lon: spot.lon,
+        kind: spot.type,
+        tags:
+          spot.type === 'negative'
+            ? spot.negTags
+            : spot.type === 'positive'
+              ? spot.posTags
+              : spot.categories,
+      }));
+      hotspots = tracks.length ? findRunHotspots(tracks, observations) : null;
+    } catch (error) {
+      // Hotspots are an extra reading of the data; never let them break the run.
+      console.error('[data-portal] hotspot analysis failed', error);
+      hotspots = null;
+    }
+    hotspotNames = [];
+    selectedHotspot = hotspotsOn && hotspots?.hotspots.length ? 0 : null;
+    hooks.onHotspots?.(hotspots);
+    hooks.onHotspotSelect?.(selectedHotspot);
+    hooks.onHotspotsVisible?.(hotspotsOn);
+    refreshHotspotViews();
   }
 
   /**
@@ -754,11 +973,12 @@ export async function initDataPortal(
       hMax = Math.max(hMax, sample.humidity);
     });
 
+    const dim = hotspotViewShown();
     view.markers.forEach((marker, index) => {
       const pt = view.session.pts[index];
       const heat = heatAt(view.session.packageName, pt.t);
       const cat = aqiCategory(pt.pm);
-      let color = cat.bar;
+      let color = dim ? HOTSPOT_DIM_COLOR : cat.bar;
       if (mode === 'temp') {
         color = heat
           ? rampColor(unitInRange(heat.temperature, tMin, tMax), TEMP_STOPS)
@@ -772,7 +992,7 @@ export async function initDataPortal(
         color,
         fillColor: color,
         weight: 1,
-        fillOpacity: mode === 'pm' || heat ? 0.9 : 0.45,
+        fillOpacity: dim ? 0.5 : mode === 'pm' || heat ? 0.9 : 0.45,
       });
       const lines = [`${pt.pm.toFixed(1)} µg/m³ · ${cat.label}`];
       if (heat) {
@@ -804,18 +1024,44 @@ export async function initDataPortal(
         if (mode !== 'pm' && mode !== 'temp' && mode !== 'humidity') return;
         if (mode !== 'pm' && !activeSensorHasHeat()) return;
         routeColorMode = mode;
+        // Hotspots are a PM2.5 reading of the route; colouring it by heat
+        // means leaving the hotspot view.
+        if (mode !== 'pm' && hotspotsOn) {
+          setHotspotsVisible(false);
+          return;
+        }
         syncColorModeButtons();
         applyRouteColors();
       };
     });
   }
 
+  function sensorRowHtml(view: SensorView) {
+    return `
+        <span class="sl-dot" style="background:${view.color}"></span>
+        <span class="sl-name">${escapeHtml(view.label)}</span>
+        <span class="sl-count">${view.session.total.toLocaleString()}</span>`;
+  }
+
+  // The sensor list is a dropdown so a run with many AirBeams doesn't cover
+  // the map: only the sensor on show is listed until it's opened.
+  function setSensorListOpen(open: boolean) {
+    const body = $('sensorLegendBody');
+    const toggle = $('sensorPickToggle');
+    if (!body || !toggle) return;
+    const canOpen = open && sensorViews.length > 1;
+    body.hidden = !canOpen;
+    toggle.setAttribute('aria-expanded', String(canOpen));
+  }
+
   function renderSensorLegend() {
     const panel = $('sensorLegend');
     const title = $('sensorLegendTitle');
     const body = $('sensorLegendBody');
-    if (!panel || !title || !body) return;
+    const toggle = $<HTMLButtonElement>('sensorPickToggle');
+    if (!panel || !title || !body || !toggle) return;
 
+    setSensorListOpen(false);
     if (!sensorViews.length) {
       panel.hidden = true;
       body.innerHTML = '';
@@ -824,26 +1070,31 @@ export async function initDataPortal(
 
     panel.hidden = false;
     const count = sensorViews.length;
-    title.textContent = `${count} AirBeam sensor${count === 1 ? '' : 's'}`;
+    title.textContent = count === 1 ? 'AirBeam sensor' : `Showing 1 of ${count} AirBeam sensors`;
+    toggle.disabled = count === 1;
+    toggle.onclick = () => setSensorListOpen(body.hidden);
     body.innerHTML = sensorViews
       .map(
         (view, i) => `
-      <button type="button" class="sl-item" data-sensor="${i}" aria-pressed="false">
-        <span class="sl-dot" style="background:${view.color}"></span>
-        <span class="sl-name">${escapeHtml(view.label)}</span>
-        <span class="sl-count">${view.session.total.toLocaleString()}</span>
+      <button type="button" class="sl-item" data-sensor="${i}" aria-pressed="false">${sensorRowHtml(view)}
       </button>`
       )
       .join('');
 
     body.querySelectorAll<HTMLButtonElement>('.sl-item').forEach((button) => {
-      button.onclick = () => setActiveSensor(Number(button.dataset.sensor));
+      button.onclick = () => {
+        setActiveSensor(Number(button.dataset.sensor));
+        setSensorListOpen(false);
+      };
     });
   }
 
   function syncSensorLegendState() {
     const body = $('sensorLegendBody');
+    const current = $('sensorPickCurrent');
     if (!body) return;
+    const view = sensorViews[activeSensor];
+    if (current) current.innerHTML = view ? sensorRowHtml(view) : '';
     body.querySelectorAll<HTMLButtonElement>('.sl-item').forEach((button) => {
       const on = Number(button.dataset.sensor) === activeSensor;
       button.classList.toggle('active', on);
@@ -993,23 +1244,6 @@ export async function initDataPortal(
       .sort((a, b) => b.count - a.count);
   }
 
-  function pickDefaultPopupSpots(spots: Spot[]) {
-    const ranked = [...spots].sort((a, b) => {
-      const ai = a.image ? 1 : 0;
-      const bi = b.image ? 1 : 0;
-      if (bi !== ai) return bi - ai;
-      return String(b.time).localeCompare(String(a.time));
-    });
-    const chosen: Spot[] = [];
-    ranked.forEach((sp) => {
-      const near = chosen.some(
-        (c) => haversine([c.lat, c.lon], [sp.lat, sp.lon]) < POPUP_GROUP_M
-      );
-      if (!near) chosen.push(sp);
-    });
-    return chosen;
-  }
-
   function spotPopupHtml(sp: Spot) {
     const typeLabel =
       sp.type === 'negative'
@@ -1028,72 +1262,30 @@ export async function initDataPortal(
       </div>`;
   }
 
-  function makeClusterGroup() {
-    return L.markerClusterGroup({
-      maxClusterRadius: 50,
-      iconCreateFunction: (cluster) => {
-        let pos = 0;
-        let neg = 0;
-        cluster.getAllChildMarkers().forEach((m) => {
-          const spotType = (m.options as SpotMarkerOptions).spotType;
-          if (spotType === 'negative') neg++;
-          else if (spotType === 'positive') pos++;
-        });
-        const bg = neg > pos ? '#E8593C' : pos > neg ? '#1F5C3F' : '#6B6A5F';
-        const fg = neg > pos ? '#fff' : '#C6E24E';
-        const count = cluster.getChildCount();
-        const size = count > 9 ? 38 : 32;
-        return L.divIcon({
-          html: `<div class="cluster-marker" style="width:${size}px;height:${size}px;background:${bg};color:${fg};">${count}</div>`,
-          className: '',
-          iconSize: [size, size],
-        });
-      },
-    });
-  }
-
   function makeSpotMarker(sp: Spot) {
+    // Shape = the first tag's category, colour = positive / negative / neutral.
     const icon = L.divIcon({
-      className: '',
-      html: `<div class="feature-marker ${sp.type}"></div>`,
-      iconSize: [16, 16],
-      iconAnchor: [8, 8],
+      className: 'feature-marker',
+      html: observationIconSvg(sp.type, sp.type === 'negative' ? sp.negTags : sp.posTags, 20),
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+      popupAnchor: [0, -8],
     });
-    const marker = L.marker([sp.lat, sp.lon], {
-      icon,
-      spotType: sp.type,
-      spotKey: `${sp.lat.toFixed(6)},${sp.lon.toFixed(6)},${sp.time}`,
-    } as L.MarkerOptions & SpotMarkerOptions);
+    const marker = L.marker([sp.lat, sp.lon], {icon});
+    // Closed until the icon is clicked; opening one closes the last.
     marker.bindPopup(spotPopupHtml(sp), {
       className: 'spot-popup',
       closeButton: true,
       maxWidth: 220,
-      autoClose: false,
-      closeOnClick: false,
-      autoPan: false,
     });
     return marker;
   }
 
   function applyCategoryFilter() {
-    if (!spotClusterGroup) return;
+    if (!spotLayer) return;
     map.closePopup();
-    spotClusterGroup.clearLayers();
-    const visible = allSpots.filter(spotMatchesFilter);
-    const markers = visible.map((sp) => {
-      const m = makeSpotMarker(sp);
-      spotClusterGroup!.addLayer(m);
-      return m;
-    });
-    const openKeys = new Set(
-      pickDefaultPopupSpots(visible).map(
-        (sp) => `${sp.lat.toFixed(6)},${sp.lon.toFixed(6)},${sp.time}`
-      )
-    );
-    markers.forEach((m) => {
-      const key = (m.options as SpotMarkerOptions).spotKey;
-      if (key && openKeys.has(key)) m.openPopup();
-    });
+    spotLayer.clearLayers();
+    allSpots.filter(spotMatchesFilter).forEach((sp) => spotLayer!.addLayer(makeSpotMarker(sp)));
   }
 
   function setupMapFilter(categories: Array<{label: string; count: number}>) {
@@ -1214,9 +1406,8 @@ export async function initDataPortal(
 
   function renderSpots(spots: Spot[]) {
     allSpots = spots;
-    if (spotClusterGroup) map.removeLayer(spotClusterGroup);
-    spotClusterGroup = makeClusterGroup();
-    map.addLayer(spotClusterGroup);
+    if (spotLayer) map.removeLayer(spotLayer);
+    spotLayer = L.layerGroup().addTo(map);
 
     const categories = buildCategoryList(spots);
     setupMapFilter(categories);
@@ -1277,6 +1468,92 @@ export async function initDataPortal(
       ctx.restore();
     },
   };
+
+  /** Hotspot windows shaded behind the lines, numbered, with the typical and 1.5× lines. */
+  const hotspotPlugin: Plugin = {
+    id: 'runHotspots',
+    beforeDatasetsDraw(chart) {
+      if (!hotspots || !hotspotViewShown()) return;
+      const {ctx, chartArea, scales} = chart;
+      const x = scales.x;
+      if (!x) return;
+      ctx.save();
+      hotspots.hotspots.forEach((h, index) => {
+        const box = hotspotBox(x.getPixelForValue(h.windowStart), x.getPixelForValue(h.windowEnd), chartArea);
+        if (!box) return;
+        const selected = index === selectedHotspot;
+        ctx.fillStyle = selected ? 'rgba(243,114,46,0.16)' : 'rgba(1,19,67,0.07)';
+        ctx.fillRect(box.left, chartArea.top, box.width, chartArea.bottom - chartArea.top);
+        if (selected) {
+          ctx.strokeStyle = HOTSPOT_SELECTED;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(box.left, chartArea.top, box.width, chartArea.bottom - chartArea.top);
+        }
+      });
+      ctx.restore();
+    },
+    afterDatasetsDraw(chart) {
+      if (!hotspots || !hotspotViewShown()) return;
+      const {ctx, chartArea, scales} = chart;
+      const x = scales.x;
+      const y = scales.y;
+      if (!x || !y) return;
+      ctx.save();
+      const line = (value: number, color: string) => {
+        if (value > y.max) return;
+        const py = y.getPixelForValue(value);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(chartArea.left, py);
+        ctx.lineTo(chartArea.right, py);
+        ctx.stroke();
+      };
+      line(hotspots.typical, 'rgba(1,19,67,0.7)');
+      line(hotspots.typical * 1.5, HOTSPOT_SELECTED);
+      ctx.setLineDash([]);
+
+      // Numbered badges along the top; nudge down when two would overlap.
+      const placed: Array<{x: number; y: number}> = [];
+      hotspots.hotspots.forEach((h, index) => {
+        if (index >= HOTSPOT_PIN_LIMIT && index !== selectedHotspot) return;
+        const box = hotspotBox(x.getPixelForValue(h.windowStart), x.getPixelForValue(h.windowEnd), chartArea);
+        if (!box) return;
+        const cx = box.left + box.width / 2;
+        let cy = chartArea.top + 11;
+        while (placed.some((p) => Math.abs(p.x - cx) < 20 && Math.abs(p.y - cy) < 18)) cy += 18;
+        placed.push({x: cx, y: cy});
+        const selected = index === selectedHotspot;
+        ctx.beginPath();
+        ctx.arc(cx, cy, selected ? 10 : 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = selected ? HOTSPOT_SELECTED : '#011343';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${selected ? 11 : 10}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(h.rank), cx, cy + 0.5);
+      });
+      ctx.restore();
+    },
+  };
+
+  /** The hotspot under a click on the chart, if any. */
+  function hotspotAtPixel(chart: ChartType, px: number) {
+    if (!hotspots || !hotspotViewShown()) return null;
+    const x = chart.scales.x;
+    if (!x) return null;
+    for (let index = 0; index < hotspots.hotspots.length; index++) {
+      const h = hotspots.hotspots[index];
+      const box = hotspotBox(x.getPixelForValue(h.windowStart), x.getPixelForValue(h.windowEnd), chart.chartArea);
+      if (box && px >= box.left - 2 && px <= box.left + box.width + 2) return index;
+    }
+    return null;
+  }
 
   function categoryMix(values: number[]) {
     if (!values.length) return '—';
@@ -1371,7 +1648,7 @@ export async function initDataPortal(
     const config: ChartConfiguration = {
       type: 'line',
       data: {datasets},
-      plugins: [aqiBandsPlugin],
+      plugins: [aqiBandsPlugin, hotspotPlugin],
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -1450,6 +1727,12 @@ export async function initDataPortal(
           xTitle,
           Math.max(CHART_Y_MAX, Math.ceil(peak / 50) * 50)
         ),
+        onClick: (event) => {
+          const chart = chartRef.current;
+          if (!chart || event.x == null) return;
+          const index = hotspotAtPixel(chart, event.x);
+          if (index != null) selectHotspot(index, {zoom: true});
+        },
         onHover: (_event, elements) => {
           const hit = elements?.[0];
           const dataset = chartRef.current?.data.datasets[hit?.datasetIndex ?? -1] as
@@ -1551,15 +1834,24 @@ export async function initDataPortal(
   /** Back to the idle shell so a second run never inherits the first one's numbers. */
   function resetDashboard() {
     runLayers.clearLayers();
+    hotspotLayer.clearLayers();
+    map.removeLayer(hotspotLayer);
+    hotspots = null;
+    hotspotsOn = false;
+    selectedHotspot = null;
+    hotspotNames = [];
+    hooks.onHotspots?.(null);
+    hooks.onHotspotSelect?.(null);
+    hooks.onHotspotsVisible?.(false);
     const heatCards = $('heatCards');
     if (heatCards) heatCards.hidden = true;
     sensorMarker = null;
     chartSeries = [];
     heatByPackage = new Map();
     routeColorMode = 'pm';
-    if (spotClusterGroup) {
-      map.removeLayer(spotClusterGroup);
-      spotClusterGroup = null;
+    if (spotLayer) {
+      map.removeLayer(spotLayer);
+      spotLayer = null;
     }
     allSpots = [];
     activeCategories = new Set();
@@ -1628,13 +1920,16 @@ export async function initDataPortal(
     renderEmptyChart();
   }
 
-  async function loadAirQuality(runId: number): Promise<Array<[number, number]>> {
+  async function loadAirQuality(target: PortalTarget): Promise<Array<[number, number]>> {
     let stage = 'startup';
     try {
       stage = 'fetch air quality readings';
       // Every reading from every AirBeam, paged to completion — the chart,
       // route and KPIs are computed from the full record, not a sample.
-      const payload = await fetchAllRunReadings(runId, {signal});
+      const payload =
+        target.kind === 'run'
+          ? await fetchAllRunReadings(target.id, {signal})
+          : await fetchAllSessionReadings(target.id, {signal});
       if (signal?.aborted || mapRemoved) return [];
 
       stage = 'parse sensor sessions';
@@ -1645,7 +1940,7 @@ export async function initDataPortal(
         showEmptyPanel(
           root,
           'chartWrap',
-          'No air quality readings are linked to this run yet.'
+          `No air quality readings are linked to this ${target.kind} yet.`
         );
         return [];
       }
@@ -1759,25 +2054,51 @@ export async function initDataPortal(
     }
   }
 
-  async function loadRun(runId: number) {
+  /** A single session has no Cityzens app observations: they belong to runs. */
+  function showNoObservations(): Array<[number, number]> {
+    showEmptyPanel(root, 'issueBars', 'Cityzens app observations are only linked to organised runs.');
+    const kObs = $('kObs');
+    const kObsSub = $('kObsSub');
+    if (kObs) kObs.textContent = '—';
+    if (kObsSub) kObsSub.textContent = 'single session';
+    return [];
+  }
+
+  async function load(target: PortalTarget) {
     if (signal?.aborted || mapRemoved) return;
     resetDashboard();
 
+    // Observations and heat are logged per run; a lone session has readings only.
+    const isRun = target.kind === 'run';
     const [routeBounds, spotBounds] = await Promise.all([
-      loadAirQuality(runId),
-      loadObservations(runId),
-      loadHeat(runId),
+      loadAirQuality(target),
+      isRun ? loadObservations(target.id) : showNoObservations(),
+      isRun ? loadHeat(target.id) : undefined,
     ]);
     if (signal?.aborted || mapRemoved) return;
+
+    // Needs both the readings and the observations, so it runs once both land.
+    computeHotspots();
 
     // Frame the sensor route alone. Observations can be logged well off the
     // route, and including them zooms out far enough to lose the run itself.
     // Fall back to the observations only when there is no route to frame.
     const bounds = routeBounds.length ? routeBounds : spotBounds;
     if (!bounds.length) return;
+    // Measure now: the run header and the collapsing filter rail change the
+    // map's size while the data loads.
+    map.invalidateSize();
+    // Keep the route clear of the sensor panel (top right) and the category
+    // filter (top left), unless the map is too narrow to spare the room.
+    const mapWidth = map.getSize().x;
+    const legend = $('sensorLegend');
+    const legendWidth = legend && !legend.hidden ? legend.offsetWidth + 10 : 0;
+    const right = mapWidth - legendWidth > 320 ? legendWidth : 0;
     // The zoom-in from the idle continental view is the cue that a run loaded.
-    map.flyToBounds(L.latLngBounds(bounds).pad(0.25), {
+    map.flyToBounds(L.latLngBounds(bounds), {
       duration: RUN_FLY_SECONDS,
+      paddingTopLeft: [32, 56],
+      paddingBottomRight: [32 + right, 32],
     });
   }
 
@@ -1794,21 +2115,48 @@ export async function initDataPortal(
   };
   window.addEventListener('resize', onResize);
 
+  const onOutsidePointer = (event: PointerEvent) => {
+    const picker = root.querySelector('.sl-pick');
+    if (picker && !picker.contains(event.target as Node)) setSensorListOpen(false);
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') setSensorListOpen(false);
+  };
+  document.addEventListener('pointerdown', onOutsidePointer);
+  document.addEventListener('keydown', onKeyDown);
+
   // Leaflet needs a tick after layout to size correctly in Next.js.
   requestAnimationFrame(() => {
     if (!mapRemoved) map.invalidateSize();
   });
 
   return {
-    loadRun,
+    load,
     reset: () => {
       if (signal?.aborted || mapRemoved) return;
       resetDashboard();
       map.flyTo(IDLE_VIEW.center, IDLE_VIEW.zoom, {duration: RUN_FLY_SECONDS});
     },
+    setHotspotsVisible: (visible) => {
+      if (signal?.aborted || mapRemoved) return;
+      setHotspotsVisible(visible);
+    },
+    selectHotspot: (index, options) => {
+      if (signal?.aborted || mapRemoved) return;
+      selectHotspot(index, {zoom: options?.zoom, popup: options?.zoom});
+    },
+    setHotspotNames: (names) => {
+      hotspotNames = names;
+      // Names arrive one by one; refresh an open popup when its name lands.
+      if (hotspotPopup?.isOpen() && selectedHotspot != null) {
+        hotspotPopup.setContent(hotspotPopupHtml(selectedHotspot));
+      }
+    },
     destroy: () => {
       signal?.removeEventListener('abort', onAbort);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('pointerdown', onOutsidePointer);
+      document.removeEventListener('keydown', onKeyDown);
       if (resizeTimer) clearTimeout(resizeTimer);
       chartRef.current?.destroy();
       chartRef.current = null;

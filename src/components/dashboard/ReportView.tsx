@@ -439,7 +439,7 @@ function TextEditor({
   );
 }
 
-export function ReportView() {
+export function ReportView({initialRunId = null}: {initialRunId?: number | null} = {}) {
   const t = useTranslations('Dashboard');
   const router = useRouter();
   const [state, setState] = useState<CatalogueState>({status: 'loading'});
@@ -469,6 +469,16 @@ export function ReportView() {
         if (abort.signal.aborted) return;
         const catalogue = buildPortalCatalogue(runs);
         setState({status: 'ready', catalogue});
+        // Deep link from the data portal: pick the run, but leave generating
+        // the draft to the user (it calls the AI and takes a while).
+        const preselected =
+          initialRunId != null ? catalogue.runs.find((option) => option.id === initialRunId) : undefined;
+        if (preselected) {
+          setHubId(preselected.hubId);
+          setYear(preselected.year);
+          setRunId(String(preselected.id));
+          return;
+        }
         const firstHub = catalogue.hubs[0]?.id ?? '';
         setHubId(firstHub);
         setYear(firstHub ? firstYearWithRuns(catalogue, firstHub) : '');
@@ -481,7 +491,7 @@ export function ReportView() {
       }
     })();
     return () => abort.abort();
-  }, [t]);
+  }, [t, initialRunId]);
 
   const catalogue = state.status === 'ready' ? state.catalogue : null;
   const runOptions = useMemo(

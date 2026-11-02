@@ -26,6 +26,20 @@ export type PortalRunOption = {
   hubId: string;
   year: string;
   dateLabel: string;
+  /** Run name without the date (falls back to "Run <id>"). */
+  name: string;
+  /** ISO `YYYY-MM-DD`, or null when the run has no date. */
+  date: string | null;
+  slug: string;
+  city: string | null;
+  hubName: string | null;
+  startingTime: string | null;
+  startingAddress: string | null;
+  distanceKm: number | null;
+  participants: number | null;
+  projectId: number | null;
+  /** Sensor packages assigned to the run (some may never upload). */
+  assignedSensors: number;
 };
 
 export type PortalCatalogue = {
@@ -75,6 +89,17 @@ function toRunOption(run: RunOut): PortalRunOption {
     hubId: city ? hubKey(city) : UNASSIGNED_HUB,
     year: run.date?.slice(0, 4) || UNDATED_YEAR,
     dateLabel,
+    name: name || `Run ${run.id}`,
+    date: run.date ?? null,
+    slug: run.public_slug,
+    city: city || null,
+    hubName: run.hub_name?.trim() || null,
+    startingTime: run.starting_time ?? null,
+    startingAddress: run.starting_address?.trim() || null,
+    distanceKm: typeof run.run_distance === 'number' ? run.run_distance : null,
+    participants: typeof run.participant_count === 'number' ? run.participant_count : null,
+    projectId: run.project_id ?? null,
+    assignedSensors: run.sensor_package_names?.length ?? 0,
   };
 }
 
