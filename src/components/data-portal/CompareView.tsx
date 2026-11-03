@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {Check, Copy, Download, FileText, Loader2, Plus, Share2, X} from 'lucide-react';
+import {Check, ChevronDown, Copy, Download, FileText, Loader2, Plus, Share2, X} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
 import {pm25Band, pm25Legend, PM25_BANDS} from '@/lib/aqi';
@@ -31,7 +31,7 @@ import {
   readingsToCsv,
 } from '@/lib/runs/run-data';
 import type {PortalRunOption} from '@/data/portal-runs';
-import {findRepeatHotspots, type Hotspot, type HotspotRepeat} from '@/lib/runs/hotspots';
+import {findRepeatHotspots, HOTSPOT_SETTINGS, type Hotspot, type HotspotRepeat} from '@/lib/runs/hotspots';
 import {reversePlaceName} from '@/lib/maps/reverse-geocode';
 import {CompareMap, type ColoredPoint, type MapHotspot} from './CompareMap';
 
@@ -44,7 +44,6 @@ const RUN_COLORS = [
   {accent: '#F3722E', line: '#C2410C'},
   {accent: '#2EA35B', line: '#1E7A45'},
 ];
-const PM_AXIS_MAX = 60;
 const BIN_MS = 2 * 60_000;
 const CHART_W = 380;
 const CHART_H = 120;
@@ -289,11 +288,7 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
       .sort((a, b) => b.runCount - a.runCount || a.bestRank - b.bestRank);
   }, [repeats, names, ids]);
 
-  // Shared axes so every column reads the same way.
-  const xMax = useMemo(() => {
-    const longest = Math.max(30, ...ready.map(lastMinute));
-    return Math.ceil(longest / 10) * 10;
-  }, [ready]);
+  // One temperature colour scale for every map. Each chart sets its own axes.
   const tempRange = useMemo<[number, number]>(() => {
     let [lo, hi] = DEFAULT_TEMPERATURE_RANGE;
     for (const data of ready) {
@@ -306,7 +301,6 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
     }
     return [lo, hi];
   }, [ready]);
-  const yRange: [number, number] = metric === 'pm' ? [0, PM_AXIS_MAX] : metric === 'temp' ? tempRange : HUMIDITY_RANGE;
 
   const [shareUrl, setShareUrl] = useState('');
   useEffect(() => {
@@ -365,7 +359,7 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
-              Comparing {runs.length} {noun}s · same colour scale and chart axes in every column
+              Comparing {runs.length} {noun}s · same map colours · each chart on its own time and scale
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {runs.map((run, index) => (
@@ -571,8 +565,6 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
               metric={metric}
               chosen={chosen[run.id]}
               onChoose={(key) => setChosen((current) => ({...current, [run.id]: key}))}
-              xMax={xMax}
-              yRange={yRange}
               tempRange={tempRange}
               canReport={canReport && kind === 'run'}
               onOpen={(rank) => onOpenRun(run, rank)}
@@ -631,8 +623,6 @@ function CompareColumn({
   metric,
   chosen,
   onChoose,
-  xMax,
-  yRange,
   tempRange,
   canReport,
   onOpen,
@@ -649,8 +639,6 @@ function CompareColumn({
   metric: CompareMetric;
   chosen: string | undefined;
   onChoose: (key: string) => void;
-  xMax: number;
-  yRange: [number, number];
   tempRange: [number, number];
   canReport: boolean;
   onOpen: (hotspotRank?: number) => void;
@@ -790,29 +778,36 @@ function CompareColumn({
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-navy/8 px-4 py-2.5">
-            <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
-              {data.sensors.length > 1 ? `${data.sensors.length} sensors · ${showHotspots ? 'chart shows' : 'map shows'}` : '1 sensor'}
-            </span>
-            {data.sensors.map((s) => {
-              const on = s.key === sensor?.key;
-              return (
-                <button
-                  key={s.key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => onChoose(s.key)}
-                  title={`${s.readings.toLocaleString('en-GB')} readings`}
-                  className={cn(
-                    'h-7 rounded-full border border-navy/12 px-2.5 text-xs font-semibold text-navy/60 transition hover:border-navy/30',
-                    on && 'border-navy bg-navy text-white hover:border-navy',
-                  )}
-                >
-                  {s.name}
-                </button>
-              );
-            })}
-          </div>
+          {sensor ? (
+            <div className="flex items-center gap-2.5 border-t border-navy/8 px-4 py-2.5">
+              <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">
+                {data.sensors.length > 1 ? `${data.sensors.length} sensors` : 'Sensor'}
+              </span>
+              {data.sensors.length > 1 ? (
+                <div className="relative min-w-0 flex-1">
+                  <select
+                    value={sensor.key}
+                    onChange={(event) => onChoose(event.target.value)}
+                    aria-label={`Sensor shown on the ${showHotspots ? 'chart' : 'map'}`}
+                    className="h-8 w-full cursor-pointer appearance-none truncate rounded-lg border border-navy/12 bg-white pl-2.5 pr-7 text-xs font-semibold text-navy outline-none transition hover:border-navy/30 focus:border-orange/40"
+                  >
+                    {data.sensors.map((s) => (
+                      <option key={s.key} value={s.key}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={14} aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-navy/45" />
+                </div>
+              ) : (
+                <span className="min-w-0 flex-1 truncate text-xs font-semibold text-navy">{sensor.name}</span>
+              )}
+              <span className="shrink-0 text-[11px] text-navy/45">
+                {sensor.readings.toLocaleString('en-GB')} readings
+                {hhmm(sensor.start) && hhmm(sensor.end) ? ` · ${hhmm(sensor.start)}–${hhmm(sensor.end)}` : ''}
+              </span>
+            </div>
+          ) : null}
 
           <CompareMap
             route={route}
@@ -821,12 +816,12 @@ function CompareColumn({
             hotspots={mapHotspots}
             label={`${run.name} map`}
           >
-            {sensor ? (
+            {/* The dropdown names the sensor; the map only needs a label when it
+                shows a different one (the hotspot route). */}
+            {sensor && showHotspots ? (
               <span className="pointer-events-none absolute left-2.5 top-2.5 z-[500] flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-navy shadow">
                 <span className="h-2.5 w-2.5 rounded-full" style={{background: color.accent}} />
-                {showHotspots
-                  ? `${routeSensor?.name ?? sensor.name} route · hotspots from ${hotspots?.sensors.length ?? data.sensors.length} sensor${(hotspots?.sensors.length ?? data.sensors.length) === 1 ? '' : 's'}`
-                  : `${sensor.name} · ${sensor.readings.toLocaleString('en-GB')} readings${hhmm(sensor.start) && hhmm(sensor.end) ? ` · ${hhmm(sensor.start)}–${hhmm(sensor.end)}` : ''}`}
+                {`${routeSensor?.name ?? sensor.name} route · hotspots from ${hotspots?.sensors.length ?? data.sensors.length} sensor${(hotspots?.sensors.length ?? data.sensors.length) === 1 ? '' : 's'}`}
               </span>
             ) : null}
             {!hasMetric ? (
@@ -849,8 +844,6 @@ function CompareColumn({
             data={data}
             sensor={sensor}
             metric={metric}
-            xMax={xMax}
-            yRange={yRange}
             lineColor={color.line}
             hotspots={showHotspots ? hotspots?.hotspots ?? [] : []}
             typical={showHotspots ? hotspots?.typical ?? null : null}
@@ -993,13 +986,42 @@ function kpisFor(data: CompareRunData, metric: CompareMetric): Kpi[] {
   ];
 }
 
+/** Wall-clock HH:MM (compare-data stores local times as if they were UTC). */
+const clockAt = (t: number) => new Date(t).toISOString().slice(11, 16);
+
+/**
+ * One run's own value scale: everything it plots fits, plus the reference
+ * line it draws (WHO for PM2.5, or 1.5× typical in the hotspot view).
+ */
+function chartRange(data: CompareRunData, metric: CompareMetric, typical: number | null): [number, number] {
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  if (data.t0 != null) {
+    for (const sensor of data.sensors) {
+      for (const [, v] of seriesFor(sensor, metric, data.t0)) {
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+    }
+  }
+  if (metric === 'pm') {
+    let top = Math.max(WHO_PM25_24H, Number.isFinite(max) ? max : 0);
+    if (typical != null) top = Math.max(top, typical * HOTSPOT_SETTINGS.ratio);
+    const step = top > 200 ? 50 : top > 100 ? 20 : top > 40 ? 10 : 5;
+    return [0, Math.ceil((top * 1.05) / step) * step];
+  }
+  if (!Number.isFinite(min)) return metric === 'temp' ? DEFAULT_TEMPERATURE_RANGE : HUMIDITY_RANGE;
+  const step = metric === 'temp' ? 2 : 10;
+  const lo = Math.floor(min / step) * step;
+  const hi = Math.max(Math.ceil(max / step) * step, lo + step);
+  return metric === 'hum' ? [Math.max(0, lo), Math.min(100, hi)] : [lo, hi];
+}
+
 function MiniChart({
   noun,
   data,
   sensor,
   metric,
-  xMax,
-  yRange,
   lineColor,
   hotspots = [],
   typical = null,
@@ -1008,14 +1030,14 @@ function MiniChart({
   data: CompareRunData;
   sensor: SensorTrack | null;
   metric: CompareMetric;
-  xMax: number;
-  yRange: [number, number];
   lineColor: string;
   /** Shaded behind the lines when the hotspot view is on. */
   hotspots?: Hotspot[];
   typical?: number | null;
 }) {
-  const [lo, hi] = yRange;
+  // Each run on its own axes: its own start to end, its own value range.
+  const [lo, hi] = useMemo(() => chartRange(data, metric, typical), [data, metric, typical]);
+  const xMax = Math.max(lastMinute(data), 2);
   const x = (minutes: number) => (minutes / xMax) * CHART_W;
   const y = (value: number) => CHART_H - ((Math.min(Math.max(value, lo), hi) - lo) / (hi - lo)) * CHART_H;
 
@@ -1045,7 +1067,7 @@ function MiniChart({
       : [{y: 0, h: CHART_H, fill: metric === 'temp' ? '#FFF7EC' : '#F1F6FC'}];
 
   const unit = metric === 'pm' ? 'µg/m³' : metric === 'temp' ? '°C' : '%';
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * xMax));
+  const ticks = data.t0 == null ? [] : [0, 0.25, 0.5, 0.75, 1].map((f) => clockAt(data.t0! + f * xMax * 60_000));
 
   // Hotspot windows in chart units, at least 6 wide so a short spot still shows.
   const windows =
@@ -1075,7 +1097,8 @@ function MiniChart({
           {METRIC_LABEL[metric]} along the route
         </span>
         <span className="text-[11px] text-navy/45">
-          {lo}–{hi} {unit} · minutes from start
+          {lo}–{hi} {unit}
+          {ticks.length ? ` · ${ticks[0]}–${ticks[ticks.length - 1]}` : ''}
         </span>
       </div>
       <div className="relative">
@@ -1123,6 +1146,16 @@ function MiniChart({
             />
           ))}
       </svg>
+      {/* The scale changes with the data, so the top and middle values are labelled. */}
+      {[hi, Math.round((lo + hi) / 2)].map((value) => (
+        <span
+          key={value}
+          className="pointer-events-none absolute left-1 rounded bg-white/75 px-0.5 text-[9.5px] font-semibold leading-none text-navy/55"
+          style={{top: y(value) + 2}}
+        >
+          {value}
+        </span>
+      ))}
       {badges.map((b) => (
         <span
           key={b.rank}
@@ -1135,7 +1168,7 @@ function MiniChart({
       </div>
       <div className="flex justify-between text-[10px] text-navy/45">
         {ticks.map((t, i) => (
-          <span key={i}>{i === ticks.length - 1 ? `${t} min` : t}</span>
+          <span key={i}>{t}</span>
         ))}
       </div>
       <span className="text-[11px] text-navy/50">

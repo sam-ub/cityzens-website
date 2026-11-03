@@ -81,7 +81,7 @@ function HotspotDetail({result, h}: {result: RunHotspots; h: Hotspot}) {
         <span>This hotspot</span>
         <span className="hs-bar-track"><span className="hs-bar" style={{width: `${(h.mean / scaleMax) * 100}%`, background: pm25Band(h.mean).color}} /></span>
         <b>{Math.round(h.mean)}</b>
-        <span>Peak (50 m)</span>
+        <span>Peak ({HOTSPOT_SETTINGS.pieceM} m)</span>
         <span className="hs-bar-track"><span className="hs-bar" style={{width: '100%', background: pm25Band(h.peak).color}} /></span>
         <b>{Math.round(h.peak)}</b>
       </div>
@@ -159,7 +159,7 @@ export function HotspotsCard({result, selected, names, fileStem, canDownload, on
 
       {howOpen ? (
         <ol className="hs-how">
-          <li>We cut the route into {HOTSPOT_SETTINGS.pieceM} m pieces and take each sensor&apos;s middle reading in every piece, so a long stop counts once.</li>
+          <li>We cut the route into {HOTSPOT_SETTINGS.pieceM} m pieces and take each sensor&apos;s average reading in every piece, so a long stop counts once.</li>
           <li>We compare each piece with the typical level along the route around it ({HOTSPOT_SETTINGS.localM / 1000} km either side). A hazy day doesn&apos;t make the whole route look bad, and a long route is judged area by area. The typical level along this route was {result.typical.toFixed(1)} µg/m³.</li>
           <li>A piece is a hotspot when it&apos;s at least {HOTSPOT_SETTINGS.ratio}× that level and above {HOTSPOT_SETTINGS.floor} µg/m³ (the top of Good). Unhealthy air that is still clearly above the route around it is always shown.</li>
           <li>Sensors vote. It&apos;s confirmed when most sensors that passed agree. One sensor alone is drawn dashed.</li>
