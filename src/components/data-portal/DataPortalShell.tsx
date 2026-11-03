@@ -930,7 +930,7 @@ export function DataPortalShell({
             >
               <Sparkles size={16} className="shrink-0 text-orange" aria-hidden />
               <span className="min-w-0">
-                <span className="block text-[13px] font-semibold text-navy">Ask the agent</span>
+                <span className="block text-[13px] font-semibold text-navy">Ask CityzensAI</span>
                 <span className="block text-[11px] text-navy/50">Not sure what you&apos;re looking for?</span>
               </span>
             </button>

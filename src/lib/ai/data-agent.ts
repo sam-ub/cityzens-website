@@ -7,7 +7,24 @@ import {AI, apiFetch, BRIEF_TIMEOUT_MS} from '@/lib/api';
 
 export type AgentRole = 'user' | 'assistant';
 
-export type AgentHistoryItem = {role: AgentRole; content: string};
+/**
+ * One row of a numbered list in a reply; its number is its position + 1.
+ * The backend has checked the id exists.
+ */
+export type AgentListItem = {
+  kind: 'run' | 'session';
+  id: number;
+  /** "16 Nov 2025 · November Lagos City Marathon Route Run 2025" */
+  label: string;
+  /** "106.5 µg/m³ (approximate) · 1 participant" */
+  detail: string | null;
+};
+
+/**
+ * An earlier turn. An assistant turn sends its numbered list back, so the
+ * agent knows what "compare 1 to 4" refers to.
+ */
+export type AgentHistoryItem = {role: AgentRole; content: string; items?: AgentListItem[]};
 
 export type AgentCardKind = 'run' | 'session' | 'compare_runs' | 'compare_sessions';
 
@@ -16,6 +33,8 @@ export type AgentCard = {kind: AgentCardKind; ids: number[]; label: string};
 
 export type AgentReply = {
   message: string;
+  /** Runs or sessions the reply lists, in order: shown numbered 1, 2, 3... */
+  items: AgentListItem[];
   cards: AgentCard[];
   /** Follow-ups, or the options to a question the agent asked. */
   suggestions: string[];

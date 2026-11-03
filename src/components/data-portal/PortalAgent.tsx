@@ -26,6 +26,7 @@ import {
   sendAgentMessage,
   type AgentCard,
   type AgentHistoryItem,
+  type AgentListItem,
   type AgentReply,
   type AgentStarter,
 } from '@/lib/ai/data-agent';
@@ -49,7 +50,7 @@ function toHistory(turns: AgentTurn[]): AgentHistoryItem[] {
   return turns.map((turn) =>
     turn.role === 'user'
       ? {role: 'user', content: turn.text}
-      : {role: 'assistant', content: turn.reply.message},
+      : {role: 'assistant', content: turn.reply.message, items: turn.reply.items},
   );
 }
 
@@ -95,7 +96,7 @@ export function useAgentChat(enabled: boolean): AgentChat {
           if (abort.signal.aborted) return;
           console.error('[data-portal] agent turn failed', err);
           failedText.current = text;
-          setError(isApiError(err) ? err.message : 'The agent could not answer. Try again.');
+          setError(isApiError(err) ? err.message : 'CityzensAI could not answer. Try again.');
         })
         .finally(() => {
           if (!abort.signal.aborted) setPending(false);
@@ -175,6 +176,178 @@ function ResultCard({card, onOpen}: {card: AgentCard; onOpen: (card: AgentCard) 
   );
 }
 
+/** The portal's compare views take 2 to 4 of one kind. */
+const MAX_COMPARE = 4;
+
+/**
+ * A reply's runs or sessions, numbered so the user can say "compare 1 to 4",
+ * or tick 2–4 of one kind and compare them here.
+ */
+function NumberedList({
+  items,
+  onOpen,
+}: {
+  items: AgentListItem[];
+  onOpen: (card: AgentCard) => Promise<boolean>;
+}) {
+  // Ticked rows, by position, in the order they appear in the list.
+  const [ticked, setTicked] = useState<number[]>([]);
+  const [comparing, setComparing] = useState<'idle' | 'opening' | 'unavailable'>('idle');
+  const tickedKind = ticked.length ? items[ticked[0]].kind : null;
+  const full = ticked.length >= MAX_COMPARE;
+
+  function toggle(index: number) {
+    setComparing('idle');
+    setTicked((current) =>
+      current.includes(index)
+        ? current.filter((value) => value !== index)
+        : current.length < MAX_COMPARE
+          ? [...current, index].sort((a, b) => a - b)
+          : current,
+    );
+  }
+
+  function compare() {
+    if (ticked.length < 2 || !tickedKind) return;
+    const numbers = ticked.map((index) => index + 1);
+    setComparing('opening');
+    void onOpen({
+      kind: tickedKind === 'run' ? 'compare_runs' : 'compare_sessions',
+      ids: ticked.map((index) => items[index].id),
+      label: `Compare ${numbers.join(', ')}`,
+    }).then((opened) => setComparing(opened ? 'idle' : 'unavailable'));
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-navy/12 bg-white">
+      <ol className="divide-y divide-navy/[0.06]">
+        {items.map((item, index) => {
+          const on = ticked.includes(index);
+          const blockedReason = on
+            ? null
+            : tickedKind && item.kind !== tickedKind
+              ? `Only ${tickedKind}s can be compared with ${tickedKind}s`
+              : full
+                ? `Up to ${MAX_COMPARE} at a time`
+                : null;
+          return (
+            <NumberedRow
+              key={`${item.kind}:${item.id}`}
+              number={index + 1}
+              item={item}
+              ticked={on}
+              blockedReason={blockedReason}
+              onToggle={() => toggle(index)}
+              onOpen={onOpen}
+            />
+          );
+        })}
+      </ol>
+      {items.length > 1 ? (
+        <div className="flex items-center justify-between gap-2 border-t border-navy/[0.08] bg-[#f8fafc] px-2.5 py-2">
+          <span className="min-w-0 text-[11px] text-navy/55">
+            {comparing === 'unavailable'
+              ? 'Those can’t be compared in the portal'
+              : ticked.length === 0
+                ? `Tick 2–${MAX_COMPARE} to compare`
+                : ticked.length === 1
+                  ? 'Tick one more to compare'
+                  : full
+                    ? `${ticked.length} ticked · up to ${MAX_COMPARE} at a time`
+                    : `${ticked.length} ticked`}
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            {ticked.length ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTicked([]);
+                  setComparing('idle');
+                }}
+                className="text-[11px] font-semibold text-navy/55 hover:text-orange"
+              >
+                Clear
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={compare}
+              disabled={ticked.length < 2 || comparing === 'opening'}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-orange px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-orange/90 disabled:cursor-not-allowed disabled:bg-navy/12 disabled:text-navy/40"
+            >
+              {comparing === 'opening' ? (
+                <Loader2 size={12} className="animate-spin" aria-hidden />
+              ) : (
+                <GitCompareArrows size={12} aria-hidden />
+              )}
+              Compare{ticked.length >= 2 ? ` ${ticked.length}` : ''}
+            </button>
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function NumberedRow({
+  number,
+  item,
+  ticked,
+  blockedReason,
+  onToggle,
+  onOpen,
+}: {
+  number: number;
+  item: AgentListItem;
+  ticked: boolean;
+  /** Why this row can't be ticked right now, or null when it can. */
+  blockedReason: string | null;
+  onToggle: () => void;
+  onOpen: (card: AgentCard) => Promise<boolean>;
+}) {
+  const [state, setState] = useState<'idle' | 'opening' | 'unavailable'>('idle');
+  return (
+    <li className={cn('flex items-center gap-2.5 px-2.5 py-2', ticked && 'bg-[#eef7fc]')}>
+      <input
+        type="checkbox"
+        checked={ticked}
+        disabled={blockedReason != null}
+        onChange={onToggle}
+        title={blockedReason ?? `Tick to compare ${number}`}
+        aria-label={`Tick ${number} to compare: ${item.label}`}
+        className="h-4 w-4 shrink-0 accent-navy disabled:cursor-not-allowed disabled:opacity-40"
+      />
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#eef2f7] text-[11px] font-bold tabular-nums text-navy/70">
+        {number}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[12.5px] font-semibold text-navy" title={item.label}>
+          {item.label}
+        </span>
+        {item.detail || state === 'unavailable' ? (
+          <span className="block truncate text-[11px] text-navy/50">
+            {state === 'unavailable' ? 'Not available in the portal' : item.detail}
+          </span>
+        ) : null}
+      </span>
+      <button
+        type="button"
+        disabled={state === 'opening' || state === 'unavailable'}
+        onClick={() => {
+          setState('opening');
+          void onOpen({kind: item.kind, ids: [item.id], label: item.label}).then((opened) =>
+            setState(opened ? 'idle' : 'unavailable'),
+          );
+        }}
+        className="shrink-0 rounded-lg border border-navy/12 px-2 py-1 text-[11px] font-semibold text-navy/70 transition hover:border-orange/40 hover:bg-orange-50 hover:text-navy disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label={`Open ${number}: ${item.label}`}
+      >
+        {state === 'opening' ? <Loader2 size={12} className="animate-spin" aria-hidden /> : 'Open'}
+      </button>
+    </li>
+  );
+}
+
 function AssistantTurn({
   reply,
   onOpen,
@@ -197,6 +370,7 @@ function AssistantTurn({
             </p>
           ))}
       </div>
+      {reply.items.length ? <NumberedList items={reply.items} onOpen={onOpen} /> : null}
       {reply.cards.length ? (
         <div className="space-y-1.5">
           {reply.cards.map((card, index) => (

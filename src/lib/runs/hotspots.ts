@@ -4,11 +4,12 @@
  *
  * 1. Each sensor's track is cleaned: no position, warm-up and GPS jumps out.
  * 2. The track that covers the most ground becomes the route backbone and is
- *    cut into 50 m pieces. A sensor whose GPS hardly moved (stuck on one fix)
+ *    cut into 100 m pieces. A sensor whose GPS hardly moved (stuck on one fix)
  *    is left out: its readings can't be placed on the route.
  *    Every other sensor's readings snap to the nearest backbone piece, so
  *    sensors are matched by place, not by time (a group spreads out).
- * 3. Each sensor gets one median value per piece (a long stop counts once).
+ * 3. Each sensor gets one mean value per piece (a long stop counts once).
+ *    Every level below (typical, nearby, across sensors) is a mean too.
  *    Each piece is compared with the same sensor's typical level along the
  *    route around it (2 km either side). Using the sensor's own values cancels
  *    out calibration differences; using the nearby route rather than the whole
@@ -29,7 +30,7 @@
 
 export const HOTSPOT_SETTINGS = {
   /** Length of one route piece, in metres. */
-  pieceM: 50,
+  pieceM: 100,
   /** A piece is high when it is at least this many times the typical level. */
   ratio: 1.5,
   /** …and above this (µg/m³), so a clean day doesn't flag 8 vs 5. */
@@ -40,8 +41,8 @@ export const HOTSPOT_SETTINGS = {
   absoluteRatio: 1.25,
   /** The typical level is taken along this much route either side (m). */
   localM: 2000,
-  /** Fewer pieces than this nearby: fall back to the sensor's whole-run level. */
-  localMinPieces: 8,
+  /** Fewer pieces than this nearby (400 m of route): fall back to the sensor's whole-run level. */
+  localMinPieces: 4,
   /** Ratios are taken against at least this level (µg/m³), so a very clean day doesn't give 60×. */
   baselineFloor: 10,
   /** A hotspot is never longer than this (m); longer high stretches split. */
@@ -60,8 +61,8 @@ export const HOTSPOT_SETTINGS = {
   obsWindowMs: 5 * 60_000,
   /** Readings above this relative humidity (%) may inflate PM2.5. */
   humidRh: 85,
-  /** Minutes per piece above which the group was slow or stopped. */
-  slowMinPerPiece: 1.5,
+  /** Minutes per piece above which the group was slow or stopped (about 0.55 m/s). */
+  slowMinPerPiece: 3,
 } as const;
 
 export type HotspotReading = {t: number; lat: number; lon: number; pm: number; rh?: number | null};
@@ -95,20 +96,20 @@ export type Hotspot = {
   startM: number;
   endM: number;
   lengthM: number;
-  /** Highest piece value ÷ the typical level around it (median across sensors). */
+  /** Highest piece value ÷ the typical level around it (mean across sensors). */
   ratio: number;
   /** The typical level around the hotspot that `ratio` is measured against, µg/m³. */
   baseline: number;
   /** Mean of the hotspot's piece values, µg/m³. */
   mean: number;
-  /** Highest 50 m piece value, µg/m³ (not a single reading). */
+  /** Highest piece value (a 100 m mean), µg/m³ (not a single reading). */
   peak: number;
   windowStart: number;
   windowEnd: number;
   durationMin: number;
   seenBy: string[];
   passedBy: string[];
-  /** Median relative humidity in the hotspot, if the sensors report it. */
+  /** Mean relative humidity in the hotspot, if the sensors report it. */
   humidity: number | null;
   humid: boolean;
   /** The section to draw, [lat, lon]. */
@@ -119,7 +120,7 @@ export type Hotspot = {
 };
 
 export type RunHotspots = {
-  /** Typical PM2.5 for the run: median of the sensors' own typical levels. */
+  /** Typical PM2.5 for the run: mean of the sensors' own typical levels. */
   typical: number;
   /** Length of the backbone route, metres. */
   routeM: number;
@@ -133,7 +134,7 @@ export type RunHotspots = {
 };
 
 type Pt = HotspotReading & {piece: number; d?: number};
-type PieceStat = {median: number; n: number; rh: number | null; base: number};
+type PieceStat = {mean: number; n: number; rh: number | null; base: number};
 type Sensor = {key: string; label: string; pts: Pt[]; stats: Map<number, PieceStat>; typical: number; pathM: number};
 
 const RAD = Math.PI / 180;
@@ -144,11 +145,9 @@ function metres(aLat: number, aLon: number, bLat: number, bLon: number) {
   return Math.hypot(x, y) * 6_371_000;
 }
 
-function median(values: number[]) {
+function mean(values: number[]) {
   if (!values.length) return Number.NaN;
-  const s = [...values].sort((a, b) => a - b);
-  const mid = s.length >> 1;
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
 function cleanTrack(points: HotspotReading[]): Pt[] {
@@ -278,7 +277,7 @@ export function findRunHotspots(
     }
   }
 
-  // One median per sensor per piece, then each sensor's typical level.
+  // One mean per sensor per piece, then each sensor's typical level.
   for (const sensor of sensors) {
     const grouped = new Map<number, Pt[]>();
     for (const p of sensor.pts) {
@@ -291,13 +290,13 @@ export function findRunHotspots(
       if (list.length < S.minReadings) return;
       const rh = list.map((p) => Number(p.rh)).filter((v) => Number.isFinite(v) && v > 0);
       sensor.stats.set(piece, {
-        median: median(list.map((p) => p.pm)),
+        mean: mean(list.map((p) => p.pm)),
         n: list.length,
-        rh: rh.length ? median(rh) : null,
+        rh: rh.length ? mean(rh) : null,
         base: Number.NaN,
       });
     });
-    sensor.typical = median([...sensor.stats.values()].map((s) => s.median));
+    sensor.typical = mean([...sensor.stats.values()].map((s) => s.mean));
 
     // The typical level along the route around each piece.
     const reach = Math.round(S.localM / S.pieceM);
@@ -307,9 +306,9 @@ export function findRunHotspots(
       for (const other of indices) {
         if (other < piece - reach) continue;
         if (other > piece + reach) break;
-        near.push(sensor.stats.get(other)!.median);
+        near.push(sensor.stats.get(other)!.mean);
       }
-      const local = near.length >= S.localMinPieces ? median(near) : sensor.typical;
+      const local = near.length >= S.localMinPieces ? mean(near) : sensor.typical;
       stat.base = Math.max(Number.isFinite(local) ? local : sensor.typical, S.baselineFloor);
     });
   }
@@ -331,11 +330,11 @@ export function findRunHotspots(
     const passed = voters.filter((s) => s.stats.has(index));
     const flagged = passed.filter((s) => {
       const stat = s.stats.get(index)!;
-      return stat.median >= S.ratio * stat.base && stat.median > S.floor;
+      return stat.mean >= S.ratio * stat.base && stat.mean > S.floor;
     });
-    const values = passed.map((s) => s.stats.get(index)!.median);
-    const value = values.length ? median(values) : 0;
-    const base = passed.length ? median(passed.map((s) => s.stats.get(index)!.base)) : 0;
+    const values = passed.map((s) => s.stats.get(index)!.mean);
+    const value = values.length ? mean(values) : 0;
+    const base = passed.length ? mean(passed.map((s) => s.stats.get(index)!.base)) : 0;
     let status: Piece['status'] = 'none';
     if (flagged.length >= 2 && flagged.length >= passed.length / 2) status = 'confirmed';
     else if (passed.length === 1 && flagged.length === 1) status = 'single';
@@ -346,10 +345,10 @@ export function findRunHotspots(
       status,
       passed,
       flagged,
-      ratio: passed.length ? median(passed.map((s) => s.stats.get(index)!.median / s.stats.get(index)!.base)) : 0,
+      ratio: passed.length ? mean(passed.map((s) => s.stats.get(index)!.mean / s.stats.get(index)!.base)) : 0,
       value,
       base,
-      rh: rhs.length ? median(rhs) : null,
+      rh: rhs.length ? mean(rhs) : null,
     });
   }
 
@@ -397,11 +396,12 @@ export function findRunHotspots(
     const seenBy = [...new Set(group.flatMap((p) => p.flagged.map((s) => s.label)))];
     const passedBy = [...new Set(span.flatMap((p) => p.passed.map((s) => s.label)))];
     const rhs = span.map((p) => p.rh).filter((v): v is number => v != null);
-    const humidity = rhs.length ? Math.round(median(rhs)) : null;
+    const humidity = rhs.length ? Math.round(mean(rhs)) : null;
 
     const pieceMinutes = durationMin / (to - from + 1);
+    // One piece on its own is a spot; more is a stretch.
     const kind: HotspotKind =
-      pieceMinutes > S.slowMinPerPiece ? 'slowed' : lengthM < 100 ? 'spot' : 'stretch';
+      pieceMinutes > S.slowMinPerPiece ? 'slowed' : to === from ? 'spot' : 'stretch';
 
     const matched = observations.filter((o) => {
       if (!Number.isFinite(windowStart)) return false;
@@ -418,7 +418,7 @@ export function findRunHotspots(
       endM: Math.min(routeM, (to + 1) * S.pieceM),
       lengthM,
       ratio,
-      baseline: median(span.map((p) => p.base)),
+      baseline: mean(span.map((p) => p.base)),
       mean: span.reduce((a, p) => a + p.value, 0) / span.length,
       peak: top.value,
       windowStart,
@@ -437,7 +437,7 @@ export function findRunHotspots(
 
   hotspots.sort((a, b) => b.score - a.score);
   return {
-    typical: median(voters.map((s) => s.typical)),
+    typical: mean(voters.map((s) => s.typical)),
     routeM,
     sensors: voters.map((s) => ({key: s.key, label: s.label, typical: s.typical, readings: s.pts.length})),
     backbone: backbone.label,
@@ -514,7 +514,7 @@ const csvCell = (value: string | number) => {
 export function hotspotsToCsv(result: RunHotspots, names: string[] = []): string {
   const head = [
     'rank', 'place', 'kind', 'confirmed', 'start_m', 'end_m', 'length_m', 'ratio_to_typical',
-    'typical_nearby_pm25', 'typical_run_pm25', 'mean_pm25', 'peak_pm25_50m', 'window_start', 'window_end', 'duration_min',
+    'typical_nearby_pm25', 'typical_run_pm25', 'mean_pm25', `peak_pm25_${HOTSPOT_SETTINGS.pieceM}m`, 'window_start', 'window_end', 'duration_min',
     'seen_by', 'passed_by', 'humidity_pct', 'observations', 'pin_lat', 'pin_lon',
   ];
   const iso = (t: number) => (Number.isFinite(t) ? new Date(t).toISOString() : '');
@@ -545,7 +545,7 @@ export function hotspotsToGeoJson(result: RunHotspots, names: string[] = []) {
         ratio_to_typical: +h.ratio.toFixed(2),
         typical_nearby_pm25: +h.baseline.toFixed(1),
         mean_pm25: +h.mean.toFixed(1),
-        peak_pm25_50m: +h.peak.toFixed(1),
+        [`peak_pm25_${HOTSPOT_SETTINGS.pieceM}m`]: +h.peak.toFixed(1),
         seen_by: h.seenBy,
         passed_by: h.passedBy,
         humidity_pct: h.humidity,
