@@ -212,7 +212,7 @@
   top: -44px;
   padding: 6px 10px;
   border-radius: 10px;
-  background: #011343;
+  background: #0d4f6c;
   color: #fff;
   font: 700 13.5px/1.2 'Inter', sans-serif;
   white-space: nowrap;
@@ -258,7 +258,7 @@
 }
 
 .story-photo-pin--start b {
-  background: #011343;
+  background: #0d4f6c;
 }
 
 .story-photo-pin--finish b {
@@ -295,7 +295,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #011343;
+  background: #0d4f6c;
   color: #fff;
   font: 800 12px 'Inter', sans-serif;
   border: 2px solid #fff;
@@ -328,7 +328,7 @@
   padding: 0 16px;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
-  background: rgba(1, 19, 67, 0.55);
+  background: rgba(13, 79, 108, 0.6);
   color: #fff;
   font: 600 13.5px 'Inter', sans-serif;
   white-space: nowrap;
@@ -336,7 +336,7 @@
 }
 
 .sp-ctl:hover {
-  background: rgba(1, 19, 67, 0.8);
+  background: rgba(13, 79, 108, 0.85);
 }
 
 .sp-ctl.is-on {

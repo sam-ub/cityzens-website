@@ -69,8 +69,8 @@ function Scrim({strong = false}: {strong?: boolean}) {
       className="absolute inset-0"
       style={{
         background: strong
-          ? 'linear-gradient(180deg,rgba(1,19,67,.35) 0%,rgba(1,19,67,0) 26%,rgba(1,19,67,.15) 46%,rgba(1,19,67,.92) 100%)'
-          : 'linear-gradient(180deg,rgba(1,19,67,.35) 0%,rgba(1,19,67,0) 22%,rgba(1,19,67,0) 52%,rgba(1,19,67,.85) 100%)',
+          ? 'linear-gradient(180deg,rgba(13,79,108,.35) 0%,rgba(13,79,108,0) 26%,rgba(13,79,108,.15) 46%,rgba(13,79,108,.92) 100%)'
+          : 'linear-gradient(180deg,rgba(13,79,108,.35) 0%,rgba(13,79,108,0) 22%,rgba(13,79,108,0) 52%,rgba(13,79,108,.85) 100%)',
       }}
     />
   );
@@ -208,7 +208,7 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
   switch (slide.kind) {
     case 'cover':
       return (
-        <div className="absolute inset-0 bg-navy">
+        <div className="absolute inset-0 bg-cyan-800">
           {slide.photo ? <FullPhoto photo={slide.photo} position="50% 30%" /> : null}
           <Scrim strong />
           <div className="absolute inset-x-5 bottom-28 flex flex-col gap-4 text-white md:inset-x-[72px] md:bottom-[120px]">
@@ -231,18 +231,18 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
 
     case 'section':
       return (
-        <div className="absolute inset-0 bg-navy">
+        <div className="absolute inset-0 bg-cyan">
           {slide.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={slide.photo.src} alt="" aria-hidden className="sp-kb absolute inset-0 h-full w-full object-cover opacity-20" />
+            <img src={slide.photo.src} alt="" aria-hidden className="sp-kb absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity" />
           ) : null}
-          <div aria-hidden className="absolute inset-0" style={{background: 'linear-gradient(90deg,#011343 0%,rgba(1,19,67,.75) 55%,rgba(1,19,67,.35) 100%)'}} />
+          <div aria-hidden className="absolute inset-0" style={{background: 'linear-gradient(90deg,#25A9E0 0%,rgba(37,169,224,.82) 55%,rgba(37,169,224,.45) 100%)'}} />
           <div aria-hidden className="sp-curtain absolute inset-0 z-[2] bg-orange" />
           <div className="absolute inset-y-0 left-6 right-6 flex flex-col justify-center gap-4 text-white md:left-28">
-            <span className={cn(anton.className, 'sp-rise text-5xl leading-none text-orange md:text-7xl')}>{slide.number}</span>
+            <span className={cn(anton.className, 'sp-rise text-5xl leading-none text-navy md:text-7xl')}>{slide.number}</span>
             <h2 className={cn(anton.className, 'sp-rise2 text-[64px] uppercase leading-[0.88] md:text-[176px] md:leading-[0.86]')}>{slide.title}</h2>
             <i aria-hidden className="sp-wipe mt-2 block h-2 w-60 rounded bg-orange md:w-[560px]" />
-            <p className="sp-rise3 max-w-[760px] text-lg text-white/85 md:text-2xl">{slide.text}</p>
+            <p className="sp-rise3 max-w-[760px] text-lg font-medium text-white md:text-2xl">{slide.text}</p>
           </div>
         </div>
       );
@@ -259,7 +259,7 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
 
     case 'photo':
       return (
-        <div className="absolute inset-0 bg-navy">
+        <div className="absolute inset-0 bg-cyan-800">
           <FullPhoto photo={slide.photo} />
           <Scrim />
           <div className="absolute inset-x-5 bottom-28 flex flex-col gap-3 text-white md:inset-x-[72px] md:bottom-[112px]">
@@ -297,33 +297,33 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
               </span>
             </div>
           ) : null}
-          <section className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-navy px-5 pb-[84px] pt-4 text-white md:inset-y-0 md:left-0 md:right-auto md:w-[400px] md:gap-2.5 md:px-10 md:pb-[160px] md:pt-28">
-            <span className={cn(EYEBROW, 'text-[#FF9B6B]')}>{CHAPTER_LABEL.data} · following the walk</span>
+          <section className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-cyan px-5 pb-[84px] pt-4 text-white md:inset-y-0 md:left-0 md:right-auto md:w-[400px] md:gap-2.5 md:px-10 md:pb-[160px] md:pt-28">
+            <span className={cn(EYEBROW, 'text-navy')}>{CHAPTER_LABEL.data} · following the walk</span>
             <div className="flex items-end justify-between gap-4 md:flex-col md:items-start md:gap-2.5">
               <span className={cn(anton.className, 'text-4xl leading-none md:mt-2 md:text-6xl')}>{clock(time)}</span>
               <div className="flex flex-col items-end md:items-start">
-                <span className="text-xs text-white/65 md:mt-3 md:text-sm">PM2.5 at the dot</span>
+                <span className="text-xs font-medium text-white md:mt-3 md:text-sm">PM2.5 at the dot</span>
                 <div className="flex items-baseline gap-2">
-                  <span className={cn(anton.className, 'text-5xl leading-[0.85] md:text-[150px]')} style={{color: band.color}}>
+                  <span className={cn(anton.className, 'text-5xl leading-[0.85] md:text-[150px]')}>
                     {p ? Math.round(p.pm) : '–'}
                   </span>
                   <span className="text-sm font-semibold md:text-lg">µg/m³</span>
                 </div>
               </div>
             </div>
-            <span className="inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-semibold">
+            <span className="inline-flex items-center gap-2 self-start rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-navy">
               <span className="h-2.5 w-2.5 rounded-full" style={{background: band.color}} aria-hidden />
               {band.label} · {ratio >= 1.1 ? `${ratio.toFixed(1)}× the WHO daily guideline` : 'within the WHO daily guideline'}
             </span>
             {wide ? (
               <div className="mt-auto grid grid-cols-2 gap-2.5">
-                <div className="rounded-2xl bg-white/[0.07] px-3.5 py-3">
+                <div className="rounded-2xl bg-white/20 px-3.5 py-3">
                   <b className={cn(anton.className, 'text-3xl font-normal')}>{air.mean.toFixed(1)}</b>
-                  <div className="text-xs text-white/65">µg/m³ average · {average.band}</div>
+                  <div className="text-xs font-medium text-white">µg/m³ average · {average.band}</div>
                 </div>
-                <div className="rounded-2xl bg-white/[0.07] px-3.5 py-3">
+                <div className="rounded-2xl bg-white/20 px-3.5 py-3">
                   <b className={cn(anton.className, 'text-3xl font-normal')}>{Math.round(air.aboveWho)}%</b>
-                  <div className="text-xs text-white/65">of readings above WHO</div>
+                  <div className="text-xs font-medium text-white">of readings above WHO</div>
                 </div>
               </div>
             ) : null}
@@ -355,7 +355,7 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
       return (
         <aside className="absolute inset-x-0 bottom-0 flex max-h-[68%] flex-col gap-2.5 overflow-hidden rounded-t-3xl bg-white px-5 pb-[72px] pt-5 md:gap-3 shadow-[0_-14px_30px_-18px_rgba(1,19,67,0.4)] md:inset-y-0 md:left-auto md:max-h-none md:w-[520px] md:rounded-none md:px-11 md:pb-[100px] md:pt-[100px]">
           <span className={cn(EYEBROW, 'sp-rise text-orange')}>
-            {CHAPTER_LABEL.data} · hotspot {slide.index + 1} of {slide.total}
+            {CHAPTER_LABEL.hotspots} · {slide.index + 1} of {slide.total}
             {slide.index === 0 && slide.total > 1 ? ' · the worst' : ''}
           </span>
           <h2 className={cn(anton.className, 'sp-rise text-[32px] uppercase leading-[0.92] text-navy md:text-6xl')}>{name || `Hotspot ${h.rank}`}</h2>
@@ -438,7 +438,7 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
       return (
         <div className="absolute inset-0 flex items-center bg-[#f5f7fb] px-6 md:px-28">
           <div className="flex max-w-3xl flex-col gap-4">
-            <span className={cn(EYEBROW, 'sp-rise text-orange')}>{CHAPTER_LABEL.data} · hotspots</span>
+            <span className={cn(EYEBROW, 'sp-rise text-orange')}>{CHAPTER_LABEL.hotspots}</span>
             <h2 className={cn(anton.className, 'sp-rise2 text-5xl uppercase leading-[0.92] text-navy md:text-8xl')}>No hotspots stood out</h2>
             <p className="sp-rise3 text-lg text-navy/75 md:text-xl">
               No stretch of this route was clearly worse than the rest of it
@@ -501,7 +501,7 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
 
     case 'finish':
       return (
-        <div className="absolute inset-0 bg-navy">
+        <div className="absolute inset-0 bg-cyan-800">
           {slide.photo ? <FullPhoto photo={slide.photo} position="50% 35%" /> : null}
           <Scrim strong />
           <div className="absolute inset-x-5 bottom-28 flex flex-col gap-3 text-white md:left-[72px] md:bottom-[120px]">
@@ -513,25 +513,25 @@ const SlideBody = memo(function SlideBody({slide, story, t, wide, hotspotNames, 
 
     case 'thanks':
       return (
-        <div className="absolute inset-0 overflow-y-auto bg-navy text-white">
+        <div className="absolute inset-0 overflow-y-auto bg-cyan text-white">
           <div className="flex min-h-full flex-col justify-center gap-6 px-6 pb-28 pt-24 md:px-28">
             <div className="sp-rise flex items-center gap-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/cityzens_logo.png" alt="UrbanBetter Cityzens" className="h-12 w-auto md:h-16" />
+              <img src="/logos/cityzens_logo.png" alt="UrbanBetter Cityzens" className="h-14 w-auto rounded-lg bg-white p-1.5 md:h-[76px]" />
             </div>
             <h2 className={cn(anton.className, 'sp-rise2 text-6xl uppercase leading-[0.88] md:text-[150px]')}>
               Thank you,
               <br />
-              <span className="text-orange">Cityzens</span>
+              <span className="text-navy">Cityzens</span>
             </h2>
-            <p className="sp-rise2 max-w-[760px] text-lg text-white/80 md:text-[21px]">
+            <p className="sp-rise2 max-w-[760px] text-lg font-medium text-white md:text-[21px]">
               Every reading and every photo in this story was collected by young people walking their own streets.
             </p>
             {slide.facts.length ? (
-              <dl className="sp-rise3 grid grid-cols-2 gap-x-10 gap-y-5 border-t border-white/20 pt-6 md:flex md:gap-16">
+              <dl className="sp-rise3 grid grid-cols-2 gap-x-10 gap-y-5 border-t border-white/40 pt-6 md:flex md:gap-16">
                 {slide.facts.map((fact) => (
                   <div key={fact.label} className="flex flex-col-reverse">
-                    <dt className="mt-1 text-sm text-white/65">{fact.label}</dt>
+                    <dt className="mt-1 text-sm font-medium text-white">{fact.label}</dt>
                     <dd className={cn(anton.className, 'text-4xl leading-none md:text-[52px]')}>{fact.value}</dd>
                   </div>
                 ))}
@@ -719,7 +719,7 @@ function StoryPlayer({story}: {story: Story}) {
   return (
     <div
       ref={root}
-      className={cn('sp-root relative h-[100dvh] w-full overflow-hidden bg-navy select-none', !showControls && 'is-idle')}
+      className={cn('sp-root relative h-[100dvh] w-full overflow-hidden bg-cyan select-none', !showControls && 'is-idle')}
       onMouseMove={wake}
       onTouchStart={(event) => {
         wake();
@@ -771,7 +771,7 @@ function StoryPlayer({story}: {story: Story}) {
       {/* Top: marks, run, chapter, close */}
       <div className="sp-chrome pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-4 md:p-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logos/cityzens_logo.png" alt="UrbanBetter Cityzens" className="h-8 w-auto md:h-[38px]" />
+        <img src="/logos/cityzens_logo.png" alt="UrbanBetter Cityzens" className="h-9 w-auto rounded-md bg-white p-1 md:h-[44px]" />
         <div className="pointer-events-auto flex items-center gap-2">
           <span className="hidden items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-[13px] text-navy shadow-[0_6px_18px_rgba(1,19,67,0.15)] sm:inline-flex">
             <b className="max-w-[260px] truncate">{story.run.name}</b>
@@ -789,7 +789,7 @@ function StoryPlayer({story}: {story: Story}) {
       </div>
 
       {/* Bottom: controls */}
-      <div aria-hidden className="sp-chrome pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-b from-transparent to-navy/75" />
+      <div aria-hidden className="sp-chrome pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-b from-transparent to-cyan-800/70" />
       {auto ? (
         <div aria-hidden className="absolute inset-x-0 bottom-0 z-[32] h-1 bg-white/20">
           <div className="h-1 bg-orange" style={{width: `${progress}%`}} />

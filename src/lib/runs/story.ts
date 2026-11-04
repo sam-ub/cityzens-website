@@ -7,9 +7,10 @@
  *   02 Our lived     section page, then one slide per data-collection photo
  *      experience
  *   03 Data at a     section page, then a dot following the route with the
- *      glance        reading at each point and the chart drawing alongside,
- *                    one slide per hotspot (its observations take turns),
- *                    and every observation on one page, spotlit in turn
+ *      glance        reading at each point and the chart drawing alongside
+ *   04 Identified    section page, then one slide per hotspot (its
+ *      hotspots      observations take turns), then every observation on
+ *                    one page, spotlit in turn
  *   Finish           the end group photo, then thank you
  *
  * App observations only count when they were logged within
@@ -70,13 +71,14 @@ export type StoryPhoto = {id: number; src: string; caption: string | null};
 
 export type RoutePoint = {lat: number; lon: number; pm: number; t: number};
 
-export type Chapter = 'start' | 'route' | 'lived' | 'data' | 'finish';
+export type Chapter = 'start' | 'route' | 'lived' | 'data' | 'hotspots' | 'finish';
 
 export const CHAPTER_LABEL: Record<Chapter, string> = {
   start: 'Start',
   route: 'Our route',
   lived: 'Our lived experience',
   data: 'Data at a glance',
+  hotspots: 'Identified hotspots',
   finish: 'Finish',
 };
 
@@ -378,16 +380,18 @@ export function buildStory(story: RunStoryOut, data: CompareRunData): Story {
     sectionSlide('section-data', 'data', 'Data at a glance', 'What the sensors recorded, minute by minute.', null);
     slides.push({id: 'follow', kind: 'follow', chapter: 'data', duration: SLIDE_MS.follow});
 
+    // 04 Identified hotspots: a title page, then one slide each
+    const hotspotSlides: StorySlide[] = [];
     hotspots.forEach((h, index) => {
       const logged = hotspotObservations(data, h)
         .map((o) => nearByKey.get(obsKey(o)))
         .filter((o): o is StoryObservation => Boolean(o));
       logged.forEach((o) => usedInHotspots.add(obsKey(o)));
       const photos = logged.filter((o) => o.photo).sort(cardOrder).slice(0, STORY_HOTSPOT_PHOTOS);
-      slides.push({
+      hotspotSlides.push({
         id: `hotspot-${h.rank}`,
         kind: 'hotspot',
-        chapter: 'data',
+        chapter: 'hotspots',
         duration: SLIDE_MS.hotspot + HOTSPOT_PHOTO_MS * Math.max(1, photos.length),
         hotspot: h,
         index,
@@ -397,8 +401,21 @@ export function buildStory(story: RunStoryOut, data: CompareRunData): Story {
         logged: logged.length,
       });
     });
+    const firstPhoto = hotspotSlides.flatMap((s) => (s.kind === 'hotspot' ? s.photos : []))[0];
+    sectionSlide(
+      'section-hotspots',
+      'hotspots',
+      'Identified hotspots',
+      hotspots.length === 1
+        ? 'One stretch of the route where the air was much worse than along the rest of it.'
+        : hotspots.length
+          ? `${hotspots.length} stretches of the route where the air was much worse than along the rest of it.`
+          : 'Stretches of the route where the air was much worse than along the rest of it.',
+      firstPhoto?.photo ? {id: firstPhoto.id, src: firstPhoto.photo, caption: null} : null,
+    );
+    slides.push(...hotspotSlides);
     if (!hotspots.length) {
-      slides.push({id: 'no-hotspots', kind: 'no-hotspots', chapter: 'data', duration: SLIDE_MS.noHotspots, typical: data.hotspots?.typical ?? null});
+      slides.push({id: 'no-hotspots', kind: 'no-hotspots', chapter: 'hotspots', duration: SLIDE_MS.noHotspots, typical: data.hotspots?.typical ?? null});
     }
 
     // Every observation on one page: what's working and what needs fixing, taking turns.
