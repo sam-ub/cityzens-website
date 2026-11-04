@@ -6,7 +6,7 @@ import type {HeatPoint, PmPoint} from '@/lib/runs/compare-data';
 import {binMedians, clock} from '@/lib/runs/report-analysis';
 
 /** 45-second medians: smooth enough to read, short enough to keep spikes. */
-const BIN_MS = 45_000;
+export const CHART_BIN_MS = 45_000;
 /** The axis stops here when a sensor goes higher; ▲ marks the higher values. */
 const Y_CAP = 100;
 
@@ -44,7 +44,7 @@ export function SensorPmChart({
     void (async () => {
       const {default: Chart} = await import('chart.js/auto');
       if (disposed || !canvasRef.current) return;
-      const pm = binMedians(points, BIN_MS).map((p) => ({x: p.t, y: Math.round(p.v * 10) / 10}));
+      const pm = binMedians(points, CHART_BIN_MS).map((p) => ({x: p.t, y: Math.round(p.v * 10) / 10}));
       const maxPm = pm.reduce((m, p) => Math.max(m, p.y), 0);
       const capped = maxPm > Y_CAP;
       const temperature = heat.map((p) => ({x: p.t, y: p.temp}));

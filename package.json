@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:tours": "node scripts/check-tour-markers.mjs"
   },
   "dependencies": {
     "chart.js": "^4.5.1",

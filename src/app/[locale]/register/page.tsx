@@ -18,8 +18,9 @@ export default async function RegisterPage({
   const locale = (await params).locale as Locale;
   const {next} = await searchParams;
   setRequestLocale(locale);
-  const [t, hubs] = await Promise.all([
+  const [t, tg, hubs] = await Promise.all([
     getTranslations('Auth'),
+    getTranslations('Guides'),
     apiFetch<HubOut[]>(HUBS.list).catch(() => []),
   ]);
 
@@ -58,6 +59,12 @@ export default async function RegisterPage({
             className="text-orange"
           >
             {t('login')}
+          </Link>
+        </p>
+
+        <p className="mt-3 text-center text-sm">
+          <Link href="/guides/join-a-run" className="text-ink-muted underline-offset-2 transition hover:text-white hover:underline">
+            {tg('links.register')}
           </Link>
         </p>
       </div>

@@ -560,6 +560,45 @@ export type HeatReadingsOut = {
   points: HeatPointOut[];
 };
 
+/** Where a story-map photo sits in the story. `start_group` and `end_group` are compulsory. */
+export type StorySlot = 'start_group' | 'process' | 'end_group';
+
+export type StoryPhotoOut = {
+  id: number;
+  slot: StorySlot;
+  caption: string | null;
+  image_url: string;
+  created_at: string;
+};
+
+/** The run, as the story map's opening slide describes it. */
+export type StoryRunOut = {
+  id: number;
+  name: string | null;
+  description: string | null;
+  date: string | null;
+  starting_time: string | null;
+  starting_address: string | null;
+  city: string | null;
+  country: string | null;
+  hub_name: string | null;
+  project_name: string | null;
+  distance_km: number | null;
+  participant_count: number;
+};
+
+/** GET /runs/{id}/story: the coordinator's photos and whether the story map can open. */
+export type RunStoryOut = {
+  run_id: number;
+  run: StoryRunOut;
+  photos: StoryPhotoOut[];
+  has_gps_track: boolean;
+  /** Compulsory slots that still have no photo. */
+  missing_slots: StorySlot[];
+  /** Both group photos uploaded and the run has a GPS track. */
+  ready: boolean;
+};
+
 export type HeatUpload = {
   sensor_package_name: string;
   points: Array<{
@@ -603,6 +642,77 @@ export type BriefNarrative = {
 export type BriefDraft = {
   facts: BriefFacts;
   narrative: BriefNarrative;
+};
+
+/**
+ * What the report page works out in the browser (hotspots, plain words, data
+ * checks, per-sensor stats), sent with the PowerPoint export so the slides
+ * show the same sections. Text is already translated. Times are epoch ms of
+ * the local wall clock, as the report charts use them.
+ */
+export type BriefExportStat = {label: string; value: string; note?: string | null};
+export type BriefExportTextBlock = {title: string; items: string[]};
+
+export type BriefExportReport = {
+  glance: BriefExportStat[];
+  time_label: string | null;
+  distance_label: string | null;
+  checks: BriefExportTextBlock | null;
+  metrics: BriefExportStat[];
+  plain: {
+    title: string;
+    text: string;
+    mix: number[];
+    mix_label: string;
+    health_title: string;
+    health: string[];
+    note: string | null;
+  } | null;
+  sensors: Array<{
+    name: string;
+    subtitle: string;
+    stats: BriefExportStat[];
+    notes: string[];
+    /** [t, PM2.5] */
+    chart: Array<[number, number]>;
+    /** [lat, lon, PM2.5] */
+    track: Array<[number, number, number]>;
+  }>;
+  chart_start: number | null;
+  chart_end: number | null;
+  windows: Array<{start: number; end: number; rank: number}>;
+  sensor_caption: string | null;
+  hotspots: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    map_title: string;
+    legend: string[];
+    route: Array<[number, number, number]>;
+    shapes: Array<{rank: number; colour: string; confirmed: boolean; line: Array<[number, number]>; pin: [number, number]}>;
+    items: Array<{
+      rank: number;
+      name: string;
+      where: string;
+      tags: string[];
+      confirmed: boolean;
+      levels: string[];
+      details: BriefExportStat[];
+      photos: string[];
+    }>;
+    none: string | null;
+    more: string | null;
+  } | null;
+  heat_missing: string | null;
+  linked: BriefExportTextBlock | null;
+  analysts: {
+    eyebrow: string;
+    title: string;
+    columns: string[];
+    rows: string[][];
+    methods_title: string;
+    methods: string[];
+  } | null;
 };
 
 export type ProjectStatus =

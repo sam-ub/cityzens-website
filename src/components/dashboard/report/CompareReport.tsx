@@ -409,7 +409,7 @@ function HotspotColumn({
           })
         ) : (
           <p className="mt-2 rounded-xl bg-navy/[0.035] p-3 text-[13px] leading-5 text-navy/75">
-            {t('report.cmp.noHotspots', {ratio: HOTSPOT_SETTINGS.ratio, typical: fmt1(data.hotspots.typical)})}
+            {t('report.cmp.noHotspots', {piece: HOTSPOT_SETTINGS.pieceM, ratio: HOTSPOT_SETTINGS.ratio, typical: fmt1(data.hotspots.typical)})}
           </p>
         )}
       </div>
@@ -766,6 +766,7 @@ export function CompareReport({runs}: {runs: PortalRunOption[]}) {
               ) : (
                 <button
                   type="button"
+                  data-tour="report-edit"
                   onClick={startEditing}
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white transition hover:border-orange hover:text-orange"
                 >

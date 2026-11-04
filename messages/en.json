@@ -1375,7 +1375,8 @@
         "humid": "{humidity}% here. Sensors can read high in very humid air, so treat this one with care.",
         "showAll": "Show all {count} hotspots",
         "showFewer": "Show fewer",
-        "none": "No hotspots: no 50 m piece reached {ratio}× the typical level ({typical} µg/m³). The air was at a similar level along the whole route."
+        "exportMore": "The {shown} worst of {count} hotspots. All of them are in the hotspot downloads on the report page.",
+        "none": "No hotspots: no {piece} m piece reached {ratio}× the typical level ({typical} µg/m³). The air was at a similar level along the whole route."
       },
       "linked": {
         "title": "Linked to the air",
@@ -1491,7 +1492,7 @@
         "hotspotLevel": "{ratio}× · avg {mean} · peak {peak}",
         "obsCount": "{count, plural, =0 {no observations} one {# observation} other {# observations}}",
         "alsoOn": "also hot on {run} (#{rank})",
-        "noHotspots": "No hotspots. No 50 m piece reached {ratio}× the typical level ({typical} µg/m³): the air was at a similar level all the way round.",
+        "noHotspots": "No hotspots. No {piece} m piece reached {ratio}× the typical level ({typical} µg/m³): the air was at a similar level all the way round.",
         "repeatsTitle": "Places that keep coming back.",
         "repeatsSome": "{count, plural, one {# hotspot} other {# hotspots}} were also hot on another run (marked ↻).",
         "repeatsNone": "None: no hotspot came back on another run.",
@@ -1739,6 +1740,537 @@
       "startHub": {
         "q": "There's no hub in my city. Can I start one?",
         "a": "Yes. Use Host a hub to tell us about your city and the team will help you set one up, with training and kit."
+      }
+    }
+  },
+  "Guides": {
+    "common": {
+      "breadcrumb": "Breadcrumb",
+      "resources": "Resources",
+      "guides": "Guides",
+      "forLeaders": "For run leaders",
+      "forEveryone": "For everyone",
+      "meta": "{steps} steps · about {minutes} min",
+      "takeTourInstead": "Take the tour instead",
+      "tourNote": "The tour runs on the real page and takes about a minute.",
+      "leaderNote": "This guide is for <b>run leaders</b>. You can read it now; to do it yourself, finish the Run leader course in <training>Training</training>.",
+      "inThisGuide": "In this guide",
+      "problems": "Common problems",
+      "before": {
+        "need": "You need",
+        "signin": "Sign in",
+        "words": "Words used"
+      },
+      "nextGuide": "Next guide",
+      "tourAvailable": "tour available",
+      "readGuide": "Read guide",
+      "takeTour": "Take the tour"
+    },
+    "links": {
+      "runsPage": "New to runs? See how to join one",
+      "runPage": "First time? See how joining works",
+      "register": "Signing up to join a run? See how it works"
+    },
+    "resources": {
+      "body": "Your Cityzens journey, how-to guides, and templates for running activities.",
+      "startHere": "Start here",
+      "guidesTitle": "How-to guides",
+      "guidesNote": "Step by step, with screenshots.",
+      "templatesTitle": "Templates and checklists"
+    },
+    "roadmap": {
+      "eyebrow": "Your Cityzens journey",
+      "hint": "Each step links to the training or guide that gets you there.",
+      "step": "Step {n}",
+      "youAreHere": "You are here",
+      "next": "Next",
+      "done": "Done",
+      "locked": "Unlocks when you become a run leader",
+      "portalNote": "Anyone can look. Run leaders also get downloads and CityzensAI.",
+      "readGuide": "Read the guide",
+      "takeTour": "Take the tour",
+      "headline": {
+        "staff": "The Cityzens journey, from sign-up to a report",
+        "tracker": "Welcome, {name}. Next: become a run tracker",
+        "leader": "You’re a run tracker, {name}. Next: become a run leader",
+        "create": "You’re a run leader, {name}. Next: create your own run",
+        "portal": "Nice work, {name}. Explore your runs’ data",
+        "report": "Turn your runs into a report, {name}"
+      },
+      "stops": {
+        "register": {
+          "title": "Register",
+          "how": "Become a Cityzen: create your free account and pick your hub."
+        },
+        "tracker": {
+          "title": "Become a run tracker",
+          "how": "Finish the Run tracker course in the Training tab.",
+          "link": "Run tracker training"
+        },
+        "leader": {
+          "title": "Become a run leader",
+          "how": "Finish the Run leader course in the Training tab.",
+          "link": "Run leader training"
+        },
+        "create": {
+          "title": "Create your own run",
+          "how": "Plan a route, pick sensors, and publish it or send it for approval.",
+          "link": "Create a run"
+        },
+        "portal": {
+          "title": "Explore the data portal",
+          "how": "See your run’s air quality, hotspots and what people saw."
+        },
+        "report": {
+          "title": "Generate a report",
+          "how": "Turn your runs into a report to present to your community or council.",
+          "link": "Generate a report"
+        }
+      },
+      "join": {
+        "title": "Join a run: open to everyone, at every step",
+        "text": "You don’t need any training to join a run in your city. Most people start here.",
+        "guide": "Guide: join a run",
+        "find": "Find a run"
+      }
+    },
+    "tour": {
+      "stepOf": "Step {n} of {total}",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "close": "Close the tour",
+      "readGuide": "Read the full guide",
+      "launcher": "Tour",
+      "promptTitle": "Take a 1-minute tour",
+      "promptText": "A few quick stops on this page. You can leave at any time.",
+      "start": "Start tour",
+      "notNow": "Not now",
+      "promptNote": "Shown once. The tour stays under the Tour button.",
+      "emptyTitle": "Nothing to show here yet",
+      "emptyText": "Open the page fully (on a phone, open the filters) and start the tour again, or read the guide."
+    },
+    "tours": {
+      "data-portal": {
+        "promptEyebrow": "New to the data portal?",
+        "mode": {
+          "title": "What to explore",
+          "text": "Organised runs shows runs created on the platform. All sensor data shows every AirBeam recording, including ones that aren’t part of a run."
+        },
+        "filters": {
+          "title": "Pick a hub and a year",
+          "text": "The map, the numbers at the top and the timeline follow what you pick here."
+        },
+        "overview": {
+          "title": "The numbers at a glance",
+          "text": "How many runs, how many have sensor data, how many Cityzens took part, and the average PM2.5."
+        },
+        "timeline": {
+          "title": "Every run by date",
+          "text": "Each dot is a run, coloured by its average PM2.5. Hollow dots are runs with no sensor data yet."
+        },
+        "runs": {
+          "title": "Choose runs",
+          "text": "Tick 1 run and press Submit to open it. Tick 2, 3 or 4 to compare them side by side."
+        },
+        "agent": {
+          "title": "Ask CityzensAI",
+          "text": "Not sure what to look for? Ask in your own words. Its answers open runs and comparisons for you."
+        },
+        "kpis": {
+          "title": "The run in numbers",
+          "text": "Average, peak and lowest PM2.5, the overall air quality and the number of observations."
+        },
+        "route": {
+          "title": "Sensor and colour",
+          "text": "Choose which sensor the route shows, and colour it by PM2.5, temperature or humidity."
+        },
+        "hotspots": {
+          "title": "Hotspots",
+          "text": "Turn this on to see where the air was much worse than along the rest of the route. The list on the right names each place."
+        },
+        "chart": {
+          "title": "Minute by minute",
+          "text": "PM2.5 over the run, one line per sensor. Hover over it to see where on the route each moment was."
+        },
+        "actions": {
+          "title": "Report, share, download",
+          "text": "View report opens Generate report with this run. Share copies a link to this view. Download gives you the data as CSV files."
+        },
+        "compareReport": {
+          "title": "Make it a report",
+          "text": "Comparing runs? Report turns this comparison into a report you can edit and download."
+        },
+        "more": {
+          "openRun": "Open a run (tick one and press Submit), then press Tour again to see the map, hotspots and chart."
+        }
+      },
+      "report": {
+        "promptEyebrow": "New to Generate report?",
+        "mode": {
+          "title": "One run or a comparison",
+          "text": "Make a report about one run, or compare 2 to 4 runs."
+        },
+        "run": {
+          "title": "Pick the run",
+          "text": "Choose the hub and year above, then the run. Only runs with sensor data are listed."
+        },
+        "generate": {
+          "title": "Generate",
+          "text": "Builds the report from the run’s data and drafts the words. It takes a few seconds."
+        },
+        "edit": {
+          "title": "Edit the words",
+          "text": "The headline, findings and recommendations are a draft. Change them before you share. The numbers come from the data."
+        },
+        "hotspots": {
+          "title": "Hotspots",
+          "text": "Where the air was much worse than the rest of the route, with what Cityzens saw there."
+        },
+        "download": {
+          "title": "Download PowerPoint",
+          "text": "Slides built from the report, including your edits, ready to present."
+        },
+        "more": {
+          "generate": "Pick a run and press Generate report, then press Tour again to see how to edit and download it."
+        }
+      }
+    },
+    "illus": {
+      "runA": "Run For Clean Air Lagos Island V",
+      "runB": "Run For Clean Air UNILAG V",
+      "runC": "Wuse Market Walk",
+      "whenA": "Sat 14 Nov · 07:00",
+      "whenC": "Sun 22 Nov · 08:00",
+      "upcoming": "Upcoming runs",
+      "runsCount": "{count} runs",
+      "joinUs": "Join us",
+      "google": "Continue with Google",
+      "or": "OR",
+      "createAccount": "Create account",
+      "chooseHub": "Choose your hub",
+      "hubA": "Lagos Cityzens Hub",
+      "hubB": "Abuja Cityzens Hub",
+      "hubC": "Nairobi Cityzens Hub",
+      "runHub": "Lagos Cityzens Hub · Run for Clean Air",
+      "runMeta": "Sat 14 Nov · 07:00 · 27 Boyles Street, Lagos Island · 2.9 km",
+      "joinRun": "Join this run",
+      "route": "Run route",
+      "shirt": "Shirt size",
+      "whatsapp": "WhatsApp number",
+      "consent": "I agree to the participant consent and safety terms.",
+      "confirm": "Confirm join",
+      "cancel": "Cancel",
+      "youreIn": "You’re in",
+      "joinWhatsapp": "Join WhatsApp group"
+    },
+    "guides": {
+      "join-a-run": {
+        "short": "Join a run",
+        "title": "How to join a run",
+        "summary": "Find a run near you, sign up, join, and get ready for the day. No experience needed.",
+        "openApp": "See upcoming runs",
+        "before": {
+          "need": "A phone with WhatsApp.",
+          "signin": "A free Cityzens account. You create it in step 2.",
+          "words": "<b>Hub</b>: the Cityzens group in your city. <b>Run leader</b>: the person who organises the run."
+        },
+        "steps": {
+          "find": {
+            "title": "Find a run near you",
+            "text": "Go to <b>Runs</b> on the Cityzens website. Upcoming runs are at the top, with the hub, date and start time. Click one to see the route and details."
+          },
+          "account": {
+            "title": "Create an account, or log in",
+            "text": "Joining needs a free Cityzens account. You only do this once.",
+            "k1": "Sign up with Google, or with your email and a password.",
+            "k2": "Pick your <b>hub</b>: the city you’ll run in."
+          },
+          "join": {
+            "title": "Press “Join this run”",
+            "text": "On the run page, check the date, meeting point and route, then press <b>Join this run</b>."
+          },
+          "form": {
+            "title": "Fill in the short form",
+            "text": "Your run leader uses these details to plan the day.",
+            "k1": "Your T-shirt size (only for runs that give out shirts).",
+            "k2": "A WhatsApp number your run leader can reach you on.",
+            "k3": "Read and accept the consent and safety terms.",
+            "k4": "Press <b>Confirm join</b>."
+          },
+          "whatsapp": {
+            "title": "Join the WhatsApp group",
+            "text": "Once you’re in, a <b>Join WhatsApp group</b> button appears on the run page. Your run leader shares the meeting details and any changes there."
+          },
+          "day": {
+            "title": "On the day",
+            "text": "Arrive at the meeting point on time with your phone charged. Your run leader hands out the sensors and shows you what to do.",
+            "tip": "Can’t make it any more? Tell your run leader in the WhatsApp group, so someone else can take your place."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "There are no upcoming runs",
+            "a": "New runs are added regularly. Follow your hub on WhatsApp or Instagram to hear when the next one opens."
+          },
+          "p2": {
+            "q": "It asks me to choose a hub",
+            "a": "Pick the city you’ll run in. You only do this once."
+          },
+          "p3": {
+            "q": "I can’t see the WhatsApp button",
+            "a": "It appears after you press <b>Confirm join</b>. Refresh the run page; if it’s still missing, ask your hub on WhatsApp or Instagram."
+          }
+        }
+      },
+      "create-a-run": {
+        "short": "Create a run",
+        "title": "How to create a run",
+        "summary": "Plan the route, pick your sensors and publish the run, or send it for approval.",
+        "openApp": "Open Create a run",
+        "before": {
+          "need": "The run details, a flyer image, a WhatsApp group link and the sensors you’ll use.",
+          "signin": "Run leader level, or hub staff.",
+          "words": "<b>Hub</b>: your city’s Cityzens group. <b>AirBeam</b>: the air-quality sensor each runner carries."
+        },
+        "steps": {
+          "open": {
+            "title": "Open Create a run",
+            "text": "Choose <b>Runs & events</b> in the dashboard menu.",
+            "k1": "Open the <b>Create a run</b> tab.",
+            "k2": "<b>My runs</b> lists the runs you’ve created, with a link to share and buttons to see who joined or edit the run."
+          },
+          "details": {
+            "title": "Name and describe the run",
+            "text": "Start with what people will see on the run page.",
+            "k1": "<b>Run name</b>: short and clear, for example the area and the date.",
+            "k2": "<b>Description</b>: what the run is for, the route, and what to bring.",
+            "k3": "<b>Flyer image</b>: a picture or poster for the run card and run page."
+          },
+          "when": {
+            "title": "Set when and where to meet",
+            "text": "The run must be on a future date.",
+            "k1": "The <b>date</b> and the <b>starting time</b>.",
+            "k2": "The <b>meeting address</b>: where the group gathers before the start."
+          },
+          "hub": {
+            "title": "Choose the hub and the WhatsApp group",
+            "text": "These decide who sees the run and where joiners are sent.",
+            "k1": "<b>Country</b> and <b>hub</b>. The hub also decides which sensors you can pick.",
+            "k2": "<b>Project</b> (optional): link the run to a project if it is part of one.",
+            "k3": "<b>WhatsApp group link</b>: create the group first, then paste its invite link here."
+          },
+          "sensors": {
+            "title": "Pick the sensors",
+            "text": "Tick the AirBeam sensors the group will carry. You need at least one working sensor.",
+            "k1": "The sensors in your hub. Tick each one going on the run.",
+            "k2": "<b>Select all in this hub</b> ticks them all at once."
+          },
+          "route": {
+            "title": "Draw the route",
+            "text": "The route needs at least two points.",
+            "k1": "<b>Draw on map</b>, or <b>Import Google Maps link</b> to use a shared directions link.",
+            "k2": "Click the map in running order: the first point is the start, the last is the finish. Drag a point to move it; use the hand button to move the map.",
+            "k3": "<b>Undo point</b> and <b>Clear route</b>. The distance updates as you draw."
+          },
+          "submit": {
+            "title": "Submit or publish",
+            "text": "Press <b>Submit run</b>. A hub coordinator checks it and publishes it. Hub coordinators, supervisors and admins see <b>Create and publish run</b> instead, which publishes it straight away.",
+            "tip": "Once it is published, copy the run link from <b>My runs</b> and share it with your community. Anyone who opens it can join in a few taps."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "The submit button stays greyed out",
+            "a": "Every field except <b>Project</b> is required, the date must be in the future, at least one sensor must be ticked, and the route needs at least two points."
+          },
+          "p2": {
+            "q": "There are no sensors in the list",
+            "a": "Sensors are listed by hub. Check that the hub is right. If your hub has none, ask your hub coordinator."
+          },
+          "p3": {
+            "q": "My Google Maps link doesn’t import",
+            "a": "Use a directions link shared from Google Maps (<b>Share</b>, then <b>Copy link</b>). If it still fails, draw the route on the map instead."
+          },
+          "p4": {
+            "q": "I can’t find Create a run",
+            "a": "It is for run leaders and hub staff. Finish the Run leader course in the <b>Training</b> tab."
+          },
+          "p5": {
+            "q": "I need to change a run after submitting it",
+            "a": "Find it under <b>My runs</b> and press <b>Edit run</b>."
+          }
+        }
+      },
+      "data-portal": {
+        "short": "Use the data portal",
+        "title": "How to use the data portal",
+        "summary": "Find runs, read the map and the chart, spot hotspots, compare runs and download the data.",
+        "openApp": "Open the data portal",
+        "before": {
+          "need": "A laptop is easiest. It works on a phone too.",
+          "signin": "Needed for downloads. CityzensAI is for run leaders and staff.",
+          "words": "<b>PM2.5</b>: fine dust and smoke in the air. <b>Hotspot</b>: a stretch of the route much worse than the rest."
+        },
+        "steps": {
+          "open": {
+            "title": "Open the data portal",
+            "text": "Choose <b>Data portal</b> in the dashboard menu, or <b>Data Portal</b> in the website’s top bar. You don’t need to sign in to look around.",
+            "k1": "<b>Organised runs</b> shows runs created on the platform. <b>All sensor data</b> shows every AirBeam recording, including ones that aren’t part of a run."
+          },
+          "hub": {
+            "title": "Choose a hub and a year",
+            "text": "The map, the numbers at the top and the timeline update straight away.",
+            "k1": "Pick your <b>hub</b> and <b>year</b>.",
+            "k2": "How many runs, how many have sensor data, how many Cityzens took part, and the average PM2.5.",
+            "k3": "Every run by date. Hollow dots are runs with no sensor data yet."
+          },
+          "pick": {
+            "title": "Pick one run, or up to four to compare",
+            "text": "Open <b>Choose runs</b> and tick the runs you want. Each one shows its average PM2.5, coloured by air quality. Then press <b>Submit</b>.",
+            "tip": "Tick 1 run to open it on its own. Tick 2, 3 or 4 to compare them side by side."
+          },
+          "read": {
+            "title": "Read a run",
+            "text": "A run opens on one screen: the numbers on top, the map in the middle, the chart below and the details on the right.",
+            "k1": "The run, its date and the hub. The data times show when the sensors actually recorded, which can differ from the planned start time.",
+            "k2": "Average, peak and lowest PM2.5, the overall air quality and the number of observations.",
+            "k3": "Choose which sensor the route shows, and colour it by PM2.5, temperature or humidity.",
+            "k4": "PM2.5 minute by minute, one line per sensor. Hover over it to see where on the route each moment was."
+          },
+          "hotspots": {
+            "title": "Find the hotspots",
+            "text": "Hotspots are stretches of the route where the air was much worse than along the rest of it. Turn them on with the switch.",
+            "k1": "The <b>Hotspots</b> switch draws them on the map. Solid lines were confirmed by most sensors; dashed lines were seen by one.",
+            "k2": "Each hotspot with its street name, how many times worse it was than the typical level, and when the group passed. Click one to zoom to it.",
+            "k3": "The same moments are shaded on the chart.",
+            "tip": "<b>How we find hotspots</b>, at the top right of the panel, explains the method in plain words."
+          },
+          "compare": {
+            "title": "Compare runs side by side",
+            "text": "With 2 to 4 runs ticked, each run gets a column with the same map colours, so you can compare them at a glance.",
+            "k1": "The runs you’re comparing. Remove one with ×, or press <b>Add a run</b>.",
+            "k2": "Colour every map by PM2.5, temperature or humidity, and switch hotspots on for all of them.",
+            "k3": "<b>Report</b> turns this comparison into a report (run leaders and staff).",
+            "k4": "Hotspots for each run. A place that is a hotspot on more than one run gets a ↻ mark."
+          },
+          "share": {
+            "title": "Download, share or make a report",
+            "text": "At the top of a run: <b>View report</b> opens Generate report with this run picked, <b>Share</b> copies a link to exactly this view, and <b>Download</b> gives you the readings, observations and heat data as CSV files."
+          },
+          "ask": {
+            "title": "Ask CityzensAI",
+            "text": "Not sure what to look for? Press <b>Ask CityzensAI</b> and ask in your own words, for example <i>“Is Ikeja worse in the mornings?”</i>. Its answers open runs and comparisons for you.",
+            "k1": "Open CityzensAI (run leaders and staff).",
+            "k2": "Starting points built from your hub. Click one to start.",
+            "k3": "Or type your own question.",
+            "warn": "CityzensAI reads the portal’s data, but it can still get things wrong. Check its numbers on the run page before you quote them."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "“No runs recorded for this hub and year”",
+            "a": "Try another year. A run only appears once its sensor data has been uploaded."
+          },
+          "p2": {
+            "q": "The times don’t match the run’s start time",
+            "a": "The portal shows the sensors’ own clock. The listed start time is the plan; the data shows when the sensors actually recorded."
+          },
+          "p3": {
+            "q": "One sensor’s route jumps around on the map",
+            "a": "Its GPS logged only a few positions. Its readings still count in the charts and the hotspots."
+          },
+          "p4": {
+            "q": "I can’t download anything",
+            "a": "Downloads need you to be signed in."
+          },
+          "p5": {
+            "q": "My run isn’t in the list",
+            "a": "Check the hub and the year, then try <b>All sensor data</b>: the recording may not be linked to the run yet. Tell your hub coordinator."
+          }
+        }
+      },
+      "generate-a-report": {
+        "short": "Generate a report",
+        "title": "How to generate a report",
+        "summary": "Turn one run, or a comparison of 2 to 4 runs, into a report you can edit and download.",
+        "openApp": "Open Generate report",
+        "before": {
+          "need": "A run with its sensor data uploaded.",
+          "signin": "Run leader level, or hub staff.",
+          "words": "<b>WHO guideline</b>: 15 µg/m³ of PM2.5 over 24 hours. <b>Hotspot</b>: a stretch of the route much worse than the rest."
+        },
+        "steps": {
+          "open": {
+            "title": "Choose a run",
+            "text": "Choose <b>Generate report</b> in the dashboard menu, or press <b>View report</b> at the top of a run in the data portal: it opens with that run picked.",
+            "k1": "<b>One run</b>, or <b>Compare 2–4 runs</b>.",
+            "k2": "Pick the <b>hub</b>, the <b>year</b> and the <b>run</b>.",
+            "k3": "Press <b>Generate report</b>. The draft takes a few seconds."
+          },
+          "read": {
+            "title": "Read the report",
+            "text": "The report opens with a headline and the key numbers, then sections on the run, the air, the hotspots and what people saw.",
+            "k1": "The headline sums up the run in one sentence. It is drafted by AI, so check it.",
+            "k2": "Average PM2.5 against the WHO guideline, how much of the time it was above it, the hotspots and the observations.",
+            "k3": "<b>Edit report</b> lets you change the words before you share it."
+          },
+          "sensors": {
+            "title": "Check each sensor",
+            "text": "<b>Each sensor</b> gets a card with its own map and a minute-by-minute chart, so you can see where each one met the worst air.",
+            "k1": "The sensor’s numbers, its route and its chart. The numbered markers on the chart are the hotspots.",
+            "k2": "A note appears when a sensor’s data needs care, for example when its GPS logged only a few positions."
+          },
+          "hotspots": {
+            "title": "See where the air was worst",
+            "text": "<b>Where the air was much worse than the rest of the route</b> puts the hotspots of all the sensors on one map.",
+            "k1": "Solid lines were confirmed by most sensors; dashed lines were seen by one.",
+            "k2": "Each hotspot: the street, how many times worse it was than the typical level, when the group passed, and what Cityzens saw there."
+          },
+          "edit": {
+            "title": "Edit the words",
+            "text": "Press <b>Edit report</b> to change the text. The numbers, maps and charts come from the data and don’t change.",
+            "k1": "<b>What the evidence shows</b>: one point per line.",
+            "k2": "<b>Recommendations</b>: one per line.",
+            "k3": "<b>Ask / next step</b>: the one thing you want decision-makers to do. Press <b>Save edits</b> when you’re done."
+          },
+          "download": {
+            "title": "Download it",
+            "text": "Download the report to present it, or the data behind it.",
+            "k1": "The data: AirBeam readings, observations and hotspots as CSV files, and hotspots as GeoJSON for mapping tools.",
+            "k2": "<b>Download PowerPoint</b> builds slides from the report, including your edits."
+          },
+          "comparePick": {
+            "title": "Compare 2 to 4 runs",
+            "text": "Switch to compare to put several runs in one report. You can also press <b>Report</b> while comparing runs in the data portal.",
+            "k1": "Choose <b>Compare 2–4 runs</b>.",
+            "k2": "Tick the runs. They don’t need to share a route.",
+            "k3": "The runs you picked; remove one with ×. Then press <b>Generate comparison report</b>."
+          },
+          "compareRead": {
+            "title": "Read the comparison",
+            "text": "Each run gets a column: its average, the share of time above the WHO guideline, its route map and its chart on the same scale. The hotspots of every run follow.",
+            "tip": "The same route on different days shows whether the air is changing. Different routes show which streets need attention first."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "My run isn’t in the list",
+            "a": "Only runs with sensor data are listed. Check the hub and the year. If the data hasn’t been uploaded yet, ask your hub coordinator."
+          },
+          "p2": {
+            "q": "The headline or recommendations sound wrong",
+            "a": "They are an AI draft based on the data. Press <b>Edit report</b> and rewrite them in your own words before you share the report."
+          },
+          "p3": {
+            "q": "Download PowerPoint is greyed out",
+            "a": "Save or cancel your edits first. The button works again once you leave editing."
+          },
+          "p4": {
+            "q": "One sensor’s route jumps around on the map",
+            "a": "Its GPS logged only a few positions. Its readings still count in the charts and the hotspots."
+          }
+        }
       }
     }
   }

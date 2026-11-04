@@ -4,7 +4,7 @@ import {useEffect, useMemo, useState} from 'react';
 import Image from 'next/image';
 import {useRouter} from 'next/navigation';
 import {
-  Bell, Check, Download, Network,
+  Bell, Check, Network,
   ShieldCheck, Trophy, Upload, Users, UserRound,
 } from 'lucide-react';
 import {useTranslations} from 'next-intl';
@@ -21,10 +21,7 @@ import {
   type UserOut,
   type UserListOut,
 } from '@/lib/api';
-import {
-  MEDIA_TASKS,
-  RESOURCES,
-} from '@/data/dashboard';
+import {MEDIA_TASKS} from '@/data/dashboard';
 import {can} from '@/lib/permissions';
 import {type Gender} from '@/lib/profile';
 import {saveProfileAction} from '@/app/[locale]/dashboard/profile/actions';
@@ -445,27 +442,6 @@ export function InviteView() {
           </div>
         ) : null}
       </Card>
-    </div>
-  );
-}
-
-export function ResourcesView() {
-  const t = useTranslations('Dashboard');
-  return (
-    <div className="mx-auto max-w-6xl space-y-7">
-      <PageHeader title={t('pages.resourcesTitle')} body={t('pages.resourcesBody')} />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {RESOURCES.map((resource) => (
-          <Card key={resource.id}>
-            <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-cyan">{resource.category}</p>
-            <h3 className="mt-3 text-sm font-semibold text-navy">{resource.title}</h3>
-            <p className="mt-2 text-xs text-navy/50">{resource.format}</p>
-            <button className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-orange">
-              <Download size={14} /> {t('resources.open')}
-            </button>
-          </Card>
-        ))}
-      </div>
     </div>
   );
 }

@@ -133,7 +133,7 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
       ref={rootRef}
     >
       <div className="dash">
-        <div className="panel kpi">
+        <div className="panel kpi" data-tour="portal-kpis">
           <div className="k-label">Avg PM2.5</div>
           <div className="k-value" id="kAvg">
             —<span className="u">µg/m³</span>
@@ -232,7 +232,7 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
               </button>
               <div className="mf-body" id="mapFilterBody" />
             </div>
-            <div className="sensor-legend" id="sensorLegend" hidden>
+            <div className="sensor-legend" id="sensorLegend" data-tour="portal-route" hidden>
               <div className="sl-pick">
                 <span className="sl-pick-label" id="sensorLegendTitle">
                   AirBeam sensors
@@ -266,7 +266,7 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
                 </div>
               </div>
               {showHotspots ? (
-                <div className="sl-hotspots">
+                <div className="sl-hotspots" data-tour="portal-hotspots">
                   <div className="sl-hs-row">
                     <span className="sl-hs-title">
                       Hotspots <span>· {hotspotCount ? `${hotspotCount} found` : 'none found'}</span>
@@ -404,7 +404,7 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
           </div>
         </aside>
 
-        <section className="panel chart-panel">
+        <section className="panel chart-panel" data-tour="portal-chart">
           <div className="p-head">
             <h2>PM2.5 along the route</h2>
             <span className="hint" id="chartHint">
