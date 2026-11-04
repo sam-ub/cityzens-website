@@ -40,6 +40,7 @@ import {
   ratioText,
   Section,
   Tag,
+  type Translate,
 } from './shared';
 
 /** Hotspot cards shown before "Show all". */
@@ -56,65 +57,75 @@ export function hotspotWindows(data: CompareRunData): ChartHotspotWindow[] {
 
 /* ---------- hero: at a glance ---------- */
 
-export function AtAGlance({
-  summary,
-  data,
-  names,
-}: {
-  summary: PmSummary | null;
-  data: CompareRunData;
-  names: Array<string | null> | undefined;
-}) {
-  const t = useTranslations('Dashboard');
+type Names = Array<string | null> | undefined;
+
+/** The four hero tiles as text (the page and the PowerPoint export share them). */
+export function glanceTiles(t: Translate, summary: PmSummary | null, data: CompareRunData, names: Names) {
   const hotspots = data.hotspots?.hotspots ?? [];
   const worst = hotspots[0];
   const obs = data.observations;
+  return [
+    {
+      label: t('report.glance.average'),
+      value: summary ? fmt1(summary.mean) : '—',
+      unit: 'µg/m³',
+      note: summary
+        ? t('report.glance.averageNote', {band: bandName(t, summary.mean), times: (summary.mean / 15).toFixed(1)})
+        : null,
+    },
+    {
+      label: t('report.glance.aboveWho'),
+      value: summary ? `${Math.round(summary.aboveWho)}%` : '—',
+      note: t('report.glance.ofReadings'),
+    },
+    {
+      label: t('report.glance.hotspots'),
+      value: data.hotspots ? String(hotspots.length) : '—',
+      note: worst
+        ? t('report.glance.worst', {ratio: ratioText(worst.ratio), place: hotspotName(t, worst, names)})
+        : data.hotspots
+          ? t('report.glance.noHotspots')
+          : t('report.glance.hotspotsUnavailable'),
+    },
+    {
+      label: t('report.glance.observations'),
+      value: obs.total.toLocaleString(),
+      note: t('report.glance.observationsNote', {negative: obs.negative, positive: obs.positive, neutral: obs.neutral}),
+    },
+  ] as Array<{label: string; value: string; unit?: string; note: string | null}>;
+}
+
+const GLANCE_NOTE_TONES = ['text-[#F2D45C]', 'text-white/70', 'text-white/75', 'text-white/70'];
+
+export function AtAGlance({summary, data, names}: {summary: PmSummary | null; data: CompareRunData; names: Names}) {
+  const t = useTranslations('Dashboard');
   const tile = 'flex flex-col gap-1 rounded-2xl bg-white/[0.07] px-4 py-3.5';
   const label = 'text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/60';
   return (
     <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div className={tile}>
-        <span className={label}>{t('report.glance.average')}</span>
-        <span className="text-[28px] font-semibold leading-tight">
-          {summary ? fmt1(summary.mean) : '—'} <small className="text-[13px] font-medium text-white/60">µg/m³</small>
-        </span>
-        {summary ? (
-          <span className="text-xs text-[#F2D45C]">
-            {t('report.glance.averageNote', {band: bandName(t, summary.mean), times: (summary.mean / 15).toFixed(1)})}
+      {glanceTiles(t, summary, data, names).map((item, i) => (
+        <div key={item.label} className={cn(tile, i === 2 && 'bg-orange/20')}>
+          <span className={cn(label, i === 2 && 'text-[#FFB48A]')}>{item.label}</span>
+          <span className="text-[28px] font-semibold leading-tight">
+            {item.value}
+            {item.unit ? (
+              <>
+                {' '}
+                <small className="text-[13px] font-medium text-white/60">{item.unit}</small>
+              </>
+            ) : null}
           </span>
-        ) : null}
-      </div>
-      <div className={tile}>
-        <span className={label}>{t('report.glance.aboveWho')}</span>
-        <span className="text-[28px] font-semibold leading-tight">{summary ? `${Math.round(summary.aboveWho)}%` : '—'}</span>
-        <span className="text-xs text-white/70">{t('report.glance.ofReadings')}</span>
-      </div>
-      <div className={cn(tile, 'bg-orange/20')}>
-        <span className={cn(label, 'text-[#FFB48A]')}>{t('report.glance.hotspots')}</span>
-        <span className="text-[28px] font-semibold leading-tight">{data.hotspots ? hotspots.length : '—'}</span>
-        <span className="text-xs text-white/75">
-          {worst
-            ? t('report.glance.worst', {ratio: ratioText(worst.ratio), place: hotspotName(t, worst, names)})
-            : data.hotspots
-              ? t('report.glance.noHotspots')
-              : t('report.glance.hotspotsUnavailable')}
-        </span>
-      </div>
-      <div className={tile}>
-        <span className={label}>{t('report.glance.observations')}</span>
-        <span className="text-[28px] font-semibold leading-tight">{obs.total.toLocaleString()}</span>
-        <span className="text-xs text-white/70">
-          {t('report.glance.observationsNote', {negative: obs.negative, positive: obs.positive, neutral: obs.neutral})}
-        </span>
-      </div>
+          {item.note ? <span className={cn('text-xs', GLANCE_NOTE_TONES[i])}>{item.note}</span> : null}
+        </div>
+      ))}
     </div>
   );
 }
 
 /* ---------- 03: plain words and health ---------- */
 
-export function PlainWords({summary, data, names}: {summary: PmSummary; data: CompareRunData; names: Array<string | null> | undefined}) {
-  const t = useTranslations('Dashboard');
+/** "In plain words" and "What this means for health" as text. */
+export function plainWords(t: Translate, summary: PmSummary, data: CompareRunData, names: Names) {
   const top = summary.mix.indexOf(Math.max(...summary.mix));
   const worst = data.hotspots?.hotspots[0];
   const sentences = [
@@ -134,36 +145,55 @@ export function PlainWords({summary, data, names}: {summary: PmSummary; data: Co
   ].filter(Boolean);
   const bandIndex = PM25_BANDS.indexOf(pm25Band(summary.mean));
   const healthKey = ['good', 'moderate', 'sensitive', 'unhealthy', 'veryUnhealthy', 'veryUnhealthy'][bandIndex];
+  return {
+    text: sentences.join(' '),
+    mixLabel: summary.mix
+      .map((share, i) => (share >= 0.5 ? `${bandNameAt(t, i)} ${Math.round(share)}%` : null))
+      .filter(Boolean)
+      .join(' · '),
+    health: [
+      t(`report.health.${healthKey}`),
+      ...(worst ? [t('report.health.hotspot', {place: hotspotName(t, worst, names)})] : []),
+    ],
+    whatIsPm: t('report.health.whatIsPm'),
+  };
+}
+
+export function PlainWords({summary, data, names}: {summary: PmSummary; data: CompareRunData; names: Names}) {
+  const t = useTranslations('Dashboard');
+  const words = plainWords(t, summary, data, names);
   return (
     <div className="mb-7 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
       <div className="rounded-2xl bg-navy/[0.035] p-5">
         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-navy/55">{t('report.plain.title')}</p>
-        <p className="mt-2 text-[15px] leading-7 text-navy/75">{sentences.join(' ')}</p>
+        <p className="mt-2 text-[15px] leading-7 text-navy/75">{words.text}</p>
         <div className="mt-3 flex h-3 overflow-hidden rounded-full">
           {summary.mix.map((share, i) =>
             share > 0 ? <span key={i} style={{width: `${share}%`, background: PM25_BANDS[i].color}} /> : null,
           )}
         </div>
-        <p className="mt-2 text-xs text-navy/60">
-          {summary.mix
-            .map((share, i) => (share >= 0.5 ? `${bandNameAt(t, i)} ${Math.round(share)}%` : null))
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
+        <p className="mt-2 text-xs text-navy/60">{words.mixLabel}</p>
       </div>
       <div className="rounded-2xl border border-navy/10 p-5">
         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-navy/55">{t('report.health.title')}</p>
-        <p className="mt-2 text-sm leading-6 text-navy/80">{t(`report.health.${healthKey}`)}</p>
-        {worst ? (
-          <p className="mt-2 text-sm leading-6 text-navy/80">{t('report.health.hotspot', {place: hotspotName(t, worst, names)})}</p>
-        ) : null}
-        <p className="mt-3 text-xs leading-5 text-navy/55">{t('report.health.whatIsPm')}</p>
+        {words.health.map((line) => (
+          <p key={line} className="mt-2 text-sm leading-6 text-navy/80">
+            {line}
+          </p>
+        ))}
+        <p className="mt-3 text-xs leading-5 text-navy/55">{words.whatIsPm}</p>
       </div>
     </div>
   );
 }
 
 /* ---------- 03: one card per sensor ---------- */
+
+/** The time axis every sensor chart shares, with a little room either side. */
+export function sensorChartRange(span: {start: number; end: number}): [number, number] {
+  const pad = Math.max(60_000, (span.end - span.start) * 0.01);
+  return [span.start - pad, span.end + pad];
+}
 
 export function SensorCards({data, checks}: {data: CompareRunData; checks: DataCheck[]}) {
   const t = useTranslations('Dashboard');
@@ -173,8 +203,7 @@ export function SensorCards({data, checks}: {data: CompareRunData; checks: DataC
   if (!data.sensors.length || !span) {
     return <p className="rounded-2xl bg-navy/[0.025] p-6 text-sm text-navy/50">{t('report.noAirData')}</p>;
   }
-  // A little room either side so the first and last minutes aren't on the edge.
-  const pad = Math.max(60_000, (span.end - span.start) * 0.01);
+  const [xMin, xMax] = sensorChartRange(span);
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -232,8 +261,8 @@ export function SensorCards({data, checks}: {data: CompareRunData; checks: DataC
                 <SensorPmChart
                   points={sensor.points}
                   heat={sensor.heat}
-                  xMin={span.start - pad}
-                  xMax={span.end + pad}
+                  xMin={xMin}
+                  xMax={xMax}
                   windows={windows}
                   label={t('report.sensorCards.chartLabel', {name: sensor.name})}
                   emptyLabel={t('report.noChartReadings')}
@@ -313,11 +342,8 @@ export function HotspotLegend({routeBy}: {routeBy: 'pm' | 'grey'}) {
   );
 }
 
-function HotspotCard({data, hotspot, names}: {data: CompareRunData; hotspot: Hotspot; names: Array<string | null> | undefined}) {
-  const t = useTranslations('Dashboard');
-  const photos = hotspotObservations(data, hotspot)
-    .filter((o) => o.photo)
-    .slice(0, 4);
+/** A hotspot card's text (the page and the PowerPoint export share it). */
+export function hotspotCardText(t: Translate, hotspot: Hotspot, names: Names) {
   const tags = tagCounts(hotspot.observations)
     .slice(0, 6)
     .map(([tag, n]) => `${tag} ${n}`)
@@ -326,6 +352,34 @@ function HotspotCard({data, hotspot, names}: {data: CompareRunData; hotspot: Hot
   const to = clock(hotspot.windowEnd);
   const when = from && to && from !== to ? `${from}–${to}` : from;
   const length = Math.round(hotspot.lengthM);
+  return {
+    name: hotspotName(t, hotspot, names),
+    where: `${(hotspot.startM / 1000).toFixed(2)}–${(hotspot.endM / 1000).toFixed(2)} km`,
+    kind: t(`report.hsKind.${hotspot.kind}`),
+    confirmation: hotspot.confirmed
+      ? t('report.hotspots.confirmedBy', {seen: hotspot.seenBy.length, passed: hotspot.passedBy.length})
+      : t('report.hotspots.oneSensorTag'),
+    ratio: t('report.hotspots.ratio', {ratio: ratioText(hotspot.ratio)}),
+    avg: t('report.hotspots.avg', {value: Math.round(hotspot.mean), band: bandName(t, hotspot.mean)}),
+    peak: t('report.hotspots.peak', {value: Math.round(hotspot.peak), band: bandName(t, hotspot.peak)}),
+    when: `${when ? `${when} · ` : ''}${
+      hotspot.kind === 'slowed'
+        ? t('report.hotspots.slowed', {minutes: Math.round(hotspot.durationMin), length})
+        : t('report.hotspots.length', {length})
+    }`,
+    saw: hotspot.observations.length
+      ? t('report.hotspots.observations', {count: hotspot.observations.length, tags: tags || '—'})
+      : t('report.hotspots.noObs'),
+    humid: hotspot.humid ? t('report.hotspots.humid', {humidity: Math.round(hotspot.humidity ?? 0)}) : null,
+  };
+}
+
+function HotspotCard({data, hotspot, names}: {data: CompareRunData; hotspot: Hotspot; names: Names}) {
+  const t = useTranslations('Dashboard');
+  const photos = hotspotObservations(data, hotspot)
+    .filter((o) => o.photo)
+    .slice(0, 4);
+  const text = hotspotCardText(t, hotspot, names);
   const first = hotspot.rank === 1;
   return (
     <div className={cn('flex flex-col overflow-hidden rounded-2xl border sm:flex-row', first ? 'border-orange' : 'border-navy/10')}>
@@ -357,40 +411,25 @@ function HotspotCard({data, hotspot, names}: {data: CompareRunData; hotspot: Hot
           >
             {hotspot.rank}
           </span>
-          <h3 className="text-[17px] font-semibold text-navy">{hotspotName(t, hotspot, names)}</h3>
-          <span className="text-sm text-navy/50">
-            · {(hotspot.startM / 1000).toFixed(2)}–{(hotspot.endM / 1000).toFixed(2)} km
-          </span>
-          <Tag>{t(`report.hsKind.${hotspot.kind}`)}</Tag>
-          {hotspot.confirmed ? (
-            <Tag tone="green">{t('report.hotspots.confirmedBy', {seen: hotspot.seenBy.length, passed: hotspot.passedBy.length})}</Tag>
-          ) : (
-            <Tag tone="amber">{t('report.hotspots.oneSensorTag')}</Tag>
-          )}
+          <h3 className="text-[17px] font-semibold text-navy">{text.name}</h3>
+          <span className="text-sm text-navy/50">· {text.where}</span>
+          <Tag>{text.kind}</Tag>
+          <Tag tone={hotspot.confirmed ? 'green' : 'amber'}>{text.confirmation}</Tag>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Tag tone="red">{t('report.hotspots.ratio', {ratio: ratioText(hotspot.ratio)})}</Tag>
-          <Tag tone={bandTone(hotspot.mean)}>{t('report.hotspots.avg', {value: Math.round(hotspot.mean), band: bandName(t, hotspot.mean)})}</Tag>
-          <Tag tone={bandTone(hotspot.peak)}>{t('report.hotspots.peak', {value: Math.round(hotspot.peak), band: bandName(t, hotspot.peak)})}</Tag>
+          <Tag tone="red">{text.ratio}</Tag>
+          <Tag tone={bandTone(hotspot.mean)}>{text.avg}</Tag>
+          <Tag tone={bandTone(hotspot.peak)}>{text.peak}</Tag>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
           <dt className="text-navy/55">{t('report.hotspots.when')}</dt>
-          <dd className="font-medium text-navy">
-            {when ? `${when} · ` : ''}
-            {hotspot.kind === 'slowed'
-              ? t('report.hotspots.slowed', {minutes: Math.round(hotspot.durationMin), length})
-              : t('report.hotspots.length', {length})}
-          </dd>
+          <dd className="font-medium text-navy">{text.when}</dd>
           <dt className="text-navy/55">{t('report.hotspots.saw')}</dt>
-          <dd className="font-medium text-navy">
-            {hotspot.observations.length
-              ? t('report.hotspots.observations', {count: hotspot.observations.length, tags: tags || '—'})
-              : t('report.hotspots.noObs')}
-          </dd>
-          {hotspot.humid ? (
+          <dd className="font-medium text-navy">{text.saw}</dd>
+          {text.humid ? (
             <>
               <dt className="text-navy/55">{t('report.hotspots.humidity')}</dt>
-              <dd className="font-medium text-navy">{t('report.hotspots.humid', {humidity: Math.round(hotspot.humidity ?? 0)})}</dd>
+              <dd className="font-medium text-navy">{text.humid}</dd>
             </>
           ) : null}
         </dl>
@@ -453,7 +492,7 @@ export function HotspotsSection({data, names}: {data: CompareRunData; names: Arr
         </div>
       ) : (
         <p className="mt-5 rounded-2xl bg-navy/[0.035] p-5 text-sm leading-6 text-navy/75">
-          {t('report.hotspots.none', {ratio: HOTSPOT_SETTINGS.ratio, typical: fmt1(result.typical)})}
+          {t('report.hotspots.none', {piece: HOTSPOT_SETTINGS.pieceM, ratio: HOTSPOT_SETTINGS.ratio, typical: fmt1(result.typical)})}
         </p>
       )}
     </Section>
@@ -462,8 +501,8 @@ export function HotspotsSection({data, names}: {data: CompareRunData; names: Arr
 
 /* ---------- 06: observations linked to the air ---------- */
 
-export function LinkedToAir({data, names}: {data: CompareRunData; names: Array<string | null> | undefined}) {
-  const t = useTranslations('Dashboard');
+/** Observations logged at the hotspots, as one sentence; null when there are none. */
+export function linkedText(t: Translate, data: CompareRunData, names: Names): string | null {
   const hotspots = (data.hotspots?.hotspots ?? []).filter((h) => h.observations.length);
   if (!hotspots.length) return null;
   const total = hotspots.reduce((n, h) => n + h.observations.length, 0);
@@ -475,17 +514,41 @@ export function LinkedToAir({data, names}: {data: CompareRunData; names: Array<s
     .slice(0, 3)
     .map((h) => t('report.linked.at', {count: h.observations.length, place: hotspotName(t, h, names)}))
     .join('; ');
+  return `${t('report.linked.body', {count: total, tags: tags || '—'})} ${top}.`;
+}
+
+export function LinkedToAir({data, names}: {data: CompareRunData; names: Names}) {
+  const t = useTranslations('Dashboard');
+  const text = linkedText(t, data, names);
+  if (!text) return null;
   return (
     <div className="mt-6 flex flex-col gap-1 rounded-2xl bg-orange-50 px-5 py-4 text-sm leading-6 text-navy/80 sm:flex-row sm:gap-4">
       <b className="shrink-0 text-[#9C4E0C]">{t('report.linked.title')}</b>
-      <span>
-        {t('report.linked.body', {count: total, tags: tags || '—'})} {top}.
-      </span>
+      <span>{text}</span>
     </div>
   );
 }
 
 /* ---------- 08: for analysts ---------- */
+
+/** The "Methods" paragraphs. */
+export function methodLines(t: Translate, data: CompareRunData): string[] {
+  const backbone = backboneSensor(data);
+  return [
+    t('report.analysts.methodBands'),
+    t('report.analysts.methodHotspots', {
+      piece: HOTSPOT_SETTINGS.pieceM,
+      local: HOTSPOT_SETTINGS.localM / 1000,
+      ratio: HOTSPOT_SETTINGS.ratio,
+      floor: HOTSPOT_SETTINGS.floor,
+      max: HOTSPOT_SETTINGS.maxLengthM / 1000,
+      warmup: HOTSPOT_SETTINGS.warmupMs / 60_000,
+    }),
+    ...(backbone && data.sensors.length > 1
+      ? [t('report.analysts.methodBackbone', {sensor: backbone.name, snap: HOTSPOT_SETTINGS.snapM})]
+      : []),
+  ];
+}
 
 export function AnalystsSection({runId, data, names}: {runId: number; data: CompareRunData; names: Array<string | null> | undefined}) {
   const t = useTranslations('Dashboard');
@@ -572,20 +635,9 @@ export function AnalystsSection({runId, data, names}: {runId: number; data: Comp
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="space-y-1.5 text-[13px] leading-6 text-navy/75">
           <p className="font-semibold text-navy">{t('report.analysts.methods')}</p>
-          <p>{t('report.analysts.methodBands')}</p>
-          <p>
-            {t('report.analysts.methodHotspots', {
-              piece: HOTSPOT_SETTINGS.pieceM,
-              local: HOTSPOT_SETTINGS.localM / 1000,
-              ratio: HOTSPOT_SETTINGS.ratio,
-              floor: HOTSPOT_SETTINGS.floor,
-              max: HOTSPOT_SETTINGS.maxLengthM / 1000,
-              warmup: HOTSPOT_SETTINGS.warmupMs / 60_000,
-            })}
-          </p>
-          {backbone && data.sensors.length > 1 ? (
-            <p>{t('report.analysts.methodBackbone', {sensor: backbone.name, snap: HOTSPOT_SETTINGS.snapM})}</p>
-          ) : null}
+          {methodLines(t, data).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </div>
         <div>
           <p className="text-[13px] font-semibold text-navy">{t('report.analysts.downloads')}</p>

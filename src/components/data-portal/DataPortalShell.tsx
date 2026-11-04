@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import {Link, useRouter} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
+import {TourLauncher} from '@/components/tour/TourLauncher';
 import {apiFetch, isApiError, PROJECTS, RUNS} from '@/lib/api';
 import type {AircastSessionOut, Project, RunOut, SessionCityOut} from '@/lib/api';
 import {pm25Band} from '@/lib/aqi';
@@ -328,6 +329,7 @@ export function DataPortalShell({
   initialCompareSessionIds = null,
   canDownload = false,
   canReport = false,
+  canStoryMap = false,
   canUseAgent = false,
 }: {
   /** Run to open on load (from `/data?run=<id>`); ignored when it isn't in the catalogue. */
@@ -347,6 +349,8 @@ export function DataPortalShell({
   canDownload?: boolean;
   /** Whether the visitor may open the Generate Report page (run leaders and staff). */
   canReport?: boolean;
+  /** Whether the visitor sees the Story map button (run leaders and staff). */
+  canStoryMap?: boolean;
   /** Whether the visitor may use the data agent (run leaders and staff). */
   canUseAgent?: boolean;
 }) {
@@ -900,7 +904,7 @@ export function DataPortalShell({
     <div className="space-y-4">
       {filterModes.length > 1 || canUseAgent ? (
         <div className="space-y-2">
-          <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label="What to explore">
+          <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label="What to explore" data-tour="portal-mode">
             {filterModes.map((option) => (
               <button
                 key={option.id}
@@ -919,6 +923,7 @@ export function DataPortalShell({
           {canUseAgent ? (
             <button
               type="button"
+              data-tour="portal-agent"
               aria-pressed={agentOn}
               onClick={() => switchMode('agent')}
               className={cn(
@@ -942,7 +947,7 @@ export function DataPortalShell({
         <PortalAgent chat={agentChat} onOpen={openAgentCard} />
       ) : mode === 'runs' || !PORTAL_SESSIONS_ENABLED ? (
         <>
-          <div className="grid grid-cols-[1.4fr_1fr] gap-2.5">
+          <div className="grid grid-cols-[1.4fr_1fr] gap-2.5" data-tour="portal-filters">
             <label className="block">
               <span className={LABEL}>Hub</span>
               <select
@@ -983,28 +988,30 @@ export function DataPortalShell({
             </label>
           </div>
 
-          <PickDropdown
-            label={`Runs · ${runOptions.length}`}
-            noun={RUN_NOUN}
-            loading={state.status === 'loading'}
-            error={state.status === 'error' ? state.message : null}
-            items={runPickSorted}
-            selected={selected}
-            selectedNames={selected.map((id) => catalogue?.runs.find((run) => run.id === id)?.name)}
-            onToggle={toggleRun}
-            empty="No runs recorded for this hub and year."
-          />
+          <div className="space-y-4" data-tour="portal-runs">
+            <PickDropdown
+              label={`Runs · ${runOptions.length}`}
+              noun={RUN_NOUN}
+              loading={state.status === 'loading'}
+              error={state.status === 'error' ? state.message : null}
+              items={runPickSorted}
+              selected={selected}
+              selectedNames={selected.map((id) => catalogue?.runs.find((run) => run.id === id)?.name)}
+              onToggle={toggleRun}
+              empty="No runs recorded for this hub and year."
+            />
 
-          <SelectionBox
-            count={selected.length}
-            noun={RUN_NOUN}
-            canOpen={selected.length === 1 && selected[0] !== activeRun?.id}
-            openHint={selected.length === 1 && selected[0] === activeRun?.id ? 'This run is open' : null}
-            onOpen={submitRun}
-            onCompare={openCompare}
-            onClear={clearAll}
-            canClear={selected.length > 0 || selectedSessions.length > 0 || viewOpen}
-          />
+            <SelectionBox
+              count={selected.length}
+              noun={RUN_NOUN}
+              canOpen={selected.length === 1 && selected[0] !== activeRun?.id}
+              openHint={selected.length === 1 && selected[0] === activeRun?.id ? 'This run is open' : null}
+              onOpen={submitRun}
+              onCompare={openCompare}
+              onClear={clearAll}
+              canClear={selected.length > 0 || selectedSessions.length > 0 || viewOpen}
+            />
+          </div>
         </>
       ) : (
         <>
@@ -1216,6 +1223,7 @@ export function DataPortalShell({
             projectName={activeRun.projectId != null ? projects[activeRun.projectId] ?? null : null}
             overview={overviews[activeRun.id] ?? null}
             canReport={canReport}
+            canStoryMap={canStoryMap}
             canDownload={canDownload}
             downloading={downloading}
             downloadMessage={downloadMessage}
@@ -1323,6 +1331,7 @@ export function DataPortalShell({
           ) : null}
         </main>
       </div>
+      <TourLauncher tourId="data-portal" />
     </div>
   );
 }

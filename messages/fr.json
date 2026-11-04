@@ -1312,7 +1312,8 @@
         "humid": "{humidity} % ici. Les capteurs peuvent surestimer par air très humide, à prendre avec prudence.",
         "showAll": "Voir les {count} points chauds",
         "showFewer": "Voir moins",
-        "none": "Aucun point chaud : aucun tronçon de 50 m n’a atteint {ratio}× le niveau habituel ({typical} µg/m³). L’air était à un niveau semblable sur tout le parcours."
+        "exportMore": "Les {shown} pires des {count} points chauds. Ils sont tous dans les téléchargements des points chauds sur la page du rapport.",
+        "none": "Aucun point chaud : aucun tronçon de {piece} m n’a atteint {ratio}× le niveau habituel ({typical} µg/m³). L’air était à un niveau semblable sur tout le parcours."
       },
       "linked": {
         "title": "Lien avec l’air",
@@ -1428,7 +1429,7 @@
         "hotspotLevel": "{ratio}× · moy. {mean} · pic {peak}",
         "obsCount": "{count, plural, =0 {aucune observation} one {# observation} other {# observations}}",
         "alsoOn": "aussi chaud sur {run} (n° {rank})",
-        "noHotspots": "Aucun point chaud. Aucun tronçon de 50 m n’a atteint {ratio}× le niveau habituel ({typical} µg/m³) : l’air était à un niveau semblable tout du long.",
+        "noHotspots": "Aucun point chaud. Aucun tronçon de {piece} m n’a atteint {ratio}× le niveau habituel ({typical} µg/m³) : l’air était à un niveau semblable tout du long.",
         "repeatsTitle": "Les lieux qui reviennent.",
         "repeatsSome": "{count, plural, one {# point chaud l’était} other {# points chauds l’étaient}} aussi sur une autre course (marqués ↻).",
         "repeatsNone": "Aucun : aucun point chaud ne revient sur une autre course.",
@@ -1636,6 +1637,537 @@
       "startHub": {
         "q": "Il n'y a pas de hub dans ma ville. Puis-je en créer un ?",
         "a": "Oui. Utilisez Ouvrir un hub pour nous parler de votre ville : l'équipe vous aidera à le lancer, avec formation et matériel."
+      }
+    }
+  },
+  "Guides": {
+    "common": {
+      "breadcrumb": "Fil d’Ariane",
+      "resources": "Ressources",
+      "guides": "Guides",
+      "forLeaders": "Pour les Run Leaders",
+      "forEveryone": "Pour tout le monde",
+      "meta": "{steps} étapes · environ {minutes} min",
+      "takeTourInstead": "Suivre la visite guidée",
+      "tourNote": "La visite se fait sur la vraie page et dure environ une minute.",
+      "leaderNote": "Ce guide s’adresse aux <b>Run Leaders</b>. Vous pouvez le lire dès maintenant ; pour le faire vous-même, terminez le parcours Run Leader dans <training>Formation</training>.",
+      "inThisGuide": "Dans ce guide",
+      "problems": "Problèmes fréquents",
+      "before": {
+        "need": "Il vous faut",
+        "signin": "Connexion",
+        "words": "Vocabulaire"
+      },
+      "nextGuide": "Guide suivant",
+      "tourAvailable": "visite disponible",
+      "readGuide": "Lire le guide",
+      "takeTour": "Suivre la visite"
+    },
+    "links": {
+      "runsPage": "Première course ? Voyez comment vous inscrire",
+      "runPage": "Première fois ? Voyez comment rejoindre une course",
+      "register": "Vous vous inscrivez pour une course ? Voyez comment ça marche"
+    },
+    "resources": {
+      "body": "Votre parcours Cityzens, des guides pas à pas et des modèles pour organiser vos activités.",
+      "startHere": "Commencez ici",
+      "guidesTitle": "Guides pratiques",
+      "guidesNote": "Pas à pas, avec des captures d’écran.",
+      "templatesTitle": "Modèles et listes de contrôle"
+    },
+    "roadmap": {
+      "eyebrow": "Votre parcours Cityzens",
+      "hint": "Chaque étape renvoie à la formation ou au guide qui vous y mène.",
+      "step": "Étape {n}",
+      "youAreHere": "Vous êtes ici",
+      "next": "Ensuite",
+      "done": "Fait",
+      "locked": "Débloqué quand vous devenez Run Leader",
+      "portalNote": "Tout le monde peut consulter. Les Run Leaders ont en plus les téléchargements et CityzensAI.",
+      "readGuide": "Lire le guide",
+      "takeTour": "Suivre la visite",
+      "headline": {
+        "staff": "Le parcours Cityzens, de l’inscription au rapport",
+        "tracker": "Bienvenue, {name}. Prochaine étape : devenir Run Tracker",
+        "leader": "Vous êtes Run Tracker, {name}. Prochaine étape : devenir Run Leader",
+        "create": "Vous êtes Run Leader, {name}. Prochaine étape : créer votre propre course",
+        "portal": "Bravo, {name}. Explorez les données de vos courses",
+        "report": "Transformez vos courses en rapport, {name}"
+      },
+      "stops": {
+        "register": {
+          "title": "S’inscrire",
+          "how": "Devenez Cityzen : créez votre compte gratuit et choisissez votre pôle."
+        },
+        "tracker": {
+          "title": "Devenir Run Tracker",
+          "how": "Terminez le parcours Run Tracker dans l’onglet Formation.",
+          "link": "Formation Run Tracker"
+        },
+        "leader": {
+          "title": "Devenir Run Leader",
+          "how": "Terminez le parcours Run Leader dans l’onglet Formation.",
+          "link": "Formation Run Leader"
+        },
+        "create": {
+          "title": "Créer votre propre course",
+          "how": "Tracez un parcours, choisissez les capteurs, puis publiez-la ou envoyez-la pour approbation.",
+          "link": "Créer une course"
+        },
+        "portal": {
+          "title": "Explorer le portail de données",
+          "how": "Voyez la qualité de l’air de votre course, les points chauds et ce que les gens ont observé."
+        },
+        "report": {
+          "title": "Générer un rapport",
+          "how": "Transformez vos courses en rapport à présenter à votre communauté ou à votre mairie.",
+          "link": "Générer un rapport"
+        }
+      },
+      "join": {
+        "title": "Rejoindre une course : ouvert à tous, à chaque étape",
+        "text": "Aucune formation n’est nécessaire pour rejoindre une course dans votre ville. La plupart des gens commencent ici.",
+        "guide": "Guide : rejoindre une course",
+        "find": "Trouver une course"
+      }
+    },
+    "tour": {
+      "stepOf": "Étape {n} sur {total}",
+      "back": "Retour",
+      "next": "Suivant",
+      "finish": "Terminer",
+      "close": "Fermer la visite",
+      "readGuide": "Lire le guide complet",
+      "launcher": "Visite",
+      "promptTitle": "Suivez une visite d’une minute",
+      "promptText": "Quelques arrêts rapides sur cette page. Vous pouvez la quitter à tout moment.",
+      "start": "Commencer",
+      "notNow": "Pas maintenant",
+      "promptNote": "Affiché une seule fois. La visite reste accessible avec le bouton Visite.",
+      "emptyTitle": "Rien à montrer ici pour l’instant",
+      "emptyText": "Ouvrez la page en entier (sur téléphone, ouvrez les filtres) et relancez la visite, ou lisez le guide."
+    },
+    "tours": {
+      "data-portal": {
+        "promptEyebrow": "Nouveau sur le portail de données ?",
+        "mode": {
+          "title": "Quoi explorer",
+          "text": "Organised runs montre les courses créées sur la plateforme. All sensor data montre tous les enregistrements AirBeam, y compris ceux qui ne font pas partie d’une course."
+        },
+        "filters": {
+          "title": "Choisissez un pôle et une année",
+          "text": "La carte, les chiffres du haut et la frise suivent ce que vous choisissez ici."
+        },
+        "overview": {
+          "title": "Les chiffres en un coup d’œil",
+          "text": "Le nombre de courses, combien ont des données de capteurs, combien de Cityzens y ont participé, et le PM2.5 moyen."
+        },
+        "timeline": {
+          "title": "Toutes les courses par date",
+          "text": "Chaque point est une course, colorée selon son PM2.5 moyen. Les points vides sont des courses encore sans données de capteurs."
+        },
+        "runs": {
+          "title": "Choisir des courses",
+          "text": "Cochez 1 course et appuyez sur Submit pour l’ouvrir. Cochez-en 2, 3 ou 4 pour les comparer côte à côte."
+        },
+        "agent": {
+          "title": "Demander à CityzensAI",
+          "text": "Vous ne savez pas quoi chercher ? Posez votre question avec vos mots. Ses réponses ouvrent des courses et des comparaisons pour vous."
+        },
+        "kpis": {
+          "title": "La course en chiffres",
+          "text": "PM2.5 moyen, maximum et minimum, la qualité de l’air globale et le nombre d’observations."
+        },
+        "route": {
+          "title": "Capteur et couleur",
+          "text": "Choisissez le capteur affiché sur le parcours, et colorez-le selon le PM2.5, la température ou l’humidité."
+        },
+        "hotspots": {
+          "title": "Points chauds",
+          "text": "Activez-les pour voir où l’air était bien pire que sur le reste du parcours. La liste à droite nomme chaque endroit."
+        },
+        "chart": {
+          "title": "Minute par minute",
+          "text": "Le PM2.5 pendant la course, une ligne par capteur. Survolez-le pour voir où se trouvait le groupe à chaque instant."
+        },
+        "actions": {
+          "title": "Rapport, partage, téléchargement",
+          "text": "View report ouvre Générer un rapport avec cette course. Share copie un lien vers cette vue. Download vous donne les données en fichiers CSV."
+        },
+        "compareReport": {
+          "title": "En faire un rapport",
+          "text": "Vous comparez des courses ? Report transforme cette comparaison en rapport à modifier et télécharger."
+        },
+        "more": {
+          "openRun": "Ouvrez une course (cochez-la et appuyez sur Submit), puis appuyez de nouveau sur Visite pour voir la carte, les points chauds et le graphique."
+        }
+      },
+      "report": {
+        "promptEyebrow": "Nouveau sur Générer un rapport ?",
+        "mode": {
+          "title": "Une course ou une comparaison",
+          "text": "Faites un rapport sur une course, ou comparez 2 à 4 courses."
+        },
+        "run": {
+          "title": "Choisir la course",
+          "text": "Choisissez le pôle et l’année au-dessus, puis la course. Seules les courses avec des données de capteurs apparaissent."
+        },
+        "generate": {
+          "title": "Générer",
+          "text": "Construit le rapport à partir des données de la course et en rédige le texte. Cela prend quelques secondes."
+        },
+        "edit": {
+          "title": "Modifier le texte",
+          "text": "Le titre, les constats et les recommandations sont un brouillon. Modifiez-les avant de partager. Les chiffres viennent des données."
+        },
+        "hotspots": {
+          "title": "Points chauds",
+          "text": "Là où l’air était bien pire que sur le reste du parcours, avec ce que les Cityzens y ont observé."
+        },
+        "download": {
+          "title": "Télécharger PowerPoint",
+          "text": "Des diapositives tirées du rapport, avec vos modifications, prêtes à présenter."
+        },
+        "more": {
+          "generate": "Choisissez une course et appuyez sur Générer le rapport, puis appuyez de nouveau sur Visite pour voir comment le modifier et le télécharger."
+        }
+      }
+    },
+    "illus": {
+      "runA": "Run For Clean Air Lagos Island V",
+      "runB": "Run For Clean Air UNILAG V",
+      "runC": "Wuse Market Walk",
+      "whenA": "Sam. 14 nov. · 07:00",
+      "whenC": "Dim. 22 nov. · 08:00",
+      "upcoming": "Courses à venir",
+      "runsCount": "{count} courses",
+      "joinUs": "Rejoignez-nous",
+      "google": "Continuer avec Google",
+      "or": "OU",
+      "createAccount": "Créer un compte",
+      "chooseHub": "Choisissez votre pôle",
+      "hubA": "Lagos Cityzens Hub",
+      "hubB": "Abuja Cityzens Hub",
+      "hubC": "Nairobi Cityzens Hub",
+      "runHub": "Lagos Cityzens Hub · Run for Clean Air",
+      "runMeta": "Sam. 14 nov. · 07:00 · 27 Boyles Street, Lagos Island · 2,9 km",
+      "joinRun": "Join this run",
+      "route": "Parcours",
+      "shirt": "Taille de t-shirt",
+      "whatsapp": "Numéro WhatsApp",
+      "consent": "J’accepte le consentement de participation et les règles de sécurité.",
+      "confirm": "Confirm join",
+      "cancel": "Cancel",
+      "youreIn": "C’est fait",
+      "joinWhatsapp": "Join WhatsApp group"
+    },
+    "guides": {
+      "join-a-run": {
+        "short": "Rejoindre une course",
+        "title": "Comment rejoindre une course",
+        "summary": "Trouvez une course près de chez vous, inscrivez-vous, rejoignez-la et préparez-vous pour le jour J. Aucune expérience nécessaire.",
+        "openApp": "Voir les courses à venir",
+        "before": {
+          "need": "Un téléphone avec WhatsApp.",
+          "signin": "Un compte Cityzens gratuit. Vous le créez à l’étape 2.",
+          "words": "<b>Pôle</b> : le groupe Cityzens de votre ville. <b>Run Leader</b> : la personne qui organise la course."
+        },
+        "steps": {
+          "find": {
+            "title": "Trouvez une course près de chez vous",
+            "text": "Allez dans <b>Courses</b> sur le site Cityzens. Les courses à venir sont en haut, avec le pôle, la date et l’heure de départ. Cliquez sur l’une d’elles pour voir le parcours et les détails."
+          },
+          "account": {
+            "title": "Créez un compte ou connectez-vous",
+            "text": "Pour rejoindre une course, il faut un compte Cityzens gratuit. Vous ne le faites qu’une fois.",
+            "k1": "Inscrivez-vous avec Google, ou avec votre e-mail et un mot de passe.",
+            "k2": "Choisissez votre <b>pôle</b> : la ville où vous courrez."
+          },
+          "join": {
+            "title": "Appuyez sur « Join this run »",
+            "text": "Sur la page de la course, vérifiez la date, le point de rendez-vous et le parcours, puis appuyez sur <b>Join this run</b>."
+          },
+          "form": {
+            "title": "Remplissez le court formulaire",
+            "text": "Votre Run Leader s’en sert pour préparer la journée.",
+            "k1": "Votre taille de t-shirt (seulement pour les courses qui en distribuent).",
+            "k2": "Un numéro WhatsApp où votre Run Leader peut vous joindre.",
+            "k3": "Lisez et acceptez le consentement et les règles de sécurité.",
+            "k4": "Appuyez sur <b>Confirm join</b>."
+          },
+          "whatsapp": {
+            "title": "Rejoignez le groupe WhatsApp",
+            "text": "Une fois inscrit, un bouton <b>Join WhatsApp group</b> apparaît sur la page de la course. Votre Run Leader y partage le rendez-vous et les changements éventuels."
+          },
+          "day": {
+            "title": "Le jour J",
+            "text": "Arrivez à l’heure au point de rendez-vous, téléphone chargé. Votre Run Leader distribue les capteurs et vous explique quoi faire.",
+            "tip": "Vous ne pouvez plus venir ? Prévenez votre Run Leader dans le groupe WhatsApp pour qu’une autre personne prenne votre place."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "Il n’y a aucune course à venir",
+            "a": "De nouvelles courses sont ajoutées régulièrement. Suivez votre pôle sur WhatsApp ou Instagram pour savoir quand la prochaine ouvre."
+          },
+          "p2": {
+            "q": "On me demande de choisir un pôle",
+            "a": "Choisissez la ville où vous courrez. Vous ne le faites qu’une fois."
+          },
+          "p3": {
+            "q": "Je ne vois pas le bouton WhatsApp",
+            "a": "Il apparaît après avoir appuyé sur <b>Confirm join</b>. Actualisez la page de la course ; s’il manque toujours, demandez à votre pôle sur WhatsApp ou Instagram."
+          }
+        }
+      },
+      "create-a-run": {
+        "short": "Créer une course",
+        "title": "Comment créer une course",
+        "summary": "Tracez le parcours, choisissez vos capteurs et publiez la course, ou envoyez-la pour approbation.",
+        "openApp": "Ouvrir Créer une course",
+        "before": {
+          "need": "Les informations de la course, une image d’affiche, un lien de groupe WhatsApp et les capteurs utilisés.",
+          "signin": "Niveau Run Leader, ou équipe du pôle.",
+          "words": "<b>Pôle</b> : le groupe Cityzens de votre ville. <b>AirBeam</b> : le capteur de qualité de l’air que porte chaque coureur."
+        },
+        "steps": {
+          "open": {
+            "title": "Ouvrez Créer une course",
+            "text": "Choisissez <b>Courses et événements</b> dans le menu du tableau de bord.",
+            "k1": "Ouvrez l’onglet <b>Create a run</b>.",
+            "k2": "<b>My runs</b> liste les courses que vous avez créées, avec un lien à partager et des boutons pour voir les inscrits ou modifier la course."
+          },
+          "details": {
+            "title": "Nommez et décrivez la course",
+            "text": "Commencez par ce que les gens verront sur la page de la course.",
+            "k1": "<b>Run name</b> : court et clair, par exemple le quartier et la date.",
+            "k2": "<b>Description</b> : le but de la course, le parcours et quoi apporter.",
+            "k3": "<b>Flyer image</b> : une photo ou une affiche pour la carte et la page de la course."
+          },
+          "when": {
+            "title": "Indiquez quand et où se retrouver",
+            "text": "La course doit avoir lieu à une date future.",
+            "k1": "La date (<b>Date</b>) et l’heure de départ (<b>Starting time</b>).",
+            "k2": "L’adresse de rendez-vous (<b>Meeting address</b>) : où le groupe se retrouve avant le départ."
+          },
+          "hub": {
+            "title": "Choisissez le pôle et le groupe WhatsApp",
+            "text": "Ils déterminent qui voit la course et où sont envoyés les inscrits.",
+            "k1": "<b>Country</b> et <b>Hub</b>. Le pôle détermine aussi les capteurs que vous pouvez choisir.",
+            "k2": "<b>Project</b> (facultatif) : reliez la course à un projet si elle en fait partie.",
+            "k3": "<b>WhatsApp group link</b> : créez d’abord le groupe, puis collez ici son lien d’invitation."
+          },
+          "sensors": {
+            "title": "Choisissez les capteurs",
+            "text": "Cochez les capteurs AirBeam que le groupe portera. Il faut au moins un capteur en état de marche.",
+            "k1": "Les capteurs de votre pôle. Cochez chacun de ceux qui partent sur la course.",
+            "k2": "<b>Select all in this hub</b> les coche tous d’un coup."
+          },
+          "route": {
+            "title": "Tracez le parcours",
+            "text": "Le parcours doit compter au moins deux points.",
+            "k1": "<b>Draw on map</b>, ou <b>Import Google Maps link</b> pour utiliser un lien d’itinéraire partagé.",
+            "k2": "Cliquez sur la carte dans l’ordre de la course : le premier point est le départ, le dernier l’arrivée. Faites glisser un point pour le déplacer ; utilisez le bouton main pour déplacer la carte.",
+            "k3": "<b>Undo point</b> et <b>Clear route</b>. La distance se met à jour pendant le tracé."
+          },
+          "submit": {
+            "title": "Envoyez ou publiez",
+            "text": "Appuyez sur <b>Submit run</b>. Un coordinateur du pôle la vérifie et la publie. Les coordinateurs, superviseurs et administrateurs voient <b>Create and publish run</b>, qui la publie directement.",
+            "tip": "Une fois publiée, copiez le lien de la course depuis <b>My runs</b> et partagez-le avec votre communauté. Toute personne qui l’ouvre peut s’inscrire en quelques gestes."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "Le bouton d’envoi reste grisé",
+            "a": "Tous les champs sauf <b>Project</b> sont obligatoires, la date doit être future, au moins un capteur doit être coché et le parcours doit compter au moins deux points."
+          },
+          "p2": {
+            "q": "Aucun capteur dans la liste",
+            "a": "Les capteurs sont listés par pôle. Vérifiez que le pôle est le bon. Si votre pôle n’en a aucun, demandez à votre coordinateur."
+          },
+          "p3": {
+            "q": "Mon lien Google Maps ne s’importe pas",
+            "a": "Utilisez un lien d’itinéraire partagé depuis Google Maps (<b>Partager</b>, puis <b>Copier le lien</b>). Si cela échoue encore, tracez le parcours sur la carte."
+          },
+          "p4": {
+            "q": "Je ne trouve pas Créer une course",
+            "a": "C’est réservé aux Run Leaders et à l’équipe du pôle. Terminez le parcours Run Leader dans l’onglet <b>Formation</b>."
+          },
+          "p5": {
+            "q": "Je dois modifier une course après l’avoir envoyée",
+            "a": "Retrouvez-la dans <b>My runs</b> et appuyez sur <b>Edit run</b>."
+          }
+        }
+      },
+      "data-portal": {
+        "short": "Utiliser le portail de données",
+        "title": "Comment utiliser le portail de données",
+        "summary": "Trouvez des courses, lisez la carte et le graphique, repérez les points chauds, comparez des courses et téléchargez les données.",
+        "openApp": "Ouvrir le portail de données",
+        "before": {
+          "need": "Un ordinateur portable est plus pratique. Ça marche aussi sur téléphone.",
+          "signin": "Nécessaire pour télécharger. CityzensAI est réservé aux Run Leaders et à l’équipe.",
+          "words": "<b>PM2.5</b> : poussières fines et fumée dans l’air. <b>Point chaud</b> : une portion du parcours bien pire que le reste."
+        },
+        "steps": {
+          "open": {
+            "title": "Ouvrez le portail de données",
+            "text": "Choisissez <b>Portail de données</b> dans le menu du tableau de bord ou dans la barre du haut du site. Pas besoin de vous connecter pour consulter.",
+            "k1": "<b>Organised runs</b> montre les courses créées sur la plateforme. <b>All sensor data</b> montre tous les enregistrements AirBeam, y compris ceux qui ne font pas partie d’une course."
+          },
+          "hub": {
+            "title": "Choisissez un pôle et une année",
+            "text": "La carte, les chiffres du haut et la frise se mettent à jour aussitôt.",
+            "k1": "Choisissez votre <b>pôle</b> (Hub) et l’<b>année</b> (Year).",
+            "k2": "Le nombre de courses, combien ont des données de capteurs, combien de Cityzens y ont participé, et le PM2.5 moyen.",
+            "k3": "Toutes les courses par date. Les points vides sont des courses encore sans données de capteurs."
+          },
+          "pick": {
+            "title": "Choisissez une course, ou jusqu’à quatre pour comparer",
+            "text": "Ouvrez <b>Choose runs</b> et cochez les courses voulues. Chacune affiche son PM2.5 moyen, coloré selon la qualité de l’air. Puis appuyez sur <b>Submit</b>.",
+            "tip": "Cochez 1 course pour l’ouvrir seule. Cochez-en 2, 3 ou 4 pour les comparer côte à côte."
+          },
+          "read": {
+            "title": "Lire une course",
+            "text": "Une course s’ouvre sur un seul écran : les chiffres en haut, la carte au milieu, le graphique en dessous et les détails à droite.",
+            "k1": "La course, sa date et le pôle. Les heures des données indiquent quand les capteurs ont réellement enregistré, ce qui peut différer de l’heure prévue.",
+            "k2": "PM2.5 moyen, maximum et minimum, la qualité de l’air globale et le nombre d’observations.",
+            "k3": "Choisissez le capteur affiché sur le parcours, et colorez-le selon le PM2.5, la température ou l’humidité.",
+            "k4": "Le PM2.5 minute par minute, une ligne par capteur. Survolez-le pour voir où se trouvait le groupe à chaque instant."
+          },
+          "hotspots": {
+            "title": "Trouvez les points chauds",
+            "text": "Les points chauds sont des portions du parcours où l’air était bien pire que sur le reste. Activez-les avec l’interrupteur.",
+            "k1": "L’interrupteur <b>Hotspots</b> les dessine sur la carte. Les traits pleins ont été confirmés par la plupart des capteurs ; les pointillés, par un seul.",
+            "k2": "Chaque point chaud avec le nom de la rue, combien de fois pire il était que le niveau habituel, et quand le groupe est passé. Cliquez pour zoomer dessus.",
+            "k3": "Les mêmes moments sont ombrés sur le graphique.",
+            "tip": "<b>How we find hotspots</b>, en haut à droite du panneau, explique la méthode en mots simples."
+          },
+          "compare": {
+            "title": "Comparez des courses côte à côte",
+            "text": "Avec 2 à 4 courses cochées, chacune a sa colonne avec les mêmes couleurs de carte, pour les comparer d’un coup d’œil.",
+            "k1": "Les courses comparées. Retirez-en une avec ×, ou appuyez sur <b>Add a run</b>.",
+            "k2": "Colorez toutes les cartes selon le PM2.5, la température ou l’humidité, et activez les points chauds partout.",
+            "k3": "<b>Report</b> transforme cette comparaison en rapport (Run Leaders et équipe).",
+            "k4": "Les points chauds de chaque course. Un endroit chaud sur plusieurs courses porte la marque ↻."
+          },
+          "share": {
+            "title": "Télécharger, partager ou faire un rapport",
+            "text": "En haut d’une course : <b>View report</b> ouvre Générer un rapport avec cette course choisie, <b>Share</b> copie un lien vers cette vue exacte, et <b>Download</b> vous donne les mesures, les observations et les données de chaleur en fichiers CSV."
+          },
+          "ask": {
+            "title": "Demander à CityzensAI",
+            "text": "Vous ne savez pas quoi chercher ? Appuyez sur <b>Ask CityzensAI</b> et posez votre question avec vos mots, par exemple <i>« Ikeja est-il pire le matin ? »</i>. Ses réponses ouvrent des courses et des comparaisons pour vous.",
+            "k1": "Ouvrez CityzensAI (Run Leaders et équipe).",
+            "k2": "Des pistes tirées de votre pôle. Cliquez sur l’une d’elles pour commencer.",
+            "k3": "Ou tapez votre propre question.",
+            "warn": "CityzensAI lit les données du portail, mais il peut se tromper. Vérifiez ses chiffres sur la page de la course avant de les citer."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "« No runs recorded for this hub and year »",
+            "a": "Essayez une autre année. Une course n’apparaît qu’une fois ses données de capteurs chargées."
+          },
+          "p2": {
+            "q": "Les heures ne correspondent pas à l’heure de départ",
+            "a": "Le portail affiche l’horloge des capteurs. L’heure de départ indiquée est prévue ; les données montrent quand les capteurs ont réellement enregistré."
+          },
+          "p3": {
+            "q": "Le parcours d’un capteur saute sur la carte",
+            "a": "Son GPS n’a enregistré que quelques positions. Ses mesures comptent quand même dans les graphiques et les points chauds."
+          },
+          "p4": {
+            "q": "Je ne peux rien télécharger",
+            "a": "Il faut être connecté pour télécharger."
+          },
+          "p5": {
+            "q": "Ma course n’est pas dans la liste",
+            "a": "Vérifiez le pôle et l’année, puis essayez <b>All sensor data</b> : l’enregistrement n’est peut-être pas encore relié à la course. Prévenez votre coordinateur."
+          }
+        }
+      },
+      "generate-a-report": {
+        "short": "Générer un rapport",
+        "title": "Comment générer un rapport",
+        "summary": "Transformez une course, ou une comparaison de 2 à 4 courses, en rapport à modifier et télécharger.",
+        "openApp": "Ouvrir Générer un rapport",
+        "before": {
+          "need": "Une course dont les données de capteurs ont été chargées.",
+          "signin": "Niveau Run Leader, ou équipe du pôle.",
+          "words": "<b>Seuil de l’OMS</b> : 15 µg/m³ de PM2.5 sur 24 heures. <b>Point chaud</b> : une portion du parcours bien pire que le reste."
+        },
+        "steps": {
+          "open": {
+            "title": "Choisissez une course",
+            "text": "Choisissez <b>Générer un rapport</b> dans le menu du tableau de bord, ou appuyez sur <b>View report</b> en haut d’une course dans le portail de données : la course est déjà choisie.",
+            "k1": "<b>Une course</b> ou <b>Comparer 2 à 4 courses</b>.",
+            "k2": "Choisissez le <b>pôle</b>, l’<b>année</b> et la <b>course</b>.",
+            "k3": "Appuyez sur <b>Générer le rapport</b>. Le brouillon prend quelques secondes."
+          },
+          "read": {
+            "title": "Lisez le rapport",
+            "text": "Le rapport s’ouvre sur un titre et les chiffres clés, puis des sections sur la course, l’air, les points chauds et ce que les gens ont observé.",
+            "k1": "Le titre résume la course en une phrase. Il est rédigé par l’IA : vérifiez-le.",
+            "k2": "Le PM2.5 moyen face au seuil de l’OMS, la part du temps au-dessus, les points chauds et les observations.",
+            "k3": "<b>Modifier le rapport</b> vous permet de changer le texte avant de le partager."
+          },
+          "sensors": {
+            "title": "Vérifiez chaque capteur",
+            "text": "<b>Chaque capteur</b> a sa carte et son graphique minute par minute, pour voir où chacun a rencontré l’air le plus pollué.",
+            "k1": "Les chiffres du capteur, son parcours et son graphique. Les repères numérotés sur le graphique sont les points chauds.",
+            "k2": "Une note apparaît quand les données d’un capteur demandent de la prudence, par exemple quand son GPS n’a enregistré que quelques positions."
+          },
+          "hotspots": {
+            "title": "Voyez où l’air était le pire",
+            "text": "<b>Là où l’air était bien pire que sur le reste du parcours</b> réunit sur une carte les points chauds de tous les capteurs.",
+            "k1": "Les traits pleins ont été confirmés par la plupart des capteurs ; les pointillés, par un seul.",
+            "k2": "Chaque point chaud : la rue, combien de fois pire il était que le niveau habituel, quand le groupe est passé, et ce que les Cityzens y ont observé."
+          },
+          "edit": {
+            "title": "Modifiez le texte",
+            "text": "Appuyez sur <b>Modifier le rapport</b> pour changer le texte. Les chiffres, cartes et graphiques viennent des données et ne changent pas.",
+            "k1": "<b>Ce que montrent les données</b> : un point par ligne.",
+            "k2": "<b>Recommandations</b> : une par ligne.",
+            "k3": "<b>Demande / prochaine étape</b> : la chose que vous voulez que les décideurs fassent. Appuyez sur <b>Enregistrer</b> quand vous avez fini."
+          },
+          "download": {
+            "title": "Téléchargez-le",
+            "text": "Téléchargez le rapport pour le présenter, ou les données qui l’appuient.",
+            "k1": "Les données : mesures AirBeam, observations et points chauds en CSV, et points chauds en GeoJSON pour les outils de cartographie.",
+            "k2": "<b>Télécharger PowerPoint</b> crée des diapositives à partir du rapport, avec vos modifications."
+          },
+          "comparePick": {
+            "title": "Comparez 2 à 4 courses",
+            "text": "Passez en mode comparaison pour réunir plusieurs courses dans un rapport. Vous pouvez aussi appuyer sur <b>Report</b> en comparant des courses dans le portail de données.",
+            "k1": "Choisissez <b>Comparer 2 à 4 courses</b>.",
+            "k2": "Cochez les courses. Elles n’ont pas besoin d’avoir le même parcours.",
+            "k3": "Les courses choisies ; retirez-en une avec ×. Puis appuyez sur <b>Générer le rapport comparatif</b>."
+          },
+          "compareRead": {
+            "title": "Lisez la comparaison",
+            "text": "Chaque course a sa colonne : sa moyenne, la part du temps au-dessus du seuil de l’OMS, sa carte et son graphique à la même échelle. Viennent ensuite les points chauds de chaque course.",
+            "tip": "Le même parcours à des jours différents montre si l’air évolue. Des parcours différents montrent quelles rues méritent d’abord de l’attention."
+          }
+        },
+        "problems": {
+          "p1": {
+            "q": "Ma course n’est pas dans la liste",
+            "a": "Seules les courses avec des données de capteurs apparaissent. Vérifiez le pôle et l’année. Si les données ne sont pas encore chargées, demandez à votre coordinateur."
+          },
+          "p2": {
+            "q": "Le titre ou les recommandations sonnent faux",
+            "a": "C’est un brouillon d’IA tiré des données. Appuyez sur <b>Modifier le rapport</b> et réécrivez-les avec vos mots avant de partager le rapport."
+          },
+          "p3": {
+            "q": "Télécharger PowerPoint est grisé",
+            "a": "Enregistrez ou annulez d’abord vos modifications. Le bouton refonctionne une fois sorti du mode édition."
+          },
+          "p4": {
+            "q": "Le parcours d’un capteur saute sur la carte",
+            "a": "Son GPS n’a enregistré que quelques positions. Ses mesures comptent quand même dans les graphiques et les points chauds."
+          }
+        }
       }
     }
   }

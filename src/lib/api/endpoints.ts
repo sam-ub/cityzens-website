@@ -97,6 +97,9 @@ export const RUNS = {
   briefFacts: (runId: number) => `/runs/${runId}/brief/facts` as const,
   briefDraft: (runId: number) => `/runs/${runId}/brief/draft` as const,
   briefExport: (runId: number) => `/runs/${runId}/brief/export` as const,
+  story: (runId: number) => `/runs/${runId}/story` as const,
+  storyPhotos: (runId: number) => `/runs/${runId}/story/photos` as const,
+  storyPhoto: (runId: number, photoId: number) => `/runs/${runId}/story/photos/${photoId}` as const,
 } as const;
 
 export const PROJECTS = {

@@ -248,7 +248,7 @@ export function PortalOverview({
 
   return (
     <div className="portal-overview flex h-full min-h-0 flex-col gap-3 bg-[#e8edf4] p-3 md:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-1" data-tour="portal-overview">
         <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
           <div className="flex flex-col">
             <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">Showing</span>
@@ -284,7 +284,7 @@ export function PortalOverview({
         ) : null}
       </div>
 
-      <div className="flex items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-[0_1px_2px_rgba(1,19,67,0.06)] md:gap-6 md:px-5">
+      <div className="flex items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-[0_1px_2px_rgba(1,19,67,0.06)] md:gap-6 md:px-5" data-tour="portal-timeline">
         <span className="hidden w-24 shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/50 sm:block">
           {stripLabel}
         </span>

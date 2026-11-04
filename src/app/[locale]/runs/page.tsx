@@ -3,6 +3,7 @@ import {Nav, Footer} from '@/components/ui/Chrome';
 import {Eyebrow, Section} from '@/components/ui';
 import {RunCard} from '@/components/runs/RunCard';
 import {getPublicRuns} from '@/lib/public-runs';
+import {Link} from '@/i18n/navigation';
 import type {PublicRun} from '@/lib/public-runs';
 import type {Locale} from '@/i18n/routing';
 
@@ -16,7 +17,11 @@ export default async function RunsPage({
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
 
-  const [feed, t] = await Promise.all([getPublicRuns(), getTranslations('RunsPage')]);
+  const [feed, t, tg] = await Promise.all([
+    getPublicRuns(),
+    getTranslations('RunsPage'),
+    getTranslations('Guides'),
+  ]);
 
   return (
     <>
@@ -32,6 +37,14 @@ export default async function RunsPage({
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
               {t('body')}
+            </p>
+            <p className="mt-6">
+              <Link
+                href="/guides/join-a-run"
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/25"
+              >
+                {tg('links.runsPage')} →
+              </Link>
             </p>
           </div>
         </section>

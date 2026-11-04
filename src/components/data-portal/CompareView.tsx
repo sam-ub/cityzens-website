@@ -398,6 +398,7 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
               <Link
                 href={{pathname: '/dashboard/report', query: {compare: runs.map((run) => run.id).join(',')}}}
                 className={BUTTON}
+                data-tour="portal-compare-report"
               >
                 <FileText size={16} aria-hidden />
                 Report

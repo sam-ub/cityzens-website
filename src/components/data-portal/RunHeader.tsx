@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {
+  BookOpen,
   CalendarDays,
   Check,
   ChevronDown,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
+import {apiFetch, RUNS, type RunStoryOut} from '@/lib/api';
 import type {PortalRunOption} from '@/data/portal-runs';
 import type {RunOverview} from '@/lib/runs/run-overview';
 
@@ -31,6 +33,8 @@ type Props = {
   overview: RunOverview | null;
   /** Run leaders and staff only (same rule as the Generate Report page). */
   canReport: boolean;
+  /** Run leaders and staff only; the button stays inactive until the run's story is ready. */
+  canStoryMap?: boolean;
   /** Signed-in visitors only. */
   canDownload: boolean;
   downloading: DownloadKind | null;
@@ -90,6 +94,57 @@ function useDismiss(open: boolean, close: () => void) {
 const BUTTON =
   'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-navy/12 bg-white px-3.5 text-sm font-semibold text-navy transition hover:border-orange/30 hover:bg-orange-50';
 
+/** Why the story map can't open yet, in the words a run leader can act on. */
+function storyBlocker(story: RunStoryOut | null, failed: boolean): string | null {
+  if (failed) return 'Could not check this run’s story photos. Reload to try again.';
+  if (!story) return 'Checking story photos…';
+  if (!story.has_gps_track) return 'No GPS track for this run, so there is no route to tell the story on.';
+  const missing = story.missing_slots.map((slot) => (slot === 'start_group' ? 'start group photo' : 'end group photo'));
+  if (missing.length) return `Waiting for the hub coordinator to upload the ${missing.join(' and the ')}.`;
+  return null;
+}
+
+/** "Story map": opens once the compulsory photos are uploaded and the run has a GPS track. */
+function StoryMapButton({runId}: {runId: number}) {
+  const [story, setStory] = useState<RunStoryOut | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    setStory(null);
+    setFailed(false);
+    apiFetch<RunStoryOut>(RUNS.story(runId), {signal: abort.signal})
+      .then(setStory)
+      .catch(() => {
+        if (!abort.signal.aborted) setFailed(true);
+      });
+    return () => abort.abort();
+  }, [runId]);
+
+  const blocker = story?.ready ? null : storyBlocker(story, failed);
+  if (!blocker) {
+    return (
+      <Link href={{pathname: '/data/story', query: {run: String(runId)}}} className={BUTTON}>
+        <BookOpen size={16} aria-hidden />
+        Story map
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      aria-disabled="true"
+      title={blocker}
+      aria-label={`Story map (unavailable): ${blocker}`}
+      onClick={(event) => event.preventDefault()}
+      className={cn(BUTTON, 'cursor-not-allowed opacity-50 hover:border-navy/12 hover:bg-white')}
+    >
+      {story || failed ? <BookOpen size={16} aria-hidden /> : <Loader2 size={16} className="animate-spin" aria-hidden />}
+      Story map
+    </button>
+  );
+}
+
 export function RunHeader({
   kind = 'run',
   run,
@@ -97,6 +152,7 @@ export function RunHeader({
   projectName,
   overview,
   canReport,
+  canStoryMap = false,
   canDownload,
   downloading,
   downloadMessage,
@@ -175,13 +231,14 @@ export function RunHeader({
         ) : null}
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5" data-tour="portal-actions">
         {canReport ? (
           <Link href={{pathname: '/dashboard/report', query: {run: String(run.id)}}} className={BUTTON}>
             <FileText size={16} aria-hidden />
             View report
           </Link>
         ) : null}
+        {canStoryMap && kind === 'run' ? <StoryMapButton runId={run.id} /> : null}
 
         <div ref={shareRef} className="relative">
           <button

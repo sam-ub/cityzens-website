@@ -3,9 +3,10 @@
 import dynamic from 'next/dynamic';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Check, Copy, Link2, MapPin, MousePointer2, Radio, Users} from 'lucide-react';
-import {useLocale} from 'next-intl';
+import {useLocale, useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import type {SessionUser} from '@/data/types';
+import {guideHref} from '@/data/guides';
 import {
   apiFetch,
   HUBS,
@@ -31,6 +32,7 @@ import {hubCenter, hubCountry} from '@/lib/runs/hub-geo';
 import {RunConsent, runConsentBody} from '@/components/runs/RunConsent';
 import {Card, PageHeader, PrimaryButton, StatusBadge} from './DashboardUI';
 import {HeatDataUpload} from './HeatDataUpload';
+import {StoryPhotosDialog} from './StoryPhotosDialog';
 import {Toast, useToast, type ToastTone} from './Toast';
 
 const RunRouteMap = dynamic(() => import('./RunRouteMap'), {ssr: false});
@@ -114,6 +116,17 @@ function canViewRunParticipants(user: SessionUser, run: RunOut) {
     return user.hubId != null && String(run.hub_ref_id ?? '') === user.hubId;
   }
   return hasLevel(user, 'run-leader') && run.organiser_id != null && String(run.organiser_id) === user.id;
+}
+
+/** Story-map photos: the run's own hub coordinator, hub supervisors and admins (the backend checks the same). */
+function canManageStoryPhotos(user: SessionUser, run: RunOut) {
+  if (user.staffRoles.includes('admin') || user.staffRoles.includes('supervisor')) return true;
+  return (
+    can(user, 'manage-story-photos') &&
+    user.staffRoles.includes('hub-coordinator') &&
+    user.hubId != null &&
+    String(run.hub_ref_id ?? '') === user.hubId
+  );
 }
 
 function DeleteRunButton({
@@ -968,6 +981,7 @@ function PastRunsView({user}: {user: SessionUser}) {
   const [viewing, setViewing] = useState<RunOut | null>(null);
   const [pulling, setPulling] = useState<RunOut | null>(null);
   const [heatRun, setHeatRun] = useState<RunOut | null>(null);
+  const [storyRun, setStoryRun] = useState<RunOut | null>(null);
   const canDelete = can(user, 'delete-run');
   const canPullData = user.staffRoles.includes('admin');
 
@@ -1064,6 +1078,15 @@ function PastRunsView({user}: {user: SessionUser}) {
                   Heat data
                 </button>
               ) : null}
+              {canManageStoryPhotos(user, run) ? (
+                <button
+                  type="button"
+                  onClick={() => setStoryRun(run)}
+                  className="rounded-full border border-navy/15 px-4 py-2 text-sm font-semibold text-navy"
+                >
+                  Story photos
+                </button>
+              ) : null}
               {canDelete ? (
                 <DeleteRunButton
                   run={run}
@@ -1072,6 +1095,7 @@ function PastRunsView({user}: {user: SessionUser}) {
                     if (viewing?.id === run.id) setViewing(null);
                     if (pulling?.id === run.id) setPulling(null);
                     if (heatRun?.id === run.id) setHeatRun(null);
+                    if (storyRun?.id === run.id) setStoryRun(null);
                     void load();
                   }}
                   onError={setError}
@@ -1084,6 +1108,7 @@ function PastRunsView({user}: {user: SessionUser}) {
       {viewing ? <ParticipantList run={viewing} onClose={() => setViewing(null)} /> : null}
       {pulling ? <PullDataDialog run={pulling} onClose={() => setPulling(null)} /> : null}
       {heatRun ? <HeatDataUpload run={heatRun} onClose={() => setHeatRun(null)} /> : null}
+      {storyRun ? <StoryPhotosDialog run={storyRun} onClose={() => setStoryRun(null)} /> : null}
       {!error ? (
         <div className="flex justify-center">
           <button
@@ -1357,6 +1382,7 @@ function JoinForm({run, onDone, onCancel}: {run: RunOut; onDone: () => void; onC
 }
 
 export function SharedRunJoin({slug}: {slug: string}) {
+  const tg = useTranslations('Guides');
   const [run, setRun] = useState<RunOut | null>(null);
   const [joining, setJoining] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -1425,6 +1451,13 @@ export function SharedRunJoin({slug}: {slug: string}) {
             {run.run_distance != null ? ` · ${Number(run.run_distance).toFixed(2)} km` : ''}
           </p>
         </div>
+        {!run.is_joined ? (
+          <p className="mt-4 text-xs">
+            <Link href={guideHref('join-a-run')} className="font-semibold text-orange-800 hover:underline">
+              {tg('links.runPage')} →
+            </Link>
+          </p>
+        ) : null}
       </Card>
 
       <Card>

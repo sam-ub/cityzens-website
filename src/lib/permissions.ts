@@ -14,7 +14,10 @@ export type Capability =
   | 'view-hub-people'
   | 'view-data'
   | 'generate-report'
+  | 'view-story-map'
+  | 'manage-story-photos'
   | 'view-resources'
+  | 'view-templates'
   | 'register-participants'
   | 'invite-people';
 
@@ -78,7 +81,16 @@ export function can(user: SessionUser, capability: Capability): boolean {
       return true;
     case 'generate-report':
       return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
+    case 'view-story-map':
+      // Same people as the report for now; kept separate so the two can be split later.
+      return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
+    case 'manage-story-photos':
+      // Hub coordinators upload a run's story photos (the backend also checks the run is in their hub).
+      return hasStaffRole(user, 'hub-coordinator', 'supervisor');
     case 'view-resources':
+      // The roadmap and how-to guides are for every Cityzen.
+      return true;
+    case 'view-templates':
       return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor', 'comms');
     case 'register-participants':
       return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor');

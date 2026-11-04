@@ -46,6 +46,7 @@ export default async function DataPortalPage({
       initialCompareSessionIds={initialCompareSessionIds}
       canDownload={user !== null}
       canReport={user !== null && can(user, 'generate-report')}
+      canStoryMap={user !== null && can(user, 'view-story-map')}
       // The data agent is for the same group (run leaders and staff); the
       // backend enforces it too.
       canUseAgent={user !== null && can(user, 'generate-report')}
