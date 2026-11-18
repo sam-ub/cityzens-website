@@ -38,14 +38,19 @@ export function hotspotName(t: Translate, h: Hotspot, names: Array<string | null
 }
 
 /** Street names for each run's worst hotspots, filled in as the lookups come back. */
-export function useHotspotNames(runs: CompareRunData[], limit: number): Record<number, Array<string | null>> {
+export function useHotspotNames(
+  runs: CompareRunData[],
+  limit: number,
+  measure: 'pm' | 'heat' = 'pm',
+): Record<number, Array<string | null>> {
   const [names, setNames] = useState<Record<number, Array<string | null>>>({});
-  const key = runs.map((r) => `${r.runId}:${r.hotspots?.hotspots.length ?? 0}`).join(',');
+  const pick = (r: CompareRunData) => (measure === 'heat' ? r.heatHotspots : r.hotspots);
+  const key = `${measure}|${runs.map((r) => `${r.runId}:${pick(r)?.hotspots.length ?? 0}`).join(',')}`;
   useEffect(() => {
     const abort = new AbortController();
     void (async () => {
       for (const data of runs) {
-        for (const h of data.hotspots?.hotspots.slice(0, limit) ?? []) {
+        for (const h of pick(data)?.hotspots.slice(0, limit) ?? []) {
           const name = await reversePlaceName(h.pin[0], h.pin[1], abort.signal);
           if (abort.signal.aborted) return;
           setNames((current) => {

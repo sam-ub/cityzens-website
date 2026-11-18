@@ -11,6 +11,8 @@
  *   04 Identified    section page, then one slide per hotspot (its
  *      hotspots      observations take turns), then every observation on
  *                    one page, spotlit in turn
+ *   05 Heat on our   only for runs with heat-logger data: how hot it felt
+ *      route         (Heat Index), then one slide per heat hotspot
  *   Finish           the end group photo, then thank you
  *
  * App observations only count when they were logged within
@@ -24,6 +26,7 @@ import {pm25Band} from '@/lib/aqi';
 import type {CompareRunData, ObservationPoint, SensorTrack} from '@/lib/runs/compare-data';
 import {WHO_PM25_24H} from '@/lib/runs/compare-data';
 import type {Hotspot} from '@/lib/runs/hotspots';
+import {heatBand, heatIndexC} from '@/lib/heat-index';
 import {backboneSensor, binMedians, clock, hotspotObservations, kmText, metres, runWindow} from '@/lib/runs/report-analysis';
 
 /** An observation is used only within this distance (m) of a sensor reading. */
@@ -45,6 +48,7 @@ export const SLIDE_MS = {
   /** Plus HOTSPOT_PHOTO_MS for each photo. */
   hotspot: 4000,
   noHotspots: 6000,
+  heatGlance: 9000,
   /** Plus SAW_PHOTO_MS for each photo. */
   saw: 2000,
   finish: 7000,
@@ -69,9 +73,13 @@ export type StoryObservation = ObservationPoint & {
 
 export type StoryPhoto = {id: number; src: string; caption: string | null};
 
-export type RoutePoint = {lat: number; lon: number; pm: number; t: number};
+/** `hi`: the heat index (°C) nearest in time, when the run has heat-logger data. */
+export type RoutePoint = {lat: number; lon: number; pm: number; t: number; hi: number | null};
 
-export type Chapter = 'start' | 'route' | 'lived' | 'data' | 'hotspots' | 'finish';
+/** Air hotspots come from PM2.5, heat hotspots from the heat index. */
+export type StoryMeasure = 'pm' | 'heat';
+
+export type Chapter = 'start' | 'route' | 'lived' | 'data' | 'hotspots' | 'heat' | 'finish';
 
 export const CHAPTER_LABEL: Record<Chapter, string> = {
   start: 'Start',
@@ -79,6 +87,7 @@ export const CHAPTER_LABEL: Record<Chapter, string> = {
   lived: 'Our lived experience',
   data: 'Data at a glance',
   hotspots: 'Identified hotspots',
+  heat: 'Heat on our route',
   finish: 'Finish',
 };
 
@@ -90,8 +99,9 @@ export type StorySlide =
   | (Base & {kind: 'route'; title: string; text: string | null})
   | (Base & {kind: 'photo'; photo: StoryPhoto; index: number; total: number})
   | (Base & {kind: 'follow'})
-  | (Base & {kind: 'hotspot'; hotspot: Hotspot; index: number; total: number; photos: StoryObservation[]; tags: Array<[string, number]>; logged: number})
-  | (Base & {kind: 'no-hotspots'; typical: number | null})
+  | (Base & {kind: 'hotspot'; measure: StoryMeasure; hotspot: Hotspot; index: number; total: number; photos: StoryObservation[]; tags: Array<[string, number]>; logged: number})
+  | (Base & {kind: 'no-hotspots'; measure: StoryMeasure; typical: number | null})
+  | (Base & {kind: 'heat-glance'})
   | (Base & {kind: 'saw'; total: number; positive: number; negative: number; cards: StoryObservation[]})
   | (Base & {kind: 'finish'; photo: StoryPhoto | null; time: string | null})
   | (Base & {kind: 'thanks'; facts: Array<{label: string; value: string}>});
@@ -105,6 +115,19 @@ export type StoryAir = {
   /** First and last reading of the run (epoch ms, wall clock read as UTC). */
   start: number;
   end: number;
+  series: Array<{t: number; v: number}>;
+};
+
+/** The heat index over the run, from the heat loggers. */
+export type StoryHeat = {
+  /** Median heat index (°C): how the walk mostly felt. */
+  typical: number;
+  max: number;
+  /** Minutes in each HEAT_BANDS level, averaged per logger. */
+  minutes: number[];
+  loggers: number;
+  readings: number;
+  /** One-minute medians of the heat index across every logger. */
   series: Array<{t: number; v: number}>;
 };
 
@@ -125,7 +148,10 @@ export type Story = {
   /** Every observation that passed the 5 m rule. */
   observations: StoryObservation[];
   hotspots: Hotspot[];
+  /** Heat hotspots, only for runs with heat-logger data. */
+  heatHotspots: Hotspot[];
   air: StoryAir | null;
+  heat: StoryHeat | null;
   follow: FollowClock | null;
   startPhoto: StoryPhoto | null;
 };
@@ -217,6 +243,18 @@ export function durationText(ms: number): string {
 function routeOf(data: CompareRunData): RoutePoint[] {
   const sensor = backboneSensor(data);
   if (!sensor) return [];
+  // Heat: the logger paired with this AirBeam, or else any logger (they walk together).
+  const own = sensor.heat.length ? sensor.heat : data.sensors.flatMap((s) => s.heat);
+  const heat = [...own].sort((a, b) => a.t - b.t);
+  let h = 0;
+  const heatAt = (t: number): number | null => {
+    if (!heat.length) return null;
+    while (h < heat.length - 1 && Math.abs(heat[h + 1].t - t) <= Math.abs(heat[h].t - t)) h++;
+    const near = heat[h];
+    if (Math.abs(near.t - t) > 60_000) return null;
+    const value = heatIndexC(near.temp, near.hum);
+    return Number.isFinite(value) ? value : null;
+  };
   const out: RoutePoint[] = [];
   for (const p of sensor.points) {
     if (p.lat == null || p.lon == null) continue;
@@ -228,7 +266,7 @@ function routeOf(data: CompareRunData): RoutePoint[] {
       // Standing still: keep one point a minute so the clock still moves.
       if (d < 4 && p.t - prev.t < 60_000) continue;
     }
-    out.push({lat: p.lat, lon: p.lon, pm: p.pm, t: p.t});
+    out.push({lat: p.lat, lon: p.lon, pm: p.pm, t: p.t, hi: heatAt(p.t)});
   }
   return out;
 }
@@ -327,6 +365,21 @@ export function buildStory(story: RunStoryOut, data: CompareRunData): Story {
         }
       : null;
 
+  const heat: StoryHeat | null = data.heatIndex
+    ? {
+        typical: data.heatIndex.typical,
+        max: data.heatIndex.max,
+        minutes: data.heatIndex.minutes,
+        loggers: data.heatIndex.loggers,
+        readings: data.heatIndex.readings,
+        series: binMedians(
+          data.sensors.flatMap((s) => s.heat.map((p) => ({t: p.t, pm: heatIndexC(p.temp, p.hum)}))).filter((p) => Number.isFinite(p.pm)),
+          60_000,
+        ),
+      }
+    : null;
+  const heatHotspots = heat ? (data.heatHotspots?.hotspots ?? []).slice(0, STORY_MAX_HOTSPOTS) : [];
+
   const slides: StorySlide[] = [];
   let section = 0;
   const sectionSlide = (id: string, chapter: Chapter, title: string, text: string, photo: StoryPhoto | null) => {
@@ -391,6 +444,7 @@ export function buildStory(story: RunStoryOut, data: CompareRunData): Story {
       hotspotSlides.push({
         id: `hotspot-${h.rank}`,
         kind: 'hotspot',
+        measure: 'pm',
         chapter: 'hotspots',
         duration: SLIDE_MS.hotspot + HOTSPOT_PHOTO_MS * Math.max(1, photos.length),
         hotspot: h,
@@ -415,7 +469,7 @@ export function buildStory(story: RunStoryOut, data: CompareRunData): Story {
     );
     slides.push(...hotspotSlides);
     if (!hotspots.length) {
-      slides.push({id: 'no-hotspots', kind: 'no-hotspots', chapter: 'hotspots', duration: SLIDE_MS.noHotspots, typical: data.hotspots?.typical ?? null});
+      slides.push({id: 'no-hotspots', kind: 'no-hotspots', measure: 'pm', chapter: 'hotspots', duration: SLIDE_MS.noHotspots, typical: data.hotspots?.typical ?? null});
     }
 
     // Every observation on one page: what's working and what needs fixing, taking turns.
@@ -444,6 +498,50 @@ export function buildStory(story: RunStoryOut, data: CompareRunData): Story {
     }
   }
 
+  // 05 Heat on our route: only when heat loggers were carried.
+  if (heat) {
+    const heatSlides: StorySlide[] = [];
+    heatHotspots.forEach((h, index) => {
+      const logged = hotspotObservations(data, h)
+        .map((o) => nearByKey.get(obsKey(o)))
+        .filter((o): o is StoryObservation => Boolean(o));
+      const photos = logged.filter((o) => o.photo).sort(cardOrder).slice(0, STORY_HOTSPOT_PHOTOS);
+      heatSlides.push({
+        id: `heat-hotspot-${h.rank}`,
+        kind: 'hotspot',
+        measure: 'heat',
+        chapter: 'heat',
+        duration: SLIDE_MS.hotspot + HOTSPOT_PHOTO_MS * Math.max(1, photos.length),
+        hotspot: h,
+        index,
+        total: heatHotspots.length,
+        photos,
+        tags: tagCounts(logged),
+        logged: logged.length,
+      });
+    });
+    const firstPhoto = heatSlides.flatMap((s) => (s.kind === 'hotspot' ? s.photos : []))[0];
+    sectionSlide(
+      'section-heat',
+      'heat',
+      'Heat on our route',
+      'How hot the walk felt in the shade, and where it felt hottest.',
+      firstPhoto?.photo ? {id: firstPhoto.id, src: firstPhoto.photo, caption: null} : processPhotos[2] ?? null,
+    );
+    slides.push({id: 'heat-glance', kind: 'heat-glance', chapter: 'heat', duration: SLIDE_MS.heatGlance});
+    slides.push(...heatSlides);
+    if (!heatHotspots.length) {
+      slides.push({
+        id: 'no-heat-hotspots',
+        kind: 'no-hotspots',
+        measure: 'heat',
+        chapter: 'heat',
+        duration: SLIDE_MS.noHotspots,
+        typical: data.heatHotspots?.typical ?? heat.typical,
+      });
+    }
+  }
+
   // Finish
   if (finishPhotos.length) {
     slides.push({id: 'finish', kind: 'finish', chapter: 'finish', duration: SLIDE_MS.finish, photo: finishPhotos[0], time: window ? clock(window.end) : null});
@@ -464,7 +562,9 @@ export function buildStory(story: RunStoryOut, data: CompareRunData): Story {
     finish,
     observations: near,
     hotspots,
+    heatHotspots,
     air,
+    heat,
     follow: air ? followClockOf(route, air) : null,
     startPhoto: startPhotos[0] ?? null,
   };
@@ -476,4 +576,49 @@ export function airVerdict(value: number): {band: string; color: string; text: s
   const ratio = value / WHO_PM25_24H;
   const who = ratio >= 1.1 ? `${ratio.toFixed(1)}× the WHO daily guideline` : ratio >= 0.9 ? 'About the WHO daily guideline' : 'Within the WHO daily guideline';
   return {band: band.label, color: band.color, text: band.text, tint: band.tint, who};
+}
+
+/**
+ * A hotspot against the WHO daily guideline: the big number, the words beside
+ * it, and a shorter version for the pop-up. "At its worst" is the hotspot's
+ * dirtiest 100 m piece (its peak).
+ */
+export function hotspotWho(peak: number): {big: string; text: string; short: string} {
+  const ratio = peak / WHO_PM25_24H;
+  if (ratio >= 1.1) return {big: `${ratio.toFixed(1)}×`, text: 'the WHO daily guideline at its worst', short: 'the WHO guideline at its worst'};
+  return {big: `${Math.round(peak)}`, text: 'µg/m³ at its worst, within the WHO daily guideline', short: 'µg/m³ at its worst'};
+}
+
+/** One line on the walk as a whole against the WHO daily guideline, to set a hotspot in context. */
+export function walkWhoText(mean: number): string {
+  const ratio = mean / WHO_PM25_24H;
+  if (ratio >= 1.1) return `The whole walk averaged ${ratio.toFixed(1)}× the WHO daily guideline.`;
+  if (ratio >= 0.9) return 'The whole walk averaged about the WHO daily guideline.';
+  return 'The whole walk averaged within the WHO daily guideline.';
+}
+
+/* ---------- heat ---------- */
+
+/** Air hotspot names are keyed by rank, heat hotspot names by 1000 + rank. */
+export const hotspotNameKey = (measure: StoryMeasure, rank: number) => (measure === 'heat' ? 1000 + rank : rank);
+
+export function storyHotspots(story: Story, measure: StoryMeasure): Hotspot[] {
+  return measure === 'heat' ? story.heatHotspots : story.hotspots;
+}
+
+/** How hot it felt, e.g. "Extreme caution · felt like 34.6 °C". */
+export function heatVerdict(value: number): {band: string; color: string; text: string; tint: string} {
+  const band = heatBand(value);
+  return {band: band.label, color: band.color, text: band.text, tint: band.tint};
+}
+
+/** Route colour for a point: PM2.5 band, or heat level (grey where no heat was logged). */
+export function routeColor(p: RoutePoint, measure: StoryMeasure): string {
+  if (measure === 'heat') return p.hi == null ? '#a3aec0' : heatBand(p.hi).color;
+  return pm25Band(p.pm).color;
+}
+
+/** One line on the walk as a whole, to set a heat hotspot in context. */
+export function walkHeatText(heat: StoryHeat): string {
+  return `The whole walk mostly felt like ${heat.typical.toFixed(1)} °C (${heatBand(heat.typical).label}).`;
 }

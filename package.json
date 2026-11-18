@@ -11,6 +11,13 @@
     "check:tours": "node scripts/check-tour-markers.mjs"
   },
   "dependencies": {
+    "@tiptap/core": "3.32.2",
+    "@tiptap/extension-heading": "3.32.2",
+    "@tiptap/extension-image": "3.32.2",
+    "@tiptap/extensions": "3.32.2",
+    "@tiptap/pm": "3.32.2",
+    "@tiptap/react": "3.32.2",
+    "@tiptap/starter-kit": "3.32.2",
     "chart.js": "^4.5.1",
     "clsx": "^2.1.1",
     "framer-motion": "^11.15.0",
@@ -19,6 +26,7 @@
     "leaflet.markercluster": "^1.5.3",
     "lucide-react": "^0.468.0",
     "maplibre-gl": "^6.0.0",
+    "mp4-muxer": "5.2.2",
     "next": "^15.1.0",
     "next-intl": "^4.13.4",
     "react": "^19.0.0",

@@ -12,6 +12,8 @@ import {HowWeWork} from '@/components/sections/HowWeWork';
 import {HubReach} from '@/components/sections/HubReach';
 import {HomeFaq} from '@/components/sections/HomeFaq';
 import {UrbanBetterFamily} from '@/components/sections/UrbanBetterFamily';
+import {HomeBlogSection} from '@/components/sections/HomeBlog';
+import {getPublishedPosts} from '@/lib/blog';
 import {
   getCycleStages,
   getHubs,
@@ -27,10 +29,10 @@ import type {Locale} from '@/i18n/routing';
 /*
  * Homepage order: Hero → Next run (only when one is scheduled) → Lived experience
  * → Runs → Projects → Meet the Cityzens → Impact numbers → How we work (Precision
- * Advocacy Cycle) → Our reach → Join in three steps → Sponsors → FAQ → Part of
- * UrbanBetter (main site and Academy) → Footer. JoinSection (the
- * old "Two ways in" call to action) is replaced by Join in three steps.
- * WhoWeAre, testimonials (ImpactSection), Goal and Blog sections still exist
+ * Advocacy Cycle) → Our reach → From the blog (latest 3 posts) → Join in three
+ * steps → Sponsors → FAQ → Part of UrbanBetter (main site and Academy) → Footer.
+ * JoinSection (the old "Two ways in" call to action) is replaced by Join in three
+ * steps. WhoWeAre, testimonials (ImpactSection) and Goal sections still exist
  * as components but are no longer on the homepage.
  */
 export default async function LandingPage({
@@ -41,7 +43,7 @@ export default async function LandingPage({
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
 
-  const [stages, hubs, hubStats, impact, projects, runFeed, allActivations, partners] =
+  const [stages, hubs, hubStats, impact, projects, runFeed, allActivations, partners, blogPosts] =
     await Promise.all([
       getCycleStages(locale),
       getHubs(locale),
@@ -51,6 +53,7 @@ export default async function LandingPage({
       getPublicRuns(),
       getActivations(),
       getPublicPartners(),
+      getPublishedPosts(),
     ]);
   // Live runs from the backend: upcoming first, then the most recent past runs.
   const runs = runFeed.all.slice(0, 4);
@@ -80,6 +83,7 @@ export default async function LandingPage({
         <ImpactNumbers stats={impactStats} />
         <HowWeWork stages={stages} />
         <HubReach hubs={hubs} stats={reach} />
+        <HomeBlogSection posts={blogPosts.slice(0, 3)} />
         <JoinSteps />
         <SponsorsSection partners={partners} />
         <HomeFaq />

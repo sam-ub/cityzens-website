@@ -2,7 +2,17 @@
 
 import {useEffect, useId, useState} from 'react';
 import {CheckCircle2, ImagePlus, Loader2, Trash2, TriangleAlert} from 'lucide-react';
-import {apiFetch, isApiError, RUNS, type RunOut, type RunStoryOut, type StoryPhotoOut, type StorySlot} from '@/lib/api';
+import {
+  apiFetch,
+  isApiError,
+  RUNS,
+  type PresignProjectImageResponse,
+  type RunOut,
+  type RunStoryOut,
+  type StoryPhotoOut,
+  type StorySlot,
+} from '@/lib/api';
+import {isUploadImageType, MAX_UPLOAD_IMAGE_BYTES, postToS3, resizeImageForUpload} from '@/lib/media/direct-upload';
 import {cn} from '@/lib/utils';
 import {Card} from './DashboardUI';
 
@@ -11,14 +21,16 @@ import {Card} from './DashboardUI';
    data portal's "Story map" button opens once both group photos are in and the
    run has a GPS track. */
 
-const UPLOAD_TIMEOUT_MS = 90_000;
 const CAPTION_MAX = 500;
 
-const SLOTS: Array<{slot: StorySlot; title: string; required: boolean; help: string; captionRequired: boolean}> = [
+/* `single` slots hold exactly one photo (the story map only ever shows one);
+   once filled, the upload box gives way to the photo and its Remove button. */
+const SLOTS: Array<{slot: StorySlot; title: string; required: boolean; single: boolean; help: string; captionRequired: boolean}> = [
   {
     slot: 'start_group',
     title: 'Start group photo',
     required: true,
+    single: true,
     help: 'Everyone together before setting off. Pinned to the start of the route.',
     captionRequired: false,
   },
@@ -26,6 +38,7 @@ const SLOTS: Array<{slot: StorySlot; title: string; required: boolean; help: str
     slot: 'process',
     title: 'Data collection photos',
     required: false,
+    single: false,
     help: 'Briefing, fitting sensors, logging observations. Each one needs a caption.',
     captionRequired: true,
   },
@@ -33,6 +46,7 @@ const SLOTS: Array<{slot: StorySlot; title: string; required: boolean; help: str
     slot: 'end_group',
     title: 'End group photo',
     required: true,
+    single: true,
     help: 'Everyone together at the finish. Pinned to the end of the route.',
     captionRequired: false,
   },
@@ -128,38 +142,48 @@ function PhotoRow({
 function AddPhoto({
   runId,
   slot,
+  label,
   captionRequired,
   onAdded,
   onError,
 }: {
   runId: number;
   slot: StorySlot;
+  label: string;
   captionRequired: boolean;
   onAdded: (story: RunStoryOut) => void;
   onError: (message: string) => void;
 }) {
-  const [files, setFiles] = useState<File[]>([]);
+  const [file, setFile] = useState<File | null>(null);
   const [caption, setCaption] = useState('');
   const [busy, setBusy] = useState(false);
   const [inputKey, setInputKey] = useState(0);
   const fileId = useId();
   const captionId = useId();
-  const canSubmit = files.length > 0 && (!captionRequired || caption.trim().length > 0) && !busy;
+  const canSubmit = file !== null && (!captionRequired || caption.trim().length > 0) && !busy;
 
   async function upload() {
+    if (!file) return;
     setBusy(true);
     try {
-      // Group photos can go up several at once; each upload returns the whole story.
-      let latest: RunStoryOut | null = null;
-      for (const file of files) {
-        const form = new FormData();
-        form.append('file', file);
-        form.append('slot', slot);
-        if (caption.trim()) form.append('caption', caption.trim());
-        latest = await apiFetch<RunStoryOut>(RUNS.storyPhotos(runId), {method: 'POST', body: form, timeoutMs: UPLOAD_TIMEOUT_MS});
-        onAdded(latest);
+      // Shrink the photo first: a 9 MB phone photo becomes a few hundred KB.
+      const image = await resizeImageForUpload(file);
+      if (!isUploadImageType(image.type) || image.size > MAX_UPLOAD_IMAGE_BYTES) {
+        onError(`“${file.name}” can't be used. Choose a JPG, PNG, WebP or AVIF photo up to 10 MB.`);
+        return;
       }
-      setFiles([]);
+      const presigned = await apiFetch<PresignProjectImageResponse>(RUNS.storyPhotoPresign(runId), {
+        method: 'POST',
+        body: {content_type: image.type, size_bytes: image.size},
+      });
+      await postToS3(presigned, image);
+      onAdded(
+        await apiFetch<RunStoryOut>(RUNS.storyPhotos(runId), {
+          method: 'POST',
+          body: {slot, caption: caption.trim() || null, object_key: presigned.object_key},
+        }),
+      );
+      setFile(null);
       setCaption('');
       setInputKey((key) => key + 1);
     } catch (error) {
@@ -172,16 +196,15 @@ function AddPhoto({
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-dashed border-navy/20 p-3">
       <label htmlFor={fileId} className="text-xs font-semibold text-navy/60">
-        Add {captionRequired ? 'a photo' : 'photos'}
+        {label}
       </label>
       <input
         key={inputKey}
         id={fileId}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
-        multiple={!captionRequired}
         disabled={busy}
-        onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
+        onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         className="text-sm text-navy file:mr-3 file:rounded-full file:border-0 file:bg-navy/5 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-navy"
       />
       <label htmlFor={captionId} className="text-xs font-semibold text-navy/60">
@@ -204,7 +227,7 @@ function AddPhoto({
         className="inline-flex items-center gap-1.5 self-start rounded-full bg-orange px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
       >
         {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <ImagePlus size={15} aria-hidden />}
-        {busy ? 'Uploading…' : files.length > 1 ? `Upload ${files.length} photos` : 'Upload'}
+        {busy ? 'Uploading…' : 'Upload'}
       </button>
     </div>
   );
@@ -320,7 +343,18 @@ export function StoryPhotosDialog({run, onClose}: {run: RunOut; onClose: () => v
                         ))}
                       </ul>
                     ) : null}
-                    <AddPhoto runId={run.id} slot={section.slot} captionRequired={section.captionRequired} onAdded={update} onError={setError} />
+                    {section.single && photos.length ? (
+                      <p className="text-xs text-navy/50">To use a different photo, remove this one first.</p>
+                    ) : (
+                      <AddPhoto
+                        runId={run.id}
+                        slot={section.slot}
+                        label={section.single ? 'Choose a photo' : photos.length ? 'Add another photo' : 'Add a photo'}
+                        captionRequired={section.captionRequired}
+                        onAdded={update}
+                        onError={setError}
+                      />
+                    )}
                   </section>
                 );
               })}

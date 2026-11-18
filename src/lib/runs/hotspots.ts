@@ -28,7 +28,11 @@
  * the DOM.
  */
 
+import {heatIndexC} from '@/lib/heat-index';
+
 export const HOTSPOT_SETTINGS = {
+  /** What is measured: 'pm' compares by ratio (2× the typical level), 'heat' by degrees (+2 °C). */
+  measure: 'pm' as HotspotMeasure,
   /** Length of one route piece, in metres. */
   pieceM: 100,
   /** A piece is high when it is at least this many times the typical level. */
@@ -63,7 +67,37 @@ export const HOTSPOT_SETTINGS = {
   humidRh: 85,
   /** Minutes per piece above which the group was slow or stopped (about 0.55 m/s). */
   slowMinPerPiece: 3,
-} as const;
+  /** A sensor needs at least this many readings on the run to take part. */
+  minPoints: 20,
+};
+
+export type HotspotMeasure = 'pm' | 'heat';
+export type HotspotSettings = typeof HOTSPOT_SETTINGS;
+
+/**
+ * Heat hotspots, from heat-logger readings turned into the Heat Index (°C).
+ * Temperature differences are compared in degrees, not ratios: a piece is hot
+ * when it is at least `ratio` °C above the typical level around it (and at
+ * least Caution), or at Extreme caution or worse while still `absoluteRatio`
+ * °C above its surroundings. Heat loggers log about once a minute, so pieces
+ * are longer and one reading per piece is enough.
+ */
+export const HEAT_HOTSPOT_SETTINGS: HotspotSettings = {
+  ...HOTSPOT_SETTINGS,
+  measure: 'heat',
+  pieceM: 200,
+  ratio: 2,
+  floor: 27,
+  absolute: 32,
+  absoluteRatio: 1,
+  localMinPieces: 2,
+  baselineFloor: Number.NEGATIVE_INFINITY,
+  warmupMs: 0,
+  minReadings: 1,
+  humidRh: Number.POSITIVE_INFINITY,
+  slowMinPerPiece: 6,
+  minPoints: 5,
+};
 
 export type HotspotReading = {t: number; lat: number; lon: number; pm: number; rh?: number | null};
 
@@ -96,7 +130,10 @@ export type Hotspot = {
   startM: number;
   endM: number;
   lengthM: number;
-  /** Highest piece value ÷ the typical level around it (mean across sensors). */
+  /**
+   * How much the hotspot stood out: for PM2.5 the highest piece value ÷ the
+   * typical level around it (e.g. 2.4×); for heat the °C above it (e.g. +3.1).
+   */
   ratio: number;
   /** The typical level around the hotspot that `ratio` is measured against, µg/m³. */
   baseline: number;
@@ -120,7 +157,9 @@ export type Hotspot = {
 };
 
 export type RunHotspots = {
-  /** Typical PM2.5 for the run: mean of the sensors' own typical levels. */
+  /** PM2.5 (µg/m³) or heat (Heat Index, °C). */
+  measure: HotspotMeasure;
+  /** Typical level for the run: mean of the sensors' own typical levels. */
   typical: number;
   /** Length of the backbone route, metres. */
   routeM: number;
@@ -150,7 +189,7 @@ function mean(values: number[]) {
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-function cleanTrack(points: HotspotReading[]): Pt[] {
+function cleanTrack(points: HotspotReading[], S: HotspotSettings): Pt[] {
   const located = points
     .filter(
       (p) =>
@@ -166,12 +205,12 @@ function cleanTrack(points: HotspotReading[]): Pt[] {
   const t0 = located[0].t;
   const out: Pt[] = [];
   for (const p of located) {
-    if (p.t - t0 < HOTSPOT_SETTINGS.warmupMs) continue;
+    if (p.t - t0 < S.warmupMs) continue;
     const prev = out[out.length - 1];
     if (prev) {
       const dt = (p.t - prev.t) / 1000;
       if (dt <= 0) continue;
-      if (metres(prev.lat, prev.lon, p.lat, p.lon) / dt > HOTSPOT_SETTINGS.maxSpeed) continue;
+      if (metres(prev.lat, prev.lon, p.lat, p.lon) / dt > S.maxSpeed) continue;
     }
     out.push({...p, piece: -1});
   }
@@ -179,7 +218,7 @@ function cleanTrack(points: HotspotReading[]): Pt[] {
 }
 
 /** Grid of backbone vertices for fast nearest lookups (~55 m cells). */
-function vertexGrid(vertices: Array<{lat: number; lon: number; d: number}>) {
+function vertexGrid(vertices: Array<{lat: number; lon: number; d: number}>, snapM: number) {
   const cell = 0.0005;
   const grid = new Map<string, Array<{lat: number; lon: number; d: number}>>();
   const keyOf = (lat: number, lon: number) => `${Math.floor(lat / cell)}:${Math.floor(lon / cell)}`;
@@ -205,15 +244,16 @@ function vertexGrid(vertices: Array<{lat: number; lon: number; d: number}>) {
         }
       }
     }
-    return best && bestDist <= HOTSPOT_SETTINGS.snapM ? best.d : null;
+    return best && bestDist <= snapM ? best.d : null;
   };
 }
 
 export function findRunHotspots(
   tracks: HotspotTrack[],
-  observations: HotspotObservation[] = []
+  observations: HotspotObservation[] = [],
+  S: HotspotSettings = HOTSPOT_SETTINGS
 ): RunHotspots | null {
-  const S = HOTSPOT_SETTINGS;
+  const byRatio = S.measure !== 'heat';
 
   // One sensor = one track, however many sessions it recorded.
   const byKey = new Map<string, {label: string; points: HotspotReading[]}>();
@@ -226,12 +266,12 @@ export function findRunHotspots(
     .map(([key, {label, points}]) => ({
       key,
       label,
-      pts: cleanTrack(points),
+      pts: cleanTrack(points, S),
       stats: new Map<number, PieceStat>(),
       typical: Number.NaN,
       pathM: 0,
     }))
-    .filter((s) => s.pts.length >= 20);
+    .filter((s) => s.pts.length >= S.minPoints);
   for (const sensor of sensors) {
     for (let i = 1; i < sensor.pts.length; i++) {
       const a = sensor.pts[i - 1];
@@ -268,7 +308,7 @@ export function findRunHotspots(
   const pieceOf = (d: number) => Math.min(pieceCount - 1, Math.floor(d / S.pieceM));
   backbone.pts.forEach((p) => (p.piece = pieceOf(p.d ?? 0)));
 
-  const nearest = vertexGrid(vertices);
+  const nearest = vertexGrid(vertices, S.snapM);
   for (const sensor of sensors) {
     if (sensor === backbone) continue;
     for (const p of sensor.pts) {
@@ -330,7 +370,9 @@ export function findRunHotspots(
     const passed = voters.filter((s) => s.stats.has(index));
     const flagged = passed.filter((s) => {
       const stat = s.stats.get(index)!;
-      return stat.mean >= S.ratio * stat.base && stat.mean > S.floor;
+      return byRatio
+        ? stat.mean >= S.ratio * stat.base && stat.mean > S.floor
+        : stat.mean >= stat.base + S.ratio && stat.mean >= S.floor;
     });
     const values = passed.map((s) => s.stats.get(index)!.mean);
     const value = values.length ? mean(values) : 0;
@@ -338,14 +380,20 @@ export function findRunHotspots(
     let status: Piece['status'] = 'none';
     if (flagged.length >= 2 && flagged.length >= passed.length / 2) status = 'confirmed';
     else if (passed.length === 1 && flagged.length === 1) status = 'single';
-    else if (values.length && value > S.absolute && value >= S.absoluteRatio * base) status = 'absolute';
+    else if (
+      values.length &&
+      (byRatio ? value > S.absolute && value >= S.absoluteRatio * base : value >= S.absolute && value >= base + S.absoluteRatio)
+    )
+      status = 'absolute';
     const rhs = passed.map((s) => s.stats.get(index)!.rh).filter((v): v is number => v != null);
     pieces.push({
       index,
       status,
       passed,
       flagged,
-      ratio: passed.length ? mean(passed.map((s) => s.stats.get(index)!.mean / s.stats.get(index)!.base)) : 0,
+      ratio: passed.length
+        ? mean(passed.map((s) => (byRatio ? s.stats.get(index)!.mean / s.stats.get(index)!.base : s.stats.get(index)!.mean - s.stats.get(index)!.base)))
+        : 0,
       value,
       base,
       rh: rhs.length ? mean(rhs) : null,
@@ -431,12 +479,13 @@ export function findRunHotspots(
       line,
       pin,
       observations: matched.sort((a, b) => a.t - b.t),
-      score: Math.max(ratio - 1, 0.25) * lengthM,
+      score: Math.max(byRatio ? ratio - 1 : ratio, 0.25) * lengthM,
     };
   });
 
   hotspots.sort((a, b) => b.score - a.score);
   return {
+    measure: S.measure,
     typical: mean(voters.map((s) => s.typical)),
     routeM,
     sensors: voters.map((s) => ({key: s.key, label: s.label, typical: s.typical, readings: s.pts.length})),
@@ -512,9 +561,12 @@ const csvCell = (value: string | number) => {
 
 /** One row per hotspot, for analysts. */
 export function hotspotsToCsv(result: RunHotspots, names: string[] = []): string {
+  const heat = result.measure === 'heat';
+  const u = heat ? 'heat_index_c' : 'pm25';
+  const piece = heat ? HEAT_HOTSPOT_SETTINGS.pieceM : HOTSPOT_SETTINGS.pieceM;
   const head = [
-    'rank', 'place', 'kind', 'confirmed', 'start_m', 'end_m', 'length_m', 'ratio_to_typical',
-    'typical_nearby_pm25', 'typical_run_pm25', 'mean_pm25', `peak_pm25_${HOTSPOT_SETTINGS.pieceM}m`, 'window_start', 'window_end', 'duration_min',
+    'rank', 'place', 'kind', 'confirmed', 'start_m', 'end_m', 'length_m', heat ? 'degrees_above_typical' : 'ratio_to_typical',
+    `typical_nearby_${u}`, `typical_run_${u}`, `mean_${u}`, `peak_${u}_${piece}m`, 'window_start', 'window_end', 'duration_min',
     'seen_by', 'passed_by', 'humidity_pct', 'observations', 'pin_lat', 'pin_lon',
   ];
   const iso = (t: number) => (Number.isFinite(t) ? new Date(t).toISOString() : '');
@@ -532,7 +584,12 @@ export function hotspotsToCsv(result: RunHotspots, names: string[] = []): string
 export function hotspotsToGeoJson(result: RunHotspots, names: string[] = []) {
   return {
     type: 'FeatureCollection',
-    properties: {typical_pm25: result.typical, route_m: Math.round(result.routeM), settings: HOTSPOT_SETTINGS},
+    properties: {
+      measure: result.measure,
+      [result.measure === 'heat' ? 'typical_heat_index_c' : 'typical_pm25']: result.typical,
+      route_m: Math.round(result.routeM),
+      settings: result.measure === 'heat' ? HEAT_HOTSPOT_SETTINGS : HOTSPOT_SETTINGS,
+    },
     features: result.hotspots.map((h) => ({
       type: 'Feature',
       geometry: {type: 'LineString', coordinates: h.line.map(([lat, lon]) => [lon, lat])},
@@ -542,10 +599,19 @@ export function hotspotsToGeoJson(result: RunHotspots, names: string[] = []) {
         kind: h.kind,
         confirmed: h.confirmed,
         length_m: h.lengthM,
-        ratio_to_typical: +h.ratio.toFixed(2),
-        typical_nearby_pm25: +h.baseline.toFixed(1),
-        mean_pm25: +h.mean.toFixed(1),
-        [`peak_pm25_${HOTSPOT_SETTINGS.pieceM}m`]: +h.peak.toFixed(1),
+        ...(result.measure === 'heat'
+          ? {
+              degrees_above_typical: +h.ratio.toFixed(2),
+              typical_nearby_heat_index_c: +h.baseline.toFixed(1),
+              mean_heat_index_c: +h.mean.toFixed(1),
+              [`peak_heat_index_c_${HEAT_HOTSPOT_SETTINGS.pieceM}m`]: +h.peak.toFixed(1),
+            }
+          : {
+              ratio_to_typical: +h.ratio.toFixed(2),
+              typical_nearby_pm25: +h.baseline.toFixed(1),
+              mean_pm25: +h.mean.toFixed(1),
+              [`peak_pm25_${HOTSPOT_SETTINGS.pieceM}m`]: +h.peak.toFixed(1),
+            }),
         seen_by: h.seenBy,
         passed_by: h.passedBy,
         humidity_pct: h.humidity,
@@ -553,4 +619,23 @@ export function hotspotsToGeoJson(result: RunHotspots, names: string[] = []) {
       },
     })),
   };
+}
+
+export type HeatTrackPoint = {t: number; lat: number; lon: number; temp: number; hum: number};
+
+/** Heat hotspots from heat-logger tracks: each reading becomes its Heat Index, then the same method with the heat rules. */
+export function findRunHeatHotspots(
+  tracks: Array<{key: string; label: string; points: HeatTrackPoint[]}>,
+  observations: HotspotObservation[] = []
+): RunHotspots | null {
+  const withIndex: HotspotTrack[] = tracks
+    .map((track) => ({
+      key: track.key,
+      label: track.label,
+      points: track.points
+        .map((p) => ({t: p.t, lat: p.lat, lon: p.lon, pm: heatIndexC(p.temp, p.hum), rh: p.hum}))
+        .filter((p) => Number.isFinite(p.pm)),
+    }))
+    .filter((track) => track.points.length);
+  return withIndex.length ? findRunHotspots(withIndex, observations, HEAT_HOTSPOT_SETTINGS) : null;
 }

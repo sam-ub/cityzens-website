@@ -205,15 +205,6 @@ export interface Person {
   image: string;
 }
 
-export interface Post {
-  id: string;
-  category: string;
-  title: string;
-  excerpt: string;
-  href: string;
-  image: string;
-}
-
 export type EarnedLevel = 'runner' | 'run-tracker' | 'run-leader';
 
 export type StaffRole =

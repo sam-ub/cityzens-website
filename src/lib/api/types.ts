@@ -653,6 +653,17 @@ export type BriefDraft = {
 export type BriefExportStat = {label: string; value: string; note?: string | null};
 export type BriefExportTextBlock = {title: string; items: string[]};
 
+export type BriefExportHotspotCard = {
+  rank: number;
+  name: string;
+  where: string;
+  tags: string[];
+  confirmed: boolean;
+  levels: string[];
+  details: BriefExportStat[];
+  photos: string[];
+};
+
 export type BriefExportReport = {
   glance: BriefExportStat[];
   time_label: string | null;
@@ -690,20 +701,27 @@ export type BriefExportReport = {
     legend: string[];
     route: Array<[number, number, number]>;
     shapes: Array<{rank: number; colour: string; confirmed: boolean; line: Array<[number, number]>; pin: [number, number]}>;
-    items: Array<{
-      rank: number;
-      name: string;
-      where: string;
-      tags: string[];
-      confirmed: boolean;
-      levels: string[];
-      details: BriefExportStat[];
-      photos: string[];
-    }>;
+    items: BriefExportHotspotCard[];
     none: string | null;
     more: string | null;
   } | null;
   heat_missing: string | null;
+  /** Heat stress (Heat Index), only for runs with heat-logger data. */
+  heat?: {
+    section_title: string;
+    note: string;
+    tiles: Array<{label: string; value: string; note: string | null; colour: string | null; text_colour: string | null}>;
+    time_title: string;
+    time_note: string;
+    bands: Array<{label: string; minutes: number; colour: string}>;
+    finding: string;
+    hotspots_title: string;
+    hotspots_intro: string;
+    hotspots_none: string | null;
+    hotspot_items: BriefExportHotspotCard[];
+    checks_title: string;
+    checks: string[];
+  } | null;
   linked: BriefExportTextBlock | null;
   analysts: {
     eyebrow: string;
@@ -865,4 +883,73 @@ export type PresignProjectImageResponse = {
 export type ProjectImageUploadResponse = {
   object_key: string;
   file_url: string;
+};
+
+/* ─────────────  Blog: cityzen_backend app/modules/blog/schemas.py  ───────────── */
+
+export type BlogCategoryKey = 'lived_experience' | 'citizen_science' | 'field_notes' | 'hubs' | 'climate';
+export type BlogStatusOut = 'draft' | 'review' | 'changes' | 'published' | 'declined';
+
+export type BlogAuthorOut = {
+  id: number | null;
+  /** First name and last initial, e.g. "Ifeoluwa A." */
+  name: string;
+  initials: string;
+  role: string | null;
+  bio: string | null;
+  photo_url: string | null;
+};
+
+export type BlogHubOut = {id: number; name: string | null; city: string | null};
+
+export type BlogRunOut = {
+  id: number;
+  title: string | null;
+  date: string | null;
+  distance_km: number | null;
+  participant_count: number;
+};
+
+/** A post in a list: no body. */
+export type BlogPostCardOut = {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  cover_url: string | null;
+  category: BlogCategoryKey;
+  tags: string[];
+  hub: BlogHubOut | null;
+  author: BlogAuthorOut;
+  published_at: string | null;
+  word_count: number;
+  read_minutes: number;
+  read_count: number;
+  featured: boolean;
+};
+
+export type BlogPostPublicOut = BlogPostCardOut & {body: string; run: BlogRunOut | null};
+
+/** A post in the dashboard; `can_edit` / `can_review` are for the signed-in viewer. */
+export type BlogPostOut = BlogPostPublicOut & {
+  status: BlogStatusOut;
+  created_at: string;
+  updated_at: string;
+  submitted_at: string | null;
+  consent_confirmed_at: string | null;
+  reviewed_at: string | null;
+  reviewer_name: string | null;
+  review_note: string | null;
+  can_edit: boolean;
+  can_review: boolean;
+};
+
+/** POST /blog/posts and PATCH /blog/posts/{id}. The summary is built from `body`; the hub from the writer's profile. */
+export type BlogPostWrite = {
+  title?: string;
+  body?: string;
+  cover_url?: string | null;
+  category?: BlogCategoryKey;
+  tags?: string[];
+  run_id?: number | null;
 };

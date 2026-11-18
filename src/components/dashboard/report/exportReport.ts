@@ -1,7 +1,8 @@
 import {pm25Band} from '@/lib/aqi';
 import type {BriefExportReport, BriefExportStat, BriefFacts} from '@/lib/api';
 import type {CompareRunData, PmPoint} from '@/lib/runs/compare-data';
-import {HOTSPOT_SETTINGS} from '@/lib/runs/hotspots';
+import {HEAT_HOTSPOT_SETTINGS, HOTSPOT_SETTINGS, type Hotspot} from '@/lib/runs/hotspots';
+import {HEAT_BANDS, heatBand} from '@/lib/heat-index';
 import {
   backboneSensor,
   binMedians,
@@ -14,6 +15,8 @@ import {
 } from '@/lib/runs/report-analysis';
 import {
   glanceTiles,
+  heatFindingText,
+  heatLevel,
   hotspotCardText,
   hotspotWindows,
   linkedText,
@@ -30,7 +33,8 @@ const ROUTE_POINTS = 2500;
 const LINE_POINTS = 300;
 /** Hotspots drawn on the map, and given a card. */
 const MAP_HOTSPOTS = 40;
-const HOTSPOT_CARDS = 6;
+/** Hotspot cards in the deck (three to a slide); the backend accepts up to 12. */
+const HOTSPOT_CARDS = 12;
 
 const r1 = (value: number) => Math.round(value * 10) / 10;
 const r6 = (value: number) => Math.round(value * 1e6) / 1e6;
@@ -56,6 +60,7 @@ export function buildExportReport(
     facts,
     data,
     names,
+    heatNames,
     checks,
     metrics,
     timeLabel,
@@ -64,6 +69,8 @@ export function buildExportReport(
     facts: BriefFacts;
     data: CompareRunData;
     names: Array<string | null> | undefined;
+    /** Street names for the heat hotspots, when the run has heat data. */
+    heatNames?: Array<string | null> | undefined;
     checks: DataCheck[];
     metrics: BriefExportStat[];
     timeLabel: string | null;
@@ -191,6 +198,7 @@ export function buildExportReport(
         }
       : null,
     heat_missing: facts.heat?.has_data ? null : t('report.noHeat'),
+    heat: heatSection(t, data, heatNames),
     linked: linked ? {title: t('report.linked.title'), items: [linked]} : null,
     analysts: {
       eyebrow: t('report.analysts.eyebrow'),
@@ -227,5 +235,97 @@ export function buildExportReport(
       methods_title: t('report.analysts.methods'),
       methods: methodLines(t, data),
     },
+  };
+}
+
+/** Section 05's heat stress block (tiles, time per level, heat hotspots, checks). */
+function heatSection(t: Translate, data: CompareRunData, names: Array<string | null> | undefined): BriefExportReport['heat'] {
+  const hi = data.heatIndex;
+  if (!hi) return null;
+  const level = (index: number) => t(`report.heatIndex.b${index}` as 'report.heatIndex.b0');
+  const hot = hi.minutes.slice(2).reduce((sum, m) => sum + m, 0);
+  const mostIndex = hi.minutes.indexOf(Math.max(...hi.minutes));
+  const total = hi.minutes.reduce((sum, m) => sum + m, 0);
+  const span = runWindow(data);
+  const walkMin = span ? (span.end - span.start) / 60_000 : 0;
+  const result = data.heatHotspots;
+  const voters = result?.sensors.length ?? hi.loggers;
+  const tile = (label: string, value: string, note: string, band: (typeof HEAT_BANDS)[number]) => ({
+    label,
+    value,
+    note,
+    colour: band.color,
+    text_colour: band.text,
+  });
+  const card = (h: Hotspot) => {
+    const text = hotspotCardText(t, h, names);
+    return {
+      rank: h.rank,
+      name: text.name,
+      where: text.where,
+      tags: [
+        text.kind,
+        h.confirmed
+          ? t('report.heatIndex.confirmedBy', {seen: h.seenBy.length, passed: h.passedBy.length})
+          : t('report.heatIndex.oneLoggerTag'),
+      ],
+      confirmed: h.confirmed,
+      levels: [
+        t('report.heatIndex.above', {diff: fmt1(h.ratio)}),
+        t('report.heatIndex.felt', {value: fmt1(h.mean), level: heatLevel(t, h.mean)}),
+        t('report.heatIndex.peak', {value: fmt1(h.peak)}),
+      ],
+      details: [
+        {label: t('report.hotspots.when'), value: text.when},
+        {label: t('report.hotspots.saw'), value: text.saw},
+      ],
+      photos: hotspotObservations(data, h)
+        .filter((o) => o.photo)
+        .slice(0, 2)
+        .map((o) => o.photo!),
+    };
+  };
+  return {
+    section_title: t('report.heatIndex.sectionTitle'),
+    note: t('report.heatIndex.note'),
+    tiles: [
+      tile(t('report.heatIndex.typical'), `${fmt1(hi.typical)} °C`, heatLevel(t, hi.typical), heatBand(hi.typical)),
+      tile(t('report.heatIndex.hottest'), `${fmt1(hi.max)} °C`, heatLevel(t, hi.max), heatBand(hi.max)),
+      tile(
+        t('report.heatIndex.level'),
+        level(mostIndex),
+        t('report.heatIndex.minutes', {count: Math.round(hi.minutes[mostIndex])}),
+        HEAT_BANDS[mostIndex],
+      ),
+      tile(
+        t('report.heatIndex.extreme'),
+        hot >= 0.5 ? t('report.heatIndex.minutes', {count: Math.round(hot)}) : t('report.heatIndex.none'),
+        t('report.heatIndex.loggers', {count: hi.loggers}),
+        hot >= 0.5 ? HEAT_BANDS[2] : HEAT_BANDS[0],
+      ),
+    ],
+    time_title: t('report.heatIndex.timeTitle'),
+    time_note: t('report.heatIndex.timeNote'),
+    bands: HEAT_BANDS.map((band, i) => ({label: level(i), minutes: r1(hi.minutes[i]), colour: band.color})),
+    finding: heatFindingText(t, data) ?? '',
+    hotspots_title: t('report.heatIndex.hotspotsTitle'),
+    hotspots_intro: result
+      ? `${t('report.heatIndex.hotspotsIntro', {
+          piece: HEAT_HOTSPOT_SETTINGS.pieceM,
+          diff: HEAT_HOTSPOT_SETTINGS.ratio,
+          floor: HEAT_HOTSPOT_SETTINGS.floor,
+          absolute: HEAT_HOTSPOT_SETTINGS.absolute,
+          typical: fmt1(result.typical),
+        })} ${voters > 1 ? t('report.heatIndex.vote', {count: voters}) : t('report.heatIndex.oneLogger')}`
+      : '',
+    hotspots_none:
+      result && !result.hotspots.length ? t('report.heatIndex.hotspotsNone', {typical: fmt1(result.typical)}) : null,
+    hotspot_items: (result?.hotspots ?? []).slice(0, HOTSPOT_CARDS).map(card),
+    checks_title: t('report.heatIndex.checksTitle'),
+    checks: [
+      t('report.heatIndex.checkLoggers', {count: hi.loggers, readings: hi.readings.toLocaleString()}),
+      walkMin > 0 ? t('report.heatIndex.checkCoverage', {share: Math.min(100, Math.round((100 * total) / walkMin))}) : null,
+      t('report.heatIndex.checkShade'),
+    ].filter((line): line is string => Boolean(line)),
   };
 }
