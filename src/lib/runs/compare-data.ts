@@ -12,7 +12,8 @@ import {
   fetchRunHeat,
   spotteronImageUrl,
 } from '@/lib/runs/run-data';
-import {findRunHotspots, type RunHotspots} from '@/lib/runs/hotspots';
+import {findRunHeatHotspots, findRunHotspots, type RunHotspots} from '@/lib/runs/hotspots';
+import {heatIndexC, minutesPerHeatBand} from '@/lib/heat-index';
 
 export type PmPoint = {t: number; lat: number | null; lon: number | null; pm: number; rh: number | null};
 export type HeatPoint = {t: number; lat: number; lon: number; temp: number; hum: number};
@@ -74,7 +75,56 @@ export type CompareRunData = {
   };
   /** Same analysis as the run page (all sensors vote), or null without usable readings. */
   hotspots: RunHotspots | null;
+  /** Heat stress from the heat loggers (Heat Index, °C), or null when the run has no heat data. */
+  heatIndex: HeatIndexSummary | null;
+  /** Heat hotspots (Heat Index), or null without heat data. */
+  heatHotspots: RunHotspots | null;
 };
+
+export type HeatIndexSummary = {
+  /** Median Heat Index over every heat reading, °C: how the walk mostly felt. */
+  typical: number;
+  mean: number;
+  max: number;
+  /** Minutes in each HEAT_BANDS level (summed over loggers, then averaged per logger). */
+  minutes: number[];
+  meanTemperature: number;
+  meanHumidity: number;
+  readings: number;
+  loggers: number;
+};
+
+/** Heat Index summary over every logger's readings. */
+export function summariseHeatIndex(tracks: Array<{heat: HeatPoint[]}>): HeatIndexSummary | null {
+  const loggers = tracks.filter((track) => track.heat.length);
+  if (!loggers.length) return null;
+  const values: number[] = [];
+  const minutes = [0, 0, 0, 0, 0];
+  let temp = 0;
+  let hum = 0;
+  for (const track of loggers) {
+    const points = track.heat.map((p) => ({t: p.t, hi: heatIndexC(p.temp, p.hum)})).filter((p) => Number.isFinite(p.hi));
+    points.forEach((p) => values.push(p.hi));
+    minutesPerHeatBand(points).forEach((m, i) => (minutes[i] += m / loggers.length));
+    track.heat.forEach((p) => {
+      temp += p.temp;
+      hum += p.hum;
+    });
+  }
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const count = loggers.reduce((n, track) => n + track.heat.length, 0);
+  return {
+    typical: sorted[Math.floor(sorted.length / 2)],
+    mean: values.reduce((a, b) => a + b, 0) / values.length,
+    max: sorted[sorted.length - 1],
+    minutes,
+    meanTemperature: temp / count,
+    meanHumidity: hum / count,
+    readings: values.length,
+    loggers: loggers.length,
+  };
+}
 
 /** WHO 2021 24-hour PM2.5 guideline, µg/m³. */
 export const WHO_PM25_24H = 15;
@@ -281,6 +331,20 @@ async function load(kind: CompareKind, runId: number): Promise<CompareRunData> {
     console.error('[compare] hotspot analysis failed', runId, error);
   }
 
+  let heatIndex: HeatIndexSummary | null = null;
+  let heatHotspots: RunHotspots | null = null;
+  try {
+    heatIndex = summariseHeatIndex(sensors);
+    if (heatIndex) {
+      heatHotspots = findRunHeatHotspots(
+        sensors.filter((sensor) => sensor.heat.length).map((sensor) => ({key: sensor.key, label: sensor.name, points: sensor.heat})),
+        obsPoints
+      );
+    }
+  } catch (error) {
+    console.error('[compare] heat analysis failed', runId, error);
+  }
+
   return {
     runId,
     t0: finite.length ? Math.min(...finite) : null,
@@ -297,6 +361,8 @@ async function load(kind: CompareKind, runId: number): Promise<CompareRunData> {
       tags: tagCounts,
     },
     hotspots,
+    heatIndex,
+    heatHotspots,
   };
 }
 

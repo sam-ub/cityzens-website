@@ -3,7 +3,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import 'leaflet/dist/leaflet.css';
 import './data-portal.css';
-import {initDataPortal, type DataPortalController, type PortalTarget} from './initPortal';
+import {initDataPortal, type DataPortalController, type PortalTarget, type RouteColorMode} from './initPortal';
 import {HotspotsCard} from './HotspotsCard';
 import type {RunHotspots} from '@/lib/runs/hotspots';
 import {reversePlaceName} from '@/lib/maps/reverse-geocode';
@@ -36,6 +36,8 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
   const [selectedHotspot, setSelectedHotspot] = useState<number | null>(null);
   const [hotspotsVisible, setHotspotsVisible] = useState(false);
   const [hotspotNames, setHotspotNames] = useState<Array<string | null>>([]);
+  // The route colouring decides which hotspots the switch shows: air (PM2.5) or heat (Heat index).
+  const [colorMode, setColorMode] = useState<RouteColorMode>('pm');
 
   useEffect(() => {
     const root = rootRef.current;
@@ -46,6 +48,7 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
       onHotspots: setHotspots,
       onHotspotSelect: setSelectedHotspot,
       onHotspotsVisible: setHotspotsVisible,
+      onColorMode: setColorMode,
     });
     portalRef.current = portal;
 
@@ -126,6 +129,10 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
 
   const hotspotCount = hotspots?.hotspots.length ?? 0;
   const showHotspots = status === 'ready' && hotspots != null;
+  const heatView = colorMode === 'heat' && hotspots?.measure === 'heat';
+  // Temperature and humidity alone have no hotspots.
+  const hotspotsApply = colorMode === 'pm' || colorMode === 'heat';
+  const hotspotNoun = heatView ? 'Heat hotspots' : 'Air hotspots';
 
   return (
     <div
@@ -195,13 +202,15 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
           </div>
         </div>
         <div className={`panel kpi kpi-hotspots${showHotspots && hotspotCount ? ' has-hotspots' : ''}`}>
-          <div className="k-label">Hotspots</div>
+          <div className="k-label">{heatView ? 'Heat hotspots' : 'Hotspots'}</div>
           <div className="k-value">{showHotspots ? hotspotCount : '—'}</div>
           <div className="k-sub">
             {!showHotspots
               ? 'places that stood out'
               : hotspotCount
-                ? `worst ${hotspots?.hotspots[0]?.ratio.toFixed(1)}× typical`
+                ? heatView
+                  ? `hottest +${hotspots?.hotspots[0]?.ratio.toFixed(1)} °C`
+                  : `worst ${hotspots?.hotspots[0]?.ratio.toFixed(1)}× typical`
                 : 'none stood out'}
           </div>
         </div>
@@ -263,32 +272,46 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
                   <button type="button" className="sl-mode" data-mode="humidity">
                     Humidity
                   </button>
+                  <button type="button" className="sl-mode" data-mode="heat" title="Heat index: how hot it felt, from temperature and humidity">
+                    Heat index
+                  </button>
                 </div>
               </div>
               {showHotspots ? (
                 <div className="sl-hotspots" data-tour="portal-hotspots">
                   <div className="sl-hs-row">
                     <span className="sl-hs-title">
-                      Hotspots <span>· {hotspotCount ? `${hotspotCount} found` : 'none found'}</span>
+                      {hotspotNoun}{' '}
+                      <span>
+                        ·{' '}
+                        {!hotspotsApply
+                          ? 'for PM2.5 and Heat index'
+                          : hotspotCount
+                            ? `${hotspotCount} found`
+                            : 'none found'}
+                      </span>
                     </span>
                     <button
                       type="button"
                       role="switch"
                       className="sl-switch"
-                      aria-checked={hotspotsVisible && hotspotCount > 0}
-                      aria-label="Show hotspots on the map and chart"
-                      disabled={!hotspotCount}
+                      aria-checked={hotspotsApply && hotspotsVisible && hotspotCount > 0}
+                      aria-label={`Show ${hotspotNoun.toLowerCase()} on the map and chart`}
+                      title={hotspotsApply ? undefined : 'Hotspots are shown for PM2.5 and Heat index'}
+                      disabled={!hotspotCount || !hotspotsApply}
                       onClick={toggleHotspots}
                     >
                       <span />
                     </button>
                   </div>
-                  {hotspotsVisible && hotspotCount ? (
+                  {hotspotsApply && hotspotsVisible && hotspotCount ? (
                     <div className="sl-hs-legend">
-                      <span><i className="sl-hs-swatch" />Confirmed · most sensors agree</span>
-                      <span><i className="sl-hs-swatch is-dashed" />One sensor only</span>
+                      <span><i className="sl-hs-swatch" />Confirmed · most {heatView ? 'heat loggers' : 'sensors'} agree</span>
+                      <span><i className="sl-hs-swatch is-dashed" />One {heatView ? 'heat logger' : 'sensor'} only</span>
                       <span><i className="sl-hs-swatch is-rest" />Rest of the route</span>
-                      <span className="sl-hs-note">Line colour = average PM2.5 in the hotspot</span>
+                      <span className="sl-hs-note">
+                        {heatView ? 'Line colour = how hot it felt (heat index) in the hotspot' : 'Line colour = average PM2.5 in the hotspot'}
+                      </span>
                     </div>
                   ) : null}
                 </div>
@@ -327,6 +350,16 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
               <div className="heat-card"><span>Min humidity</span><b id="heatHumMin">—</b></div>
               <div className="heat-card"><span>Max humidity</span><b id="heatHumMax">—</b></div>
             </div>
+            <div className="p-head heat-next">
+              <h2>Heat index (feels like)</h2>
+            </div>
+            <div className="heat-card-grid">
+              <div className="heat-card"><span>Typical</span><b id="heatIdxTypical">—</b></div>
+              <div className="heat-card"><span>Hottest</span><b id="heatIdxMax">—</b></div>
+              <div className="heat-card"><span>Level most of the walk</span><b id="heatIdxLevel">—</b></div>
+              <div className="heat-card"><span>Extreme caution or worse</span><b id="heatIdxExtreme">—</b></div>
+            </div>
+            <p className="heat-note">The heat index is how hot it feels in the shade. In direct sun it can feel several degrees hotter.</p>
           </div>
           <div className="p-head">
             <h2>Air quality (US EPA AQI)</h2>

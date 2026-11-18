@@ -18,7 +18,6 @@ import type {
   Testimonial,
   EventItem,
   Person,
-  Post,
 } from '@/data/types';
 import {canOptimize} from '@/components/runs/RunCard';
 import type {PublicPartner} from '@/lib/public-partners';
@@ -434,45 +433,6 @@ export function EventsSection({
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {events.map((event, i) => (
           <ProgramCard key={event.id} event={event} hubs={hubs} index={i} />
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-/* ─────────────────────────  Blog  ───────────────────────── */
-
-export function BlogSection({ posts }: { posts: Post[] }) {
-  const t = useTranslations('Landing');
-
-  return (
-    <Section tone="cream">
-      <Eyebrow tone="orange-dark">{t('blog')}</Eyebrow>
-      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-        {posts.map((p, i) => (
-          <motion.article key={p.id} {...revealStagger(i)}>
-            <Link href={p.href} className="group block">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-orange-100">
-                <Image
-                  src={p.image}
-                  alt=""
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <p className="mt-4 text-[11px] font-medium uppercase tracking-eyebrow text-orange-800">
-                {p.category}
-              </p>
-              <h3 className="mt-2 text-lg font-medium leading-snug text-navy">
-                {p.title}
-              </h3>
-              <p className="mt-2 text-sm text-orange-900">{p.excerpt}</p>
-              <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-orange-800">
-                {t('readMore')}
-                <ArrowRight size={14} aria-hidden />
-              </span>
-            </Link>
-          </motion.article>
         ))}
       </div>
     </Section>

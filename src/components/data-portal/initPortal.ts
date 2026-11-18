@@ -17,11 +17,14 @@ import {
   fetchRunHeat,
 } from '@/lib/runs/run-data';
 import {
+  findRunHeatHotspots,
   findRunHotspots,
+  HEAT_HOTSPOT_SETTINGS,
   type HotspotObservation,
   type HotspotTrack,
   type RunHotspots,
 } from '@/lib/runs/hotspots';
+import {HEAT_EXTREME_CAUTION, heatBand, heatIndexC, minutesPerHeatBand} from '@/lib/heat-index';
 
 type AqiBand = {
   min: number;
@@ -56,17 +59,19 @@ type Session = {
   packageName: string | null;
 };
 
-type RouteColorMode = 'pm' | 'temp' | 'humidity';
+export type RouteColorMode = 'pm' | 'temp' | 'humidity' | 'heat';
 
 type HeatSample = {
   t: number;
   temperature: number;
   humidity: number;
+  lat: number;
+  lon: number;
 };
 
 type PortalDataset = ChartDataset<'line', Array<{x: number; y: number}>> & {
   sensorIndex: number;
-  metric: 'pm' | 'temp' | 'humidity';
+  metric: 'pm' | 'temp' | 'humidity' | 'heatIndex';
 };
 
 type ChartScales = NonNullable<ChartConfiguration<'line'>['options']>['scales'];
@@ -117,6 +122,8 @@ export type DataPortalHooks = {
   onHotspots?: (result: RunHotspots | null) => void;
   onHotspotSelect?: (index: number | null) => void;
   onHotspotsVisible?: (visible: boolean) => void;
+  /** The route colouring on show; heat hotspots belong to 'heat', air hotspots to 'pm'. */
+  onColorMode?: (mode: RouteColorMode) => void;
 };
 
 const AQI_BANDS: AqiBand[] = [
@@ -699,7 +706,10 @@ export async function initDataPortal(
   hotspotPane.style.pointerEvents = 'none';
   const hotspotRenderer = L.canvas({pane: 'hotspots', padding: 0.5});
   const hotspotLayer: LayerGroup = L.layerGroup();
+  // The hotspots on show follow the route colouring: air (PM2.5) or heat (Heat index).
   let hotspots: RunHotspots | null = null;
+  let pmHotspots: RunHotspots | null = null;
+  let heatHotspots: RunHotspots | null = null;
   // Off on load: the route shows plain PM2.5 until the switch (or a hotspot
   // picked in the card or from a link) turns the hotspot view on.
   let hotspotsOn = false;
@@ -758,9 +768,26 @@ export async function initDataPortal(
     if (sensorMarker) sensorMarker.setOpacity(0);
   }
 
-  /** The hotspot view only applies to the PM2.5 colouring of the route. */
+  /** Hotspots exist for the PM2.5 and Heat index colourings, not for temperature or humidity alone. */
   function hotspotViewShown() {
-    return hotspotsOn && Boolean(hotspots?.hotspots.length) && shownColorMode() === 'pm';
+    const mode = shownColorMode();
+    if (mode !== 'pm' && mode !== 'heat') return false;
+    return hotspotsOn && Boolean(hotspots?.hotspots.length) && hotspots?.measure === (mode === 'heat' ? 'heat' : 'pm');
+  }
+
+  /** Point the hotspot view at the set that matches the colouring, and tell the shell. */
+  function syncActiveHotspots() {
+    const mode = shownColorMode();
+    const next = mode === 'heat' ? heatHotspots : pmHotspots;
+    if (next !== hotspots) {
+      hotspots = next;
+      selectedHotspot = null;
+      hotspotNames = [];
+      map.closePopup();
+      hooks.onHotspots?.(hotspots);
+      hooks.onHotspotSelect?.(null);
+    }
+    hooks.onColorMode?.(mode);
   }
 
   function hotspotPopupHtml(index: number) {
@@ -770,13 +797,18 @@ export async function initDataPortal(
     const when = Number.isFinite(h.windowStart)
       ? `${fmtHM(h.windowStart).slice(0, 5)}–${fmtHM(h.windowEnd).slice(0, 5)}`
       : '';
+    const unit = hotspots.measure === 'heat' ? 'heat logger' : 'sensor';
     const sensors = h.confirmed
-      ? `seen by ${h.seenBy.length} of ${h.passedBy.length} sensors`
-      : 'one sensor only';
+      ? `seen by ${h.seenBy.length} of ${h.passedBy.length} ${unit}s`
+      : `one ${unit} only`;
     return `<div class="hs-popup">
-      <span class="hs-pop-k">Hotspot ${h.rank} of ${hotspots.hotspots.length}</span>
+      <span class="hs-pop-k">${hotspots.measure === 'heat' ? 'Heat hotspot' : 'Hotspot'} ${h.rank} of ${hotspots.hotspots.length}</span>
       <b>${escapeHtml(name)}</b>
-      <span><strong>${h.ratio.toFixed(1)}×</strong> the typical level around it · peak ${Math.round(h.peak)} µg/m³</span>
+      ${
+        hotspots.measure === 'heat'
+          ? `<span><strong>+${h.ratio.toFixed(1)} °C</strong> hotter than the route around it · felt like ${h.peak.toFixed(0)} °C (${heatBand(h.peak).label})</span>`
+          : `<span><strong>${h.ratio.toFixed(1)}×</strong> the typical level around it · peak ${Math.round(h.peak)} µg/m³</span>`
+      }
       <span class="hs-pop-sub">${h.lengthM} m${when ? ` · ${when}` : ''} · ${sensors}</span>
     </div>`;
   }
@@ -787,6 +819,7 @@ export async function initDataPortal(
       map.removeLayer(hotspotLayer);
       return;
     }
+    const heatView = hotspots.measure === 'heat';
     // Lowest rank first so the worst hotspot is drawn on top.
     const list = hotspots.hotspots.map((h, index) => ({h, index})).reverse();
     const selected = list.find((item) => item.index === selectedHotspot);
@@ -801,7 +834,7 @@ export async function initDataPortal(
       L.polyline(h.line, {...base, color: '#ffffff', weight: 13, opacity: 1}).addTo(hotspotLayer);
       L.polyline(h.line, {
         ...base,
-        color: aqiCategory(h.mean).bar,
+        color: heatView ? heatBand(h.mean).color : aqiCategory(h.mean).bar,
         weight: 8,
         opacity: 1,
         // One sensor only: dashed, so it reads as weaker evidence.
@@ -868,7 +901,11 @@ export async function initDataPortal(
 
   function setHotspotsVisible(visible: boolean) {
     hotspotsOn = visible;
-    if (visible && routeColorMode !== 'pm') routeColorMode = 'pm';
+    // Temperature and humidity have no hotspots: showing them goes back to PM2.5.
+    if (visible && (routeColorMode === 'temp' || routeColorMode === 'humidity')) {
+      routeColorMode = 'pm';
+      syncActiveHotspots();
+    }
     if (!visible) map.closePopup();
     syncColorModeButtons();
     refreshHotspotViews();
@@ -894,12 +931,25 @@ export async function initDataPortal(
               ? spot.posTags
               : spot.categories,
       }));
-      hotspots = tracks.length ? findRunHotspots(tracks, observations) : null;
+      pmHotspots = tracks.length ? findRunHotspots(tracks, observations) : null;
+      const heatTracks = sensorViews
+        .map((view) => ({
+          key: packageKey(view.session.packageName) || view.label,
+          label: view.label,
+          points: heatSamplesFor(view.session.packageName)
+            .filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon))
+            .map((s) => ({t: s.t, lat: s.lat, lon: s.lon, temp: s.temperature, hum: s.humidity})),
+        }))
+        .filter((track) => track.points.length >= HEAT_HOTSPOT_SETTINGS.minPoints);
+      heatHotspots = heatTracks.length ? findRunHeatHotspots(heatTracks, observations) : null;
     } catch (error) {
       // Hotspots are an extra reading of the data; never let them break the run.
       console.error('[data-portal] hotspot analysis failed', error);
-      hotspots = null;
+      pmHotspots = null;
+      heatHotspots = null;
     }
+    hotspots = shownColorMode() === 'heat' ? heatHotspots : pmHotspots;
+    hooks.onColorMode?.(shownColorMode());
     hotspotNames = [];
     selectedHotspot = hotspotsOn && hotspots?.hotspots.length ? 0 : null;
     hooks.onHotspots?.(hotspots);
@@ -987,6 +1037,8 @@ export async function initDataPortal(
         color = heat
           ? rampColor(unitInRange(heat.humidity, hMin, hMax), HUM_STOPS)
           : NO_HEAT_COLOR;
+      } else if (mode === 'heat') {
+        color = heat ? (dim ? HOTSPOT_DIM_COLOR : heatBand(heatIndexC(heat.temperature, heat.humidity)).color) : NO_HEAT_COLOR;
       }
       marker.setStyle({
         color,
@@ -996,6 +1048,8 @@ export async function initDataPortal(
       });
       const lines = [`${pt.pm.toFixed(1)} µg/m³ · ${cat.label}`];
       if (heat) {
+        const feels = heatIndexC(heat.temperature, heat.humidity);
+        lines.push(`Feels like ${feels.toFixed(1)} °C · ${heatBand(feels).label}`);
         lines.push(`${heat.temperature.toFixed(1)} °C · ${heat.humidity.toFixed(0)}% humidity`);
       }
       marker.setTooltipContent(lines.join('<br>'));
@@ -1021,17 +1075,14 @@ export async function initDataPortal(
     root.querySelectorAll<HTMLButtonElement>('.sl-mode').forEach((button) => {
       button.onclick = () => {
         const mode = button.dataset.mode;
-        if (mode !== 'pm' && mode !== 'temp' && mode !== 'humidity') return;
+        if (mode !== 'pm' && mode !== 'temp' && mode !== 'humidity' && mode !== 'heat') return;
         if (mode !== 'pm' && !activeSensorHasHeat()) return;
         routeColorMode = mode;
-        // Hotspots are a PM2.5 reading of the route; colouring it by heat
-        // means leaving the hotspot view.
-        if (mode !== 'pm' && hotspotsOn) {
-          setHotspotsVisible(false);
-          return;
-        }
+        // The hotspots follow the colouring: air for PM2.5, heat for Heat index,
+        // none for temperature or humidity alone.
+        syncActiveHotspots();
         syncColorModeButtons();
-        applyRouteColors();
+        refreshHotspotViews();
       };
     });
   }
@@ -1106,6 +1157,7 @@ export async function initDataPortal(
     const samples = heatSamplesFor(sensorViews[sensorIndex]?.session.packageName);
     return {
       temperature: samples.map((sample) => ({x: sample.t, y: +sample.temperature.toFixed(1)})),
+      heatIndex: samples.map((sample) => ({x: sample.t, y: +heatIndexC(sample.temperature, sample.humidity).toFixed(1)})),
       humidity: samples.map((sample) => ({x: sample.t, y: +sample.humidity.toFixed(1)})),
     };
   }
@@ -1153,6 +1205,26 @@ export async function initDataPortal(
         order: 0,
       });
     }
+    if (heat.heatIndex.length > 1) {
+      datasets.push({
+        label: 'Heat index',
+        data: heat.heatIndex,
+        sensorIndex: activeSensor,
+        metric: 'heatIndex',
+        yAxisID: 'yTemp',
+        borderColor: '#8B1E3F',
+        backgroundColor: 'transparent',
+        borderWidth: 2.25,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: '#8B1E3F',
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 2,
+        tension: 0.25,
+        fill: false,
+        order: 0,
+      });
+    }
     if (heat.humidity.length > 1) {
       datasets.push({
         label: 'Humidity',
@@ -1191,7 +1263,7 @@ export async function initDataPortal(
     if (hint) {
       hint.textContent =
         showTemp || showHum
-          ? 'PM2.5, temperature and humidity · hover to trace on the map'
+          ? 'PM2.5, temperature, heat index (feels like) and humidity · hover to trace on the map'
           : 'Real AirBeam data · one line per sensor · US EPA AQI bands — hover to trace on map';
     }
     chart.update('none');
@@ -1216,6 +1288,11 @@ export async function initDataPortal(
       mRoute.textContent = `${(view.session.dist / 1000).toFixed(2)} km`;
     }
 
+    // A sensor without heat data shows PM2.5, so the hotspots switch back to air.
+    if (pmHotspots || heatHotspots) {
+      syncActiveHotspots();
+      drawHotspots();
+    }
     applyRouteColors();
     syncChartDatasets();
     syncColorModeButtons();
@@ -1496,7 +1573,8 @@ export async function initDataPortal(
       if (!hotspots || !hotspotViewShown()) return;
       const {ctx, chartArea, scales} = chart;
       const x = scales.x;
-      const y = scales.y;
+      const heatView = hotspots.measure === 'heat';
+      const y = heatView ? scales.yTemp : scales.y;
       if (!x || !y) return;
       ctx.save();
       const line = (value: number, color: string) => {
@@ -1511,7 +1589,7 @@ export async function initDataPortal(
         ctx.stroke();
       };
       line(hotspots.typical, 'rgba(1,19,67,0.7)');
-      line(hotspots.typical * 1.5, HOTSPOT_SELECTED);
+      line(heatView ? hotspots.typical + HEAT_HOTSPOT_SETTINGS.ratio : hotspots.typical * 1.5, HOTSPOT_SELECTED);
       ctx.setLineDash([]);
 
       // Numbered badges along the top; nudge down when two would overlap.
@@ -1688,6 +1766,7 @@ export async function initDataPortal(
                 if (y == null) return `${dataset.label}: —`;
                 if (dataset.metric === 'temp') return `Temperature: ${y.toFixed(1)} °C`;
                 if (dataset.metric === 'humidity') return `Humidity: ${y.toFixed(0)}%`;
+                if (dataset.metric === 'heatIndex') return `Heat index: ${y.toFixed(1)} °C (${heatBand(y).label})`;
                 return `${dataset.label}: ${y.toFixed(1)} µg/m³`;
               },
               // The hover only resolves to one sensor now, so the other
@@ -1849,6 +1928,9 @@ export async function initDataPortal(
     chartSeries = [];
     heatByPackage = new Map();
     routeColorMode = 'pm';
+    pmHotspots = null;
+    heatHotspots = null;
+    hooks.onColorMode?.('pm');
     if (spotLayer) {
       map.removeLayer(spotLayer);
       spotLayer = null;
@@ -1976,7 +2058,7 @@ export async function initDataPortal(
       const t = parseTime(point.recorded_at);
       if (!key || !Number.isFinite(t)) return;
       const list = grouped.get(key) ?? [];
-      list.push({t, temperature: point.temperature, humidity: point.humidity});
+      list.push({t, temperature: point.temperature, humidity: point.humidity, lat: point.latitude, lon: point.longitude});
       grouped.set(key, list);
     });
     grouped.forEach((list) => list.sort((a, b) => a.t - b.t));
@@ -1998,6 +2080,24 @@ export async function initDataPortal(
       setHeatCard('heatHumMean', summary.mean_humidity == null ? '—' : `${summary.mean_humidity}%`);
       setHeatCard('heatHumMin', summary.min_humidity == null ? '—' : `${summary.min_humidity}%`);
       setHeatCard('heatHumMax', summary.max_humidity == null ? '—' : `${summary.max_humidity}%`);
+      // Heat index over every logger: median ("typical"), highest, and time at Extreme caution or worse.
+      const indexes: number[] = [];
+      let extremeMinutes = 0;
+      const loggers = [...heatByPackage.values()].filter((list) => list.length);
+      loggers.forEach((list) => {
+        const points = list.map((sample) => ({t: sample.t, hi: heatIndexC(sample.temperature, sample.humidity)}));
+        points.forEach((p) => Number.isFinite(p.hi) && indexes.push(p.hi));
+        const minutes = minutesPerHeatBand(points);
+        extremeMinutes += minutes.slice(2).reduce((a, b) => a + b, 0) / loggers.length;
+      });
+      if (indexes.length) {
+        const sorted = [...indexes].sort((a, b) => a - b);
+        const typical = sorted[Math.floor(sorted.length / 2)];
+        setHeatCard('heatIdxTypical', `${typical.toFixed(1)} °C`);
+        setHeatCard('heatIdxMax', `${sorted[sorted.length - 1].toFixed(1)} °C`);
+        setHeatCard('heatIdxLevel', heatBand(typical).label);
+        setHeatCard('heatIdxExtreme', sorted[sorted.length - 1] >= HEAT_EXTREME_CAUTION ? `${Math.round(extremeMinutes)} min` : 'none');
+      }
       if (cards) cards.hidden = false;
       if (sensorViews.length) {
         applyRouteColors();

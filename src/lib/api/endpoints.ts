@@ -99,6 +99,7 @@ export const RUNS = {
   briefExport: (runId: number) => `/runs/${runId}/brief/export` as const,
   story: (runId: number) => `/runs/${runId}/story` as const,
   storyPhotos: (runId: number) => `/runs/${runId}/story/photos` as const,
+  storyPhotoPresign: (runId: number) => `/runs/${runId}/story/photos/presign` as const,
   storyPhoto: (runId: number, photoId: number) => `/runs/${runId}/story/photos/${photoId}` as const,
 } as const;
 
@@ -116,6 +117,28 @@ export const AIRCAST_SESSIONS = {
   list: '/aircast-sessions',
   cities: '/aircast-sessions/cities',
   readings: (sessionId: number) => `/aircast-sessions/${sessionId}/readings` as const,
+} as const;
+
+/** The blog: cityzen_backend app/modules/blog/router.py. */
+export const BLOG = {
+  /** Public: published posts, newest first (no body). */
+  published: '/blog/posts',
+  /** Public: one published post. */
+  bySlug: (slug: string) => `/blog/posts/by-slug/${encodeURIComponent(slug)}` as const,
+  /** Public: count a read. */
+  reads: (postId: number | string) => `/blog/posts/${postId}/reads` as const,
+  mine: '/blog/me/posts',
+  reviewQueue: '/blog/review-queue',
+  create: '/blog/posts',
+  /** GET (signed in), PATCH (writer), DELETE. */
+  byId: (postId: number | string) => `/blog/posts/${postId}` as const,
+  submit: (postId: number | string) => `/blog/posts/${postId}/submit` as const,
+  withdraw: (postId: number | string) => `/blog/posts/${postId}/withdraw` as const,
+  approve: (postId: number | string) => `/blog/posts/${postId}/approve` as const,
+  requestChanges: (postId: number | string) => `/blog/posts/${postId}/request-changes` as const,
+  decline: (postId: number | string) => `/blog/posts/${postId}/decline` as const,
+  feature: (postId: number | string) => `/blog/posts/${postId}/feature` as const,
+  imagePresign: '/blog/images/presign',
 } as const;
 
 export const PARTNERS = {
@@ -178,6 +201,7 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/projects',
   '/aircast-sessions',
   '/partners',
+  '/blog',
   '/comms',
   '/media',
   '/ai',

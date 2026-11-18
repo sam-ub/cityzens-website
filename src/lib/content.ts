@@ -27,7 +27,6 @@ import type {
   Activation,
   Project,
   Person,
-  Post,
 } from '@/data/types';
 
 type LocalizedContent = {
@@ -39,7 +38,6 @@ type LocalizedContent = {
   testimonials: Testimonial[];
   events: EventItem[];
   people: Person[];
-  posts: Post[];
 };
 
 const content: Record<Locale, LocalizedContent> = {en, es, fr};
@@ -191,8 +189,4 @@ export async function getActivations(limit?: number): Promise<Activation[]> {
 
 export async function getPeople(locale: Locale = 'en'): Promise<Person[]> {
   return content[locale].people;
-}
-
-export async function getPosts(locale: Locale = 'en', limit = 3): Promise<Post[]> {
-  return content[locale].posts.slice(0, limit);
 }

@@ -31,11 +31,12 @@ import {
   readingsToCsv,
 } from '@/lib/runs/run-data';
 import type {PortalRunOption} from '@/data/portal-runs';
-import {findRepeatHotspots, HOTSPOT_SETTINGS, type Hotspot, type HotspotRepeat} from '@/lib/runs/hotspots';
+import {findRepeatHotspots, HEAT_HOTSPOT_SETTINGS, HOTSPOT_SETTINGS, type Hotspot, type HotspotRepeat, type RunHotspots} from '@/lib/runs/hotspots';
+import {HEAT_BANDS, HEAT_INDEX_NOTE, heatBand, heatIndexC} from '@/lib/heat-index';
 import {reversePlaceName} from '@/lib/maps/reverse-geocode';
 import {CompareMap, type ColoredPoint, type MapHotspot} from './CompareMap';
 
-export type CompareMetric = 'pm' | 'temp' | 'hum';
+export type CompareMetric = 'pm' | 'temp' | 'hum' | 'hi';
 
 /** Column colours, in the order runs were picked. */
 const RUN_COLORS = [
@@ -48,7 +49,16 @@ const BIN_MS = 2 * 60_000;
 const CHART_W = 380;
 const CHART_H = 120;
 
-const METRIC_LABEL: Record<CompareMetric, string> = {pm: 'PM2.5', temp: 'Temperature', hum: 'Humidity'};
+const METRIC_LABEL: Record<CompareMetric, string> = {pm: 'PM2.5', temp: 'Temperature', hum: 'Humidity', hi: 'Heat index'};
+
+/** Air hotspots for PM2.5, heat hotspots for Heat index; none for temperature or humidity alone. */
+function hotspotsOf(data: CompareRunData | null | undefined, metric: CompareMetric): RunHotspots | null {
+  if (!data) return null;
+  if (metric === 'hi') return data.heatHotspots;
+  return data.hotspots;
+}
+
+const hasHotspotView = (metric: CompareMetric) => metric === 'pm' || metric === 'hi';
 /** Small maps: only the worst few hotspots per run get a number. */
 const HOTSPOT_PINS = 5;
 /** Hotspots listed under each column (the run page lists them all). */
@@ -57,7 +67,9 @@ const ROUTE_GREY = '#a3aec0';
 const KIND_LABEL: Record<Hotspot['kind'], string> = {spot: 'Spot', stretch: 'Stretch', slowed: 'Group slowed'};
 
 type RepeatMap = Map<string, HotspotRepeat[]>;
-type NameMap = Record<number, Array<string | null>>;
+/** Place names per run; heat hotspots are keyed `h<runId>`. */
+type NameMap = Record<string, Array<string | null>>;
+const nameKey = (runId: number, metric: CompareMetric) => (metric === 'hi' ? `h${runId}` : String(runId));
 
 const km = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
 /** Compare data parses wall-clock times as UTC, so read them back the same way. */
@@ -101,6 +113,7 @@ function place(run: PortalRunOption): string | null {
 }
 
 function heatValue(point: {temp: number; hum: number}, metric: CompareMetric): number {
+  if (metric === 'hi') return heatIndexC(point.temp, point.hum);
   return metric === 'temp' ? point.temp : point.hum;
 }
 
@@ -159,7 +172,8 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
   const [metric, setMetric] = useState<CompareMetric>('pm');
   const [hotspotsOn, setHotspotsOn] = useState(false);
   const [names, setNames] = useState<NameMap>({});
-  const showHotspots = hotspotsOn && metric === 'pm';
+  const showHotspots = hotspotsOn && hasHotspotView(metric);
+  const heatView = metric === 'hi';
   const [loads, setLoads] = useState<Record<number, LoadState>>({});
   const [chosen, setChosen] = useState<Record<number, string>>({});
   const [shareOpen, setShareOpen] = useState(false);
@@ -199,10 +213,12 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
   const repeats = useMemo<RepeatMap>(
     () =>
       findRepeatHotspots(
-        ready.filter((d) => d.hotspots?.hotspots.length).map((d) => ({runId: d.runId, hotspots: d.hotspots!.hotspots})),
+        ready
+          .filter((d) => hotspotsOf(d, metric)?.hotspots.length)
+          .map((d) => ({runId: d.runId, hotspots: hotspotsOf(d, metric)!.hotspots})),
       ),
-    // `ready` is rebuilt every render; the loaded run ids are what matter.
-    [readyKey],
+    // `ready` is rebuilt every render; the loaded run ids and the measure are what matter.
+    [readyKey, metric],
   );
 
   // Street names for the worst few hotspots per run, one request at a time.
@@ -211,36 +227,38 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
   useEffect(() => {
     const abort = new AbortController();
     void (async () => {
+      const named = hasHotspotView(metric) ? metric : 'pm';
       for (const data of readyRef.current) {
-        const list = data.hotspots?.hotspots.slice(0, HOTSPOT_LIST) ?? [];
+        const list = hotspotsOf(data, named)?.hotspots.slice(0, HOTSPOT_LIST) ?? [];
+        const key = nameKey(data.runId, named);
         for (const h of list) {
           const name = await reversePlaceName(h.pin[0], h.pin[1], abort.signal);
           if (abort.signal.aborted) return;
           setNames((current) => {
-            const next = [...(current[data.runId] ?? [])];
+            const next = [...(current[key] ?? [])];
             next[h.rank - 1] = name;
-            return {...current, [data.runId]: next};
+            return {...current, [key]: next};
           });
         }
       }
     })();
     return () => abort.abort();
-  }, [readyKey]);
+  }, [readyKey, metric]);
 
   function chooseMetric(m: CompareMetric) {
+    // The hotspots switch follows: air hotspots for PM2.5, heat hotspots for
+    // Heat index, greyed out for temperature or humidity.
     setMetric(m);
-    // Hotspots are a PM2.5 reading of the route.
-    if (m !== 'pm') setHotspotsOn(false);
   }
 
   function toggleHotspots() {
-    if (showHotspots) {
-      setHotspotsOn(false);
-      return;
-    }
-    setHotspotsOn(true);
-    setMetric('pm');
+    if (!hasHotspotView(metric)) return;
+    setHotspotsOn(!showHotspots);
   }
+
+  // Temperature, humidity and heat index come from heat loggers only.
+  const allLoaded = runs.every((run) => loads[run.id] && loads[run.id].status !== 'loading');
+  const anyHeat = ready.some((d) => d.heat.has_data);
 
   const runName = (id: number) =>
     runs.find((run) => run.id === id)?.name ?? `${noun === 'run' ? 'Run' : 'Session'} ${id}`;
@@ -276,17 +294,17 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
       .map((members) => {
         members.sort((a, b) => order(a.runId) - order(b.runId) || a.rank - b.rank);
         const runCount = new Set(members.map((m) => m.runId)).size;
-        const named = members.find((m) => names[m.runId]?.[m.rank - 1]);
+        const named = members.find((m) => names[nameKey(m.runId, metric)]?.[m.rank - 1]);
         return {
           key: members.map((m) => `${m.runId}:${m.rank}`).join('|'),
-          name: named ? names[named.runId]![named.rank - 1]! : null,
+          name: named ? names[nameKey(named.runId, metric)]![named.rank - 1]! : null,
           runCount,
           bestRank: Math.min(...members.map((m) => m.rank)),
           members,
         };
       })
       .sort((a, b) => b.runCount - a.runCount || a.bestRank - b.bestRank);
-  }, [repeats, names, ids]);
+  }, [repeats, names, ids, metric]);
 
   // One temperature colour scale for every map. Each chart sets its own axes.
   const tempRange = useMemo<[number, number]>(() => {
@@ -458,31 +476,41 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-navy/8 pt-3">
           <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45">Colour every map by</span>
           <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label="Colour every map by">
-            {(['pm', 'temp', 'hum'] as CompareMetric[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={metric === m}
-                onClick={() => chooseMetric(m)}
-                className={cn(
-                  'h-8 rounded-lg px-3.5 text-[13px] font-semibold text-navy/55 transition',
-                  metric === m && 'bg-navy text-white',
-                )}
-              >
-                {METRIC_LABEL[m]}
-              </button>
-            ))}
+            {(['pm', 'temp', 'hum', 'hi'] as CompareMetric[]).map((m) => {
+              // Heat options need heat-logger data on at least one of the runs.
+              const off = m !== 'pm' && allLoaded && !anyHeat;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={metric === m}
+                  disabled={off}
+                  title={off ? `None of these ${noun}s has heat logger data` : undefined}
+                  onClick={() => chooseMetric(m)}
+                  className={cn(
+                    'h-8 rounded-lg px-3.5 text-[13px] font-semibold text-navy/55 transition disabled:cursor-not-allowed disabled:opacity-40',
+                    metric === m && 'bg-navy text-white',
+                  )}
+                >
+                  {METRIC_LABEL[m]}
+                </button>
+              );
+            })}
           </div>
-          <div className="flex items-center gap-2.5 rounded-xl bg-orange-50 px-3 py-1.5">
-            <span className="text-[13px] font-bold text-navy">Hotspots</span>
+          <div
+            className={cn('flex items-center gap-2.5 rounded-xl bg-orange-50 px-3 py-1.5', !hasHotspotView(metric) && 'opacity-50')}
+            title={hasHotspotView(metric) ? undefined : 'Hotspots are shown for PM2.5 and Heat index'}
+          >
+            <span className="text-[13px] font-bold text-navy">{heatView ? 'Heat hotspots' : 'Air hotspots'}</span>
             <button
               type="button"
               role="switch"
               aria-checked={showHotspots}
-              aria-label="Show hotspots on every map and chart"
+              aria-label={`Show ${heatView ? 'heat' : 'air'} hotspots on every map and chart`}
+              disabled={!hasHotspotView(metric)}
               onClick={toggleHotspots}
               className={cn(
-                'relative h-6 w-10 rounded-full transition',
+                'relative h-6 w-10 rounded-full transition disabled:cursor-not-allowed',
                 showHotspots ? 'bg-orange' : 'bg-[#c9d1dd]',
               )}
             >
@@ -497,16 +525,16 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
           {showHotspots ? (
             <span className="flex flex-wrap items-center gap-3 text-xs text-navy/65">
               <span className="inline-flex items-center gap-1.5"><span className="w-6 border-t-4 border-[#e68a2a]" />Confirmed</span>
-              <span className="inline-flex items-center gap-1.5"><span className="w-6 border-t-4 border-dashed border-[#e68a2a]" />One sensor only</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-6 border-t-4 border-dashed border-[#e68a2a]" />{heatView ? 'One logger only' : 'One sensor only'}</span>
               <span className="inline-flex items-center gap-1.5"><span className="w-6 border-t-4 border-[#a3aec0]" />Rest of the route</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f4fb] px-2 py-0.5 font-semibold text-[#14577a]">↻ Also high on another {noun} here</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f4fb] px-2 py-0.5 font-semibold text-[#14577a]">↻ Also {heatView ? 'hot' : 'high'} on another {noun} here</span>
               <span>Numbers: worst {HOTSPOT_PINS} per {noun}</span>
             </span>
           ) : (
             <MetricLegend metric={metric} tempRange={tempRange} />
           )}
-          {!hotspotsOn || metric === 'pm' ? null : (
-            <span className="text-xs text-navy/55">Hotspots are a PM2.5 reading, so they switch off for temperature and humidity.</span>
+          {!hotspotsOn || hasHotspotView(metric) ? null : (
+            <span className="text-xs text-navy/55">Hotspots are shown for PM2.5 and Heat index.</span>
           )}
           {noun === 'run' ? (
             <span className="ml-auto flex items-center gap-3 text-xs text-navy/60">
@@ -570,7 +598,7 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
               canReport={canReport && kind === 'run'}
               onOpen={(rank) => onOpenRun(run, rank)}
               showHotspots={showHotspots}
-              names={names[run.id]}
+              names={names[nameKey(run.id, metric)]}
               repeats={repeats}
               runName={runName}
               runColor={runColor}
@@ -578,13 +606,26 @@ export function CompareView({kind = 'run', runs, canReport, canDownload, onRemov
           ))}
         </div>
 
-        <SideBySide noun={noun} runs={runs} loads={loads} tableCols={tableCols} names={names} repeats={repeats} runName={runName} />
+        <SideBySide noun={noun} runs={runs} loads={loads} tableCols={tableCols} names={names} repeats={repeats} runName={runName} metric={metric} />
       </div>
     </div>
   );
 }
 
 function MetricLegend({metric, tempRange}: {metric: CompareMetric; tempRange: [number, number]}) {
+  if (metric === 'hi') {
+    return (
+      <span className="flex flex-wrap items-center gap-3 text-xs text-navy/60" title={HEAT_INDEX_NOTE}>
+        {HEAT_BANDS.map((band) => (
+          <span key={band.label} className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full" style={{background: band.color}} />
+            {band.label}
+          </span>
+        ))}
+        <span>feels like</span>
+      </span>
+    );
+  }
   if (metric === 'pm') {
     return (
       <span className="flex flex-wrap items-center gap-3 text-xs text-navy/60">
@@ -650,7 +691,9 @@ function CompareColumn({
   runColor: (id: number) => string;
 }) {
   const data = state.status === 'ready' ? state.data : null;
-  const hotspots = data?.hotspots ?? null;
+  const heat = metric === 'hi';
+  // PM2.5 shows air hotspots, Heat index shows heat hotspots.
+  const hotspots = hotspotsOf(data, metric === 'hi' ? 'hi' : 'pm');
   const sensor = data?.sensors.find((s) => s.key === chosen) ?? data?.sensors[0] ?? null;
   // Hotspot view: the map shows the route the hotspots were measured along;
   // the sensor buttons then only pick the chart's bold line.
@@ -692,6 +735,13 @@ function CompareColumn({
           color: metric === 'pm' ? (showHotspots ? ROUTE_GREY : pm25Band(p.pm).color) : '#a9b4c3',
         }));
     }
+    if (metric === 'hi') {
+      return routeSensor.heat.map((p) => ({
+        lat: p.lat,
+        lon: p.lon,
+        color: showHotspots ? ROUTE_GREY : heatBand(heatIndexC(p.temp, p.hum)).color,
+      }));
+    }
     const range = metric === 'temp' ? tempRange : HUMIDITY_RANGE;
     const stops = metric === 'temp' ? TEMPERATURE_STOPS : HUMIDITY_STOPS;
     return routeSensor.heat.map((p) => ({lat: p.lat, lon: p.lon, color: rampColor(heatValue(p, metric), range, stops)}));
@@ -703,13 +753,15 @@ function CompareColumn({
       rank: h.rank,
       line: h.line,
       pin: h.pin,
-      color: pm25Band(h.mean).color,
+      color: heat ? heatBand(h.mean).color : pm25Band(h.mean).color,
       confirmed: h.confirmed,
       repeat: repeats.has(`${run.id}:${h.rank}`),
       numbered: h.rank <= HOTSPOT_PINS,
-      tooltip: `Hotspot ${h.rank} · ${h.ratio.toFixed(1)}× typical · peak ${Math.round(h.peak)} µg/m³ · ${km(h.lengthM)}`,
+      tooltip: heat
+        ? `Heat hotspot ${h.rank} · +${h.ratio.toFixed(1)} °C · felt like ${h.mean.toFixed(1)} °C (${heatBand(h.mean).label}) · ${km(h.lengthM)}`
+        : `Hotspot ${h.rank} · ${h.ratio.toFixed(1)}× typical · peak ${Math.round(h.peak)} µg/m³ · ${km(h.lengthM)}`,
     }));
-  }, [showHotspots, hotspots, repeats, run.id]);
+  }, [showHotspots, hotspots, repeats, run.id, heat]);
 
   const obsOnMap = useMemo(() => {
     if (!data || !frame.length) return 0;
@@ -767,15 +819,15 @@ function CompareColumn({
             ))}
           </div>
 
-          {metric === 'pm' && hotspots ? (
+          {hasHotspotView(metric) && hotspots ? (
             <div className="flex items-center gap-3.5 border-t border-navy/8 bg-orange-50 px-4 py-3 shadow-[inset_3px_0_0_#F3722E]">
               <div className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9C4E0C]">Hotspots</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9C4E0C]">{heat ? 'Heat hotspots' : 'Air hotspots'}</span>
                 <span className="font-['Space_Grotesk',sans-serif] text-2xl font-semibold leading-tight text-navy">
                   {hotspots.hotspots.length}
                 </span>
               </div>
-              <span className="text-xs leading-snug text-navy/60">{hotspotSummary(hotspots.hotspots, hotspots.typical, data.sensors.length, noun)}</span>
+              <span className="text-xs leading-snug text-navy/60">{hotspotSummary(hotspots.hotspots, hotspots.typical, hotspots.sensors.length, noun, heat)}</span>
             </div>
           ) : null}
 
@@ -822,7 +874,7 @@ function CompareColumn({
             {sensor && showHotspots ? (
               <span className="pointer-events-none absolute left-2.5 top-2.5 z-[500] flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-navy shadow">
                 <span className="h-2.5 w-2.5 rounded-full" style={{background: color.accent}} />
-                {`${routeSensor?.name ?? sensor.name} route · hotspots from ${hotspots?.sensors.length ?? data.sensors.length} sensor${(hotspots?.sensors.length ?? data.sensors.length) === 1 ? '' : 's'}`}
+                {`${routeSensor?.name ?? sensor.name} route · ${heat ? 'heat ' : ''}hotspots from ${hotspots?.sensors.length ?? data.sensors.length} ${heat ? 'logger' : 'sensor'}${(hotspots?.sensors.length ?? data.sensors.length) === 1 ? '' : 's'}`}
               </span>
             ) : null}
             {!hasMetric ? (
@@ -853,7 +905,9 @@ function CompareColumn({
           {showHotspots && hotspots ? (
             <div className="flex flex-col border-t border-navy/8 px-4 pb-3.5 pt-2.5">
               <div className="flex items-baseline justify-between gap-2 pb-1">
-                <span className="font-['Space_Grotesk',sans-serif] text-[12.5px] font-semibold text-navy">Hotspots on this {noun}</span>
+                <span className="font-['Space_Grotesk',sans-serif] text-[12.5px] font-semibold text-navy">
+                  {heat ? 'Heat hotspots' : 'Air hotspots'} on this {noun}
+                </span>
                 {hotspots.hotspots.length ? (
                   <button type="button" onClick={() => onOpen(1)} className="text-[11px] font-semibold text-orange hover:text-navy">
                     All on the {noun} page →
@@ -862,7 +916,9 @@ function CompareColumn({
               </div>
               {!hotspots.hotspots.length ? (
                 <p className="m-0 border-t border-navy/8 pt-2 text-xs leading-snug text-navy/60">
-                  No spot stood out. The air was fairly even along the route (typical {hotspots.typical.toFixed(0)} µg/m³).
+                  {heat
+                    ? `No spot stood out. The heat was fairly even along the route (typical feels-like ${hotspots.typical.toFixed(1)} °C).`
+                    : `No spot stood out. The air was fairly even along the route (typical ${hotspots.typical.toFixed(0)} µg/m³).`}
                 </p>
               ) : (
                 <ol className="m-0 list-none p-0">
@@ -889,11 +945,20 @@ function CompareColumn({
                                   h.confirmed ? 'bg-[#e7f5ec] text-[#1e7a45]' : 'border border-dashed border-[#a3aec0] text-navy/60',
                                 )}
                               >
-                                {h.confirmed ? 'Confirmed' : '1 sensor'}
+                                {h.confirmed ? 'Confirmed' : heat ? '1 logger' : '1 sensor'}
                               </span>
                             </span>
                             <span className="text-[11.5px] text-navy/65">
-                              <b className="text-[#c62d1e]">{h.ratio.toFixed(1)}×</b> · peak {Math.round(h.peak)} µg/m³ · {km(h.lengthM)}
+                              {heat ? (
+                                <>
+                                  <b className="text-[#c62d1e]">+{h.ratio.toFixed(1)} °C</b> · felt like {h.mean.toFixed(1)} °C ({heatBand(h.mean).label}) ·{' '}
+                                  {km(h.lengthM)}
+                                </>
+                              ) : (
+                                <>
+                                  <b className="text-[#c62d1e]">{h.ratio.toFixed(1)}×</b> · peak {Math.round(h.peak)} µg/m³ · {km(h.lengthM)}
+                                </>
+                              )}
                               {windowText(h) ? ` · ${windowText(h)}` : ''}
                             </span>
                             {h.observations.length ? (
@@ -931,7 +996,14 @@ function CompareColumn({
   );
 }
 
-function hotspotSummary(list: Hotspot[], typical: number, sensorCount: number, noun: CompareKind): string {
+function hotspotSummary(list: Hotspot[], typical: number, sensorCount: number, noun: CompareKind, heat = false): string {
+  if (heat) {
+    if (!list.length) return `None stood out · typical feels-like ${typical.toFixed(1)} °C`;
+    const confirmed = list.filter((h) => h.confirmed).length;
+    const split =
+      sensorCount === 1 ? `one heat logger on this ${noun}` : `${confirmed} confirmed · ${list.length - confirmed} one logger`;
+    return `${split} · hottest +${list[0].ratio.toFixed(1)} °C · ${noun} typical ${typical.toFixed(1)} °C feels-like`;
+  }
   if (!list.length) return `None stood out · typical ${typical.toFixed(0)} µg/m³`;
   const confirmed = list.filter((h) => h.confirmed).length;
   const split =
@@ -965,6 +1037,26 @@ function kpisFor(data: CompareRunData, metric: CompareMetric): Kpi[] {
         unit: '',
         sub: `${data.sensors.length} sensor${data.sensors.length === 1 ? '' : 's'}`,
       },
+    ];
+  }
+  if (metric === 'hi') {
+    const hi = data.heatIndex;
+    if (!hi) {
+      return [
+        {label: 'Typical feels-like', value: '—', unit: '', sub: 'No heat loggers'},
+        {label: 'Hottest', value: '—', unit: '', sub: ''},
+        {label: 'Extreme caution+', value: '—', unit: '', sub: ''},
+        {label: 'Points', value: '—', unit: '', sub: ''},
+      ];
+    }
+    const band = heatBand(hi.typical);
+    const top = heatBand(hi.max);
+    const hot = hi.minutes.slice(2).reduce((sum, m) => sum + m, 0);
+    return [
+      {label: 'Typical feels-like', value: fmt(hi.typical), unit: '°C', sub: band.label, subColor: band.text},
+      {label: 'Hottest', value: fmt(hi.max), unit: '°C', sub: top.label, subColor: top.text},
+      {label: 'Extreme caution+', value: hot >= 0.5 ? String(Math.round(hot)) : '0', unit: 'min', sub: hot >= 0.5 ? 'at 32 °C or more' : 'none'},
+      {label: 'Points', value: hi.readings.toLocaleString('en-GB'), unit: '', sub: `${hi.loggers} heat logger${hi.loggers === 1 ? '' : 's'}`},
     ];
   }
   const h = data.heat;
@@ -1011,8 +1103,12 @@ function chartRange(data: CompareRunData, metric: CompareMetric, typical: number
     const step = top > 200 ? 50 : top > 100 ? 20 : top > 40 ? 10 : 5;
     return [0, Math.ceil((top * 1.05) / step) * step];
   }
-  if (!Number.isFinite(min)) return metric === 'temp' ? DEFAULT_TEMPERATURE_RANGE : HUMIDITY_RANGE;
-  const step = metric === 'temp' ? 2 : 10;
+  if (metric === 'hi' && typical != null) {
+    min = Math.min(min, typical);
+    max = Math.max(max, typical + HEAT_HOTSPOT_SETTINGS.ratio);
+  }
+  if (!Number.isFinite(min)) return metric === 'hum' ? HUMIDITY_RANGE : DEFAULT_TEMPERATURE_RANGE;
+  const step = metric === 'hum' ? 10 : 2;
   const lo = Math.floor(min / step) * step;
   const hi = Math.max(Math.ceil(max / step) * step, lo + step);
   return metric === 'hum' ? [Math.max(0, lo), Math.min(100, hi)] : [lo, hi];
@@ -1065,9 +1161,18 @@ function MiniChart({
           const to = Math.min(band.max, hi);
           return {y: y(to), h: y(from) - y(to), fill: band.tint};
         }).filter((b): b is {y: number; h: number; fill: string} => b !== null)
-      : [{y: 0, h: CHART_H, fill: metric === 'temp' ? '#FFF7EC' : '#F1F6FC'}];
+      : metric === 'hi'
+        ? HEAT_BANDS.map((band, i) => {
+            const from = Math.max(i === 0 ? lo : HEAT_BANDS[i - 1].below, lo);
+            const to = Math.min(band.below, hi);
+            if (from >= hi || to <= lo) return null;
+            return {y: y(to), h: y(from) - y(to), fill: band.tint};
+          }).filter((b): b is {y: number; h: number; fill: string} => b !== null)
+        : [{y: 0, h: CHART_H, fill: metric === 'temp' ? '#FFF7EC' : '#F1F6FC'}];
 
-  const unit = metric === 'pm' ? 'µg/m³' : metric === 'temp' ? '°C' : '%';
+  const unit = metric === 'pm' ? 'µg/m³' : metric === 'hum' ? '%' : '°C';
+  // The hotspot line: 1.5× typical for PM2.5, typical + 2 °C for heat.
+  const hotLine = typical == null ? null : metric === 'hi' ? typical + HEAT_HOTSPOT_SETTINGS.ratio : typical * HOTSPOT_SETTINGS.ratio;
   const ticks = data.t0 == null ? [] : [0, 0.25, 0.5, 0.75, 1].map((f) => clockAt(data.t0! + f * xMax * 60_000));
 
   // Hotspot windows in chart units, at least 6 wide so a short spot still shows.
@@ -1121,7 +1226,7 @@ function MiniChart({
         {typical != null ? (
           <>
             <path d={`M0 ${y(typical)}H${CHART_W}`} stroke="#011343" strokeOpacity={0.7} strokeWidth={1.3} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
-            <path d={`M0 ${y(typical * 1.5)}H${CHART_W}`} stroke="#F3722E" strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+            <path d={`M0 ${y(hotLine!)}H${CHART_W}`} stroke="#F3722E" strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
           </>
         ) : metric === 'pm' ? (
           <path
@@ -1174,7 +1279,9 @@ function MiniChart({
       </div>
       <span className="text-[11px] text-navy/50">
         {lines.length && typical != null
-          ? `Shaded: hotspot times · dashed: ${noun} typical (${Math.round(typical)}) and 1.5× line`
+          ? metric === 'hi'
+            ? `Shaded: heat hotspot times · dashed: ${noun} typical (${typical.toFixed(1)} °C) and +${HEAT_HOTSPOT_SETTINGS.ratio} °C line`
+            : `Shaded: hotspot times · dashed: ${noun} typical (${Math.round(typical)}) and 1.5× line`
           : !lines.length
           ? metric === 'pm'
             ? `No sensor data was uploaded for this ${noun}.`
@@ -1197,6 +1304,7 @@ function SideBySide({
   names,
   repeats,
   runName,
+  metric,
 }: {
   noun: CompareKind;
   runs: PortalRunOption[];
@@ -1205,7 +1313,14 @@ function SideBySide({
   names: NameMap;
   repeats: RepeatMap;
   runName: (id: number) => string;
+  metric: CompareMetric;
 }) {
+  // The "come back" row follows the switch: heat hotspots in Heat index, air hotspots otherwise.
+  const repeatMeasure: CompareMetric = metric === 'hi' ? 'hi' : 'pm';
+  const anyHeatIndex = runs.some((run) => {
+    const state = loads[run.id];
+    return state?.status === 'ready' && state.data.heatIndex != null;
+  });
   const cell = (run: PortalRunOption, render: (data: CompareRunData) => ReactNode) => {
     const state = loads[run.id];
     if (!state || state.status === 'loading') return <span className="text-navy/35">…</span>;
@@ -1325,7 +1440,7 @@ function SideBySide({
           if (!h) return <span className="text-navy/45">—</span>;
           return (
             <span className="flex flex-col text-[13px]">
-              <b>{hotspotName(h, names[run.id])}</b>
+              <b>{hotspotName(h, names[nameKey(run.id, 'pm')])}</b>
               <span className="text-navy/60">
                 {h.ratio.toFixed(1)}× typical · peak {Math.round(h.peak)} µg/m³ ({pm25Band(h.peak).label}) · {km(h.lengthM)} ·{' '}
                 {h.confirmed ? `${h.seenBy.length} sensors` : 'one sensor'}
@@ -1334,15 +1449,15 @@ function SideBySide({
           );
         }),
       )}
-      {row(`High on another ${noun} here too`, (run) =>
+      {row(repeatMeasure === 'hi' ? `Hot on another ${noun} here too` : `High on another ${noun} here too`, (run) =>
         cell(run, (data) => {
-          const list = (data.hotspots?.hotspots ?? []).filter((h) => repeats.has(`${run.id}:${h.rank}`));
+          const list = (hotspotsOf(data, repeatMeasure)?.hotspots ?? []).filter((h) => repeats.has(`${run.id}:${h.rank}`));
           if (!list.length) return <span className="text-navy/45">None</span>;
           return (
             <span className="flex flex-col gap-0.5 text-[13px] font-semibold text-[#14577a]">
               {list.slice(0, 3).map((h) => (
                 <span key={h.rank} className="flex flex-wrap items-center gap-1">
-                  ↻ Hotspot {h.rank} · also
+                  ↻ {repeatMeasure === 'hi' ? 'Heat hotspot' : 'Hotspot'} {h.rank} · also
                   {(repeats.get(`${run.id}:${h.rank}`) ?? []).map((o) => (
                     <span
                       key={`${o.runId}:${o.rank}`}
@@ -1393,6 +1508,69 @@ function SideBySide({
           ),
         ),
       )}
+      {/* Heat index rows only when at least one run has heat-logger data. */}
+      {noun === 'run' && anyHeatIndex
+        ? row('Heat index (feels like)', (run) =>
+            cell(run, (data) => {
+              const hi = data.heatIndex;
+              if (!hi) return <span className="text-navy/45">No heat loggers</span>;
+              const band = heatBand(hi.typical);
+              return (
+                <span>
+                  <b>{fmt(hi.typical)} °C</b> typical · hottest <b>{fmt(hi.max)} °C</b>{' '}
+                  <span className="text-xs font-semibold" style={{color: band.text}}>
+                    · mostly {band.label}
+                  </span>
+                </span>
+              );
+            }),
+          )
+        : null}
+      {noun === 'run' && anyHeatIndex
+        ? row('Time per heat level', (run) =>
+            cell(run, (data) => {
+              const hi = data.heatIndex;
+              if (!hi) return <span className="text-navy/45">—</span>;
+              const total = hi.minutes.reduce((sum, m) => sum + m, 0);
+              if (!total) return <span className="text-navy/45">—</span>;
+              const hot = hi.minutes.slice(2).reduce((sum, m) => sum + m, 0);
+              return (
+                <span className="flex flex-col gap-1">
+                  <span className="flex h-2 max-w-[220px] overflow-hidden rounded bg-navy/[0.06]">
+                    {hi.minutes.map((m, i) =>
+                      m > 0 ? <span key={i} style={{width: `${(100 * m) / total}%`, background: HEAT_BANDS[i].color}} /> : null,
+                    )}
+                  </span>
+                  <span className="text-xs text-navy/60">
+                    {hot >= 0.5 ? `${Math.round(hot)} min at Extreme caution or worse` : 'No time at Extreme caution or worse'}
+                  </span>
+                </span>
+              );
+            }),
+          )
+        : null}
+      {noun === 'run' && anyHeatIndex
+        ? row('Heat hotspots', (run) =>
+            cell(run, (data) => {
+              const result = data.heatHotspots;
+              if (!result) return <span className="text-navy/45">—</span>;
+              const list = result.hotspots;
+              if (!list.length) return <span className="text-navy/55">None stood out</span>;
+              const worst = list[0];
+              return (
+                <span className="flex flex-col text-[13px]">
+                  <span>
+                    <b>{list.length}</b> · hottest <b>{hotspotName(worst, names[nameKey(run.id, 'hi')])}</b>
+                  </span>
+                  <span className="text-navy/60">
+                    +{worst.ratio.toFixed(1)} °C above the route · felt like {worst.mean.toFixed(1)} °C ({heatBand(worst.mean).label}) ·{' '}
+                    {km(worst.lengthM)}
+                  </span>
+                </span>
+              );
+            }),
+          )
+        : null}
     </section>
   );
 }

@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui';
 import { ACADEMY_URL, URBANBETTER_URL } from '@/lib/urbanbetter';
 
-type NavKey = 'projects' | 'impact' | 'about' | 'dataPortal' | 'forum' | 'knowledgeHub' | 'hostHub';
+type NavKey = 'projects' | 'impact' | 'about' | 'dataPortal' | 'blog' | 'forum' | 'knowledgeHub' | 'hostHub';
 
 // href null renders a non-clickable "coming soon" label.
 const NAV_LINKS: ReadonlyArray<{ href: string | null; key: NavKey }> = [
@@ -19,6 +19,7 @@ const NAV_LINKS: ReadonlyArray<{ href: string | null; key: NavKey }> = [
   { href: '/#impact', key: 'impact' },
   { href: '/#about', key: 'about' },
   { href: '/data', key: 'dataPortal' },
+  { href: '/blog', key: 'blog' },
   // Hidden until they launch:
   // { href: null, key: 'forum' },
   // { href: null, key: 'knowledgeHub' },
@@ -304,6 +305,7 @@ const FOOTER_COLUMNS: {
       { href: '/hubs', key: 'hubs' },
       { href: '/#impact', key: 'impact' },
       { href: '/data', key: 'dataPortal' },
+      { href: '/blog', key: 'blog' },
     ],
   },
   {

@@ -1,14 +1,13 @@
 'use client';
 
 import {useEffect, useMemo, useState} from 'react';
-import Image from 'next/image';
 import {useRouter} from 'next/navigation';
 import {
   Bell, Check, Network,
   ShieldCheck, Trophy, Upload, Users, UserRound,
 } from 'lucide-react';
 import {useTranslations} from 'next-intl';
-import type {Hub, Post, SessionUser} from '@/data/types';
+import type {Hub, SessionUser} from '@/data/types';
 import {
   apiFetch,
   HUBS,
@@ -530,30 +529,6 @@ export function SettingsView({user, hubs}: {user: SessionUser; hubs: Hub[]}) {
             </p>
           </div>
         </Card>
-      </div>
-    </div>
-  );
-}
-
-export function BlogView({posts}: {posts: Post[]}) {
-  const t = useTranslations('Dashboard');
-
-  return (
-    <div className="mx-auto max-w-6xl space-y-7">
-      <PageHeader title={t('pages.blogTitle')} body={t('pages.blogBody')} />
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => (
-          <article key={post.id} className="overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
-            <div className="relative aspect-[16/10] overflow-hidden bg-navy/5">
-              <Image src={post.image} alt="" fill className="object-cover transition duration-300 hover:scale-[1.02]" />
-            </div>
-            <div className="p-5">
-              <p className="text-[10px] font-semibold uppercase tracking-eyebrow text-orange">{post.category}</p>
-              <h2 className="mt-2 text-lg font-semibold leading-snug text-navy">{post.title}</h2>
-              <p className="mt-2 text-sm leading-6 text-navy/55">{post.excerpt}</p>
-            </div>
-          </article>
-        ))}
       </div>
     </div>
   );

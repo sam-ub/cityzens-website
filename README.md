@@ -24,7 +24,7 @@ src/
   components/
     sections/
       index.tsx           Hero, ImpactSection, ProgramCard, EventsSection,
-                          BlogSection, PeopleSection, SponsorsSection,
+                          PeopleSection, SponsorsSection,
                           GoalSection, JoinSection
       WhoWeAreSection     3-slide pinned scroll
       CycleSection        7-stage pinned scroll — the centrepiece

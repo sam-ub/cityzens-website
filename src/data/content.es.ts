@@ -5,8 +5,7 @@ import type {
   ImpactStat,
   Testimonial,
   EventItem,
-  Person,
-  Post
+  Person
 } from './types';
 
 export const heroBeats: HeroBeat[] = [
@@ -273,31 +272,4 @@ export const people: Person[] = [
   {id: 'p2', name: 'Kwame O.', role: 'Responsable del centro de Johannesburgo', image: '/people/kwame.jpg'},
   {id: 'p3', name: 'Sofia R.', role: 'Responsable del centro de Bogotá', image: '/people/sofia.jpg'},
   {id: 'p4', name: 'Dammy A.', role: 'Geointeligencia', image: '/people/dammy.jpg'}
-];
-
-export const posts: Post[] = [
-  {
-    id: 'post-1',
-    category: 'Cityzens por el clima',
-    title: 'Cómo 100 jóvenes movilizaron cuatro ciudades en una semana',
-    excerpt: 'Qué cambió la campaña de la semana del clima y qué no.',
-    href: '/blog/climate-week',
-    image: '/posts/climate-week.jpg'
-  },
-  {
-    id: 'post-2',
-    category: 'Ciencia ciudadana',
-    title: 'Lo que 14.800 mediciones revelaron sobre el aire de Lagos',
-    excerpt: 'Seis meses de datos de sensores del corredor de Lekki.',
-    href: '/blog/lagos-air',
-    image: '/posts/lagos-air.jpg'
-  },
-  {
-    id: 'post-3',
-    category: 'Centros',
-    title: 'Crear un centro: así son los primeros noventa días',
-    excerpt: 'Tres responsables cuentan cómo pasaron de cero a su primera carrera.',
-    href: '/blog/first-ninety-days',
-    image: '/posts/first-run.jpg'
-  }
 ];

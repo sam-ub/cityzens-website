@@ -47,6 +47,7 @@ import {SensorPmChart} from '@/components/dashboard/report/SensorPmChart';
 import {
   AnalystsSection,
   AtAGlance,
+  HeatStressBlock,
   HotspotsSection,
   LinkedToAir,
   PlainWords,
@@ -443,6 +444,7 @@ export function ReportView({
               facts,
               data: runData,
               names,
+              heatNames,
               checks,
               metrics: metricTiles.map(({label, value, note}) => ({label, value, note: note ?? null})),
               timeLabel,
@@ -482,6 +484,9 @@ export function ReportView({
   );
   const nameMap = useHotspotNames(runData ? [runData] : NO_RUNS, 10);
   const names = runData ? nameMap[runData.runId] : undefined;
+  // Heat hotspot names go to the PowerPoint's heat section.
+  const heatNameMap = useHotspotNames(runData?.heatHotspots ? [runData] : NO_RUNS, 10, 'heat');
+  const heatNames = runData ? heatNameMap[runData.runId] : undefined;
 
   const pickedRuns = useMemo(
     () =>
@@ -1190,7 +1195,12 @@ export function ReportView({
                 ) : null}
 
                 {facts.heat?.has_data ? (
-                  <ReportSection icon={Thermometer} eyebrow="05" title={t('report.heatTitle')}>
+                  <ReportSection
+                    icon={Thermometer}
+                    eyebrow="05"
+                    title={runData?.heatIndex ? t('report.heatIndex.sectionTitle') : t('report.heatTitle')}
+                  >
+                    {runData?.heatIndex ? <HeatStressBlock data={runData} /> : null}
                     <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-navy/70">
                       {t('report.heatTempTitle')}
                     </h3>

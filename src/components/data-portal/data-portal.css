@@ -350,6 +350,13 @@
   display: none;
 }
 
+.data-portal .heat-cards .heat-note {
+  margin: 8px 2px 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .data-portal .heat-card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

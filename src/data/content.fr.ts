@@ -5,8 +5,7 @@ import type {
   ImpactStat,
   Testimonial,
   EventItem,
-  Person,
-  Post
+  Person
 } from './types';
 
 export const heroBeats: HeroBeat[] = [
@@ -273,31 +272,4 @@ export const people: Person[] = [
   {id: 'p2', name: 'Kwame O.', role: 'Responsable du pôle de Johannesburg', image: '/people/kwame.jpg'},
   {id: 'p3', name: 'Sofia R.', role: 'Responsable du pôle de Bogotá', image: '/people/sofia.jpg'},
   {id: 'p4', name: 'Dammy A.', role: 'Géointelligence', image: '/people/dammy.jpg'}
-];
-
-export const posts: Post[] = [
-  {
-    id: 'post-1',
-    category: 'Cityzens pour le climat',
-    title: 'Comment 100 jeunes ont mobilisé quatre villes en une semaine',
-    excerpt: 'Ce que la campagne de la semaine du climat a changé — et ce qu’elle n’a pas changé.',
-    href: '/blog/climate-week',
-    image: '/posts/climate-week.jpg'
-  },
-  {
-    id: 'post-2',
-    category: 'Sciences citoyennes',
-    title: 'Ce que 14 800 relevés ont révélé sur l’air de Lagos',
-    excerpt: 'Six mois de données issues des capteurs du corridor de Lekki.',
-    href: '/blog/lagos-air',
-    image: '/posts/lagos-air.jpg'
-  },
-  {
-    id: 'post-3',
-    category: 'Pôles',
-    title: 'Créer un pôle : les quatre-vingt-dix premiers jours',
-    excerpt: 'Trois responsables racontent le passage de zéro à leur première course.',
-    href: '/blog/first-ninety-days',
-    image: '/posts/first-run.jpg'
-  }
 ];

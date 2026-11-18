@@ -2,10 +2,9 @@
 
 import {useEffect, useRef, useState} from 'react';
 import type {LayerGroup, Map as LeafletMap, Marker, Polyline} from 'leaflet';
-import {pm25Band} from '@/lib/aqi';
 import {addBasemap} from '@/lib/maps/basemap';
 import {observationIconSvg} from '@/lib/observation-icons';
-import {obsKey, type LatLon, type Story, type StoryObservation} from '@/lib/runs/story';
+import {obsKey, routeColor, storyHotspots, type LatLon, type Story, type StoryMeasure, type StoryObservation} from '@/lib/runs/story';
 import {cn} from '@/lib/utils';
 
 /**
@@ -16,9 +15,9 @@ import {cn} from '@/lib/utils';
 
 export type MapMode =
   /** The route drawn up to `upto` (index into story.route), with a dot at its tip. */
-  | {kind: 'route'; upto: number; label: string | null; color: string | null}
-  /** The whole route, zoomed to one hotspot, with the photos logged there. */
-  | {kind: 'hotspot'; rank: number; photos: StoryObservation[]; active: string | null}
+  | {kind: 'route'; upto: number; label: string | null; color: string | null; measure: StoryMeasure}
+  /** The whole route, zoomed to one (air or heat) hotspot, with the photos logged there. */
+  | {kind: 'hotspot'; rank: number; photos: StoryObservation[]; active: string | null; measure: StoryMeasure}
   | {kind: 'none'};
 
 export type Insets = {top: number; right: number; bottom: number; left: number};
@@ -46,6 +45,8 @@ type Trail = {
   run: Polyline | null;
   color: string | null;
   drawn: number;
+  /** What the trail is coloured by; a change redraws it. */
+  measure: StoryMeasure;
 };
 
 export function StoryMapCanvas({
@@ -95,7 +96,7 @@ export function StoryMapCanvas({
       addBasemap(L, map);
       map.setView([2, 18], 3);
       mapRef.current = map;
-      trail.current = {layer: L.layerGroup().addTo(map), halo: null, run: null, color: null, drawn: -1};
+      trail.current = {layer: L.layerGroup().addTo(map), halo: null, run: null, color: null, drawn: -1, measure: 'pm'};
       pinsLayer.current = L.layerGroup().addTo(map);
       focusLayer.current = L.layerGroup().addTo(map);
       dot.current = L.marker([0, 0], {
@@ -140,12 +141,14 @@ export function StoryMapCanvas({
 
   // Draw the route up to the tip, adding only the new stretch each tick.
   const upto = mode.kind === 'route' ? mode.upto : mode.kind === 'hotspot' ? story.route.length - 1 : null;
+  const measure: StoryMeasure = mode.kind === 'none' ? 'pm' : mode.measure;
   useEffect(() => {
     const L = leafletRef.current;
     const tr = trail.current;
     if (!ready || !L || !tr || upto == null) return;
     const route = story.route;
-    if (upto < tr.drawn) {
+    if (upto < tr.drawn || measure !== tr.measure) {
+      tr.measure = measure;
       tr.layer.clearLayers();
       tr.halo = null;
       tr.run = null;
@@ -163,7 +166,7 @@ export function StoryMapCanvas({
       } else {
         tr.halo.addLatLng(at);
       }
-      const color = pm25Band(p.pm).color;
+      const color = routeColor(p, measure);
       if (!tr.run || color !== tr.color || gap) {
         const start: LatLon[] = !gap && prev ? [[prev.lat, prev.lon], at] : [at];
         tr.run = L.polyline(start, {color, weight: 6, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round'}).addTo(tr.layer);
@@ -173,7 +176,7 @@ export function StoryMapCanvas({
       }
     }
     tr.drawn = Math.min(upto, route.length - 1);
-  }, [ready, story, upto]);
+  }, [ready, story, upto, measure]);
 
   // The dot at the tip, with the reading there.
   const tip = mode.kind === 'route' ? story.route[Math.min(mode.upto, story.route.length - 1)] : null;
@@ -209,7 +212,7 @@ export function StoryMapCanvas({
     if (!ready || !L || !layer) return;
     layer.clearLayers();
     obsMarkers.current.clear();
-    const h = story.hotspots.find((item) => item.rank === hotspotRank);
+    const h = storyHotspots(story, measure).find((item) => item.rank === hotspotRank);
     if (!h) return;
     if (h.line.length > 1) {
       L.polyline(h.line, {color: '#DC3B2A', weight: 34, opacity: 0.22, interactive: false, lineCap: 'round', lineJoin: 'round'}).addTo(layer);
@@ -229,7 +232,7 @@ export function StoryMapCanvas({
       }).addTo(layer);
       obsMarkers.current.set(obsKey(o), marker);
     }
-  }, [ready, story, hotspotRank, photos]);
+  }, [ready, story, hotspotRank, photos, measure]);
 
   useEffect(() => {
     for (const [key, marker] of obsMarkers.current) {
@@ -252,7 +255,7 @@ export function StoryMapCanvas({
     let points: LatLon[] = story.route.map((p): LatLon => [p.lat, p.lon]);
     let maxZoom = 18;
     if (current.kind === 'hotspot') {
-      const h = story.hotspots.find((item) => item.rank === current.rank);
+      const h = storyHotspots(story, current.measure).find((item) => item.rank === current.rank);
       if (h) {
         points = [...h.line, ...current.photos.map((o): LatLon => [o.lat, o.lon])];
         maxZoom = 18;

@@ -19,7 +19,9 @@ export type Capability =
   | 'view-resources'
   | 'view-templates'
   | 'register-participants'
-  | 'invite-people';
+  | 'invite-people'
+  | 'write-blog'
+  | 'review-blog';
 
 export type NavKey =
   | 'dashboard'
@@ -96,6 +98,12 @@ export function can(user: SessionUser, capability: Capability): boolean {
       return hasLevel(user, 'run-leader') || hasStaffRole(user, 'hub-coordinator', 'supervisor');
     case 'invite-people':
       return true;
+    case 'write-blog':
+      // Every registered Cityzen can write; posts stay private until reviewed.
+      return true;
+    case 'review-blog':
+      // Supervisors review posts from their hubs (admins pass the check above and see every hub).
+      return hasStaffRole(user, 'supervisor');
   }
 }
 

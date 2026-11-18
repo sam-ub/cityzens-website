@@ -46,6 +46,7 @@ import {
   type ProjectStatus,
 } from '@/lib/api';
 import {cn} from '@/lib/utils';
+import {postToS3, resizeImageForUpload} from '@/lib/media/direct-upload';
 import {canOptimize} from '@/components/runs/RunCard';
 import {
   Card,
@@ -94,40 +95,6 @@ class ProjectImageUploadError extends Error {
   }
 }
 
-// Mirrors the backend's resize_project_image so photos stored via the direct
-// S3 upload look the same as the old relayed ones.
-const PROJECT_IMAGE_MAX_EDGE = 1600;
-const PROJECT_IMAGE_QUALITY = 0.82;
-
-/**
- * Shrink a photo to a JPEG whose longest side is at most 1600px. Falls back
- * to the original file if the browser can't decode it (e.g. AVIF on older
- * Safari) — S3's policy still caps that at 10 MB.
- */
-async function resizeProjectImage(file: File): Promise<File> {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, {imageOrientation: 'from-image'});
-  } catch {
-    return file;
-  }
-  try {
-    const scale = Math.min(1, PROJECT_IMAGE_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext('2d');
-    if (!context) return file;
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', PROJECT_IMAGE_QUALITY),
-    );
-    return blob ? new File([blob], 'stage.jpg', {type: 'image/jpeg'}) : file;
-  } finally {
-    bitmap.close();
-  }
-}
-
 /**
  * Upload straight from the browser to S3 with a presigned POST. Sending the
  * file through the /api proxy instead hits Vercel's 4.5 MB function body
@@ -137,7 +104,7 @@ async function uploadProjectImageToS3(
   file: File,
   target: Pick<PresignProjectImageRequest, 'project_name' | 'stage_name' | 'stage_position'>,
 ): Promise<string> {
-  const image = await resizeProjectImage(file);
+  const image = await resizeImageForUpload(file, 'stage.jpg');
   const presigned = await apiFetch<PresignProjectImageResponse>(MEDIA.presignUpload, {
     method: 'POST',
     body: {
@@ -165,17 +132,6 @@ async function uploadProjectReportToS3(
   // if the browser left the file's type blank.
   await postToS3(presigned, new Blob([file], {type: 'application/pdf'}));
   return presigned.file_url;
-}
-
-async function postToS3(presigned: PresignProjectImageResponse, file: Blob): Promise<void> {
-  const form = new FormData();
-  for (const [name, value] of Object.entries(presigned.upload_fields)) form.append(name, value);
-  // S3 ignores every field after `file`, so it must be appended last.
-  form.append('file', file);
-  const response = await fetch(presigned.upload_url, {method: 'POST', body: form});
-  if (!response.ok) {
-    throw new Error(`S3 upload failed with ${response.status}: ${await response.text()}`);
-  }
 }
 
 const PROJECT_STATUSES: ProjectStatus[] = [

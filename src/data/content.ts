@@ -6,7 +6,6 @@ import type {
   Testimonial,
   EventItem,
   Person,
-  Post,
 } from './types';
 
 /**
@@ -290,31 +289,4 @@ export const people: Person[] = [
   { id: 'p2', name: 'Kwame O.', role: 'Johannesburg Hub lead', image: '/people/kwame.jpg' },
   { id: 'p3', name: 'Sofia R.', role: 'Bogota Hub lead', image: '/people/sofia.jpg' },
   { id: 'p4', name: 'Dammy A.', role: 'Geointelligence', image: '/people/dammy.jpg' },
-];
-
-export const posts: Post[] = [
-  {
-    id: 'post-1',
-    category: 'Cityzens for climate',
-    title: 'How 100 young people moved four cities in one week',
-    excerpt: 'What the climate week campaign changed, and what it did not.',
-    href: '/blog/climate-week',
-    image: '/posts/climate-week.jpg',
-  },
-  {
-    id: 'post-2',
-    category: 'Citizen science',
-    title: 'What 14,800 readings told us about Lagos air',
-    excerpt: 'Six months of sensor data from the Lekki corridor.',
-    href: '/blog/lagos-air',
-    image: '/posts/lagos-air.jpg',
-  },
-  {
-    id: 'post-3',
-    category: 'Hubs',
-    title: 'Starting a hub: what the first ninety days look like',
-    excerpt: 'Notes from three hub leads on getting from zero to a first run.',
-    href: '/blog/first-ninety-days',
-    image: '/posts/first-run.jpg',
-  },
 ];
