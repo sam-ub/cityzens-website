@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import Image from 'next/image';
 import {
   Activity,
@@ -307,6 +307,8 @@ export function ReportView({
   const [error, setError] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(true);
+  // Set by a deep link; the first render that can generate does so once.
+  const autoGenerate = useRef<'one' | 'compare' | null>(null);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -318,14 +320,15 @@ export function ReportView({
         if (abort.signal.aborted) return;
         const catalogue = buildPortalCatalogue(runs);
         setState({status: 'ready', catalogue});
-        // Deep link from the data portal: pick the run, but leave generating
-        // the draft to the user (it calls the AI and takes a while).
+        // Deep link from the data portal or compare page: pick the run(s) and
+        // generate straight away, as if the user had pressed the button.
         const picked = initialCompareIds
           .map((id) => catalogue.runs.find((option) => option.id === id))
           .filter((option): option is PortalRunOption => option != null);
         if (picked.length) {
           setHubId(picked[0].hubId);
           setYear(picked[0].year);
+          autoGenerate.current = picked.length >= 2 ? 'compare' : null;
           return;
         }
         const preselected =
@@ -334,6 +337,7 @@ export function ReportView({
           setHubId(preselected.hubId);
           setYear(preselected.year);
           setRunId(String(preselected.id));
+          autoGenerate.current = 'one';
           return;
         }
         const firstHub = catalogue.hubs[0]?.id ?? '';
@@ -512,6 +516,19 @@ export function ReportView({
     setCollapsed(true);
     setMobileFiltersOpen(false);
   }
+
+  // A deep link's run only shows up in the run options once the hub and year
+  // filters have settled, so wait for it there, then press Generate once.
+  useEffect(() => {
+    if (autoGenerate.current === 'one' && runOptions.some((run) => String(run.id) === runId)) {
+      autoGenerate.current = null;
+      void generateReport();
+    } else if (autoGenerate.current === 'compare' && canCompare) {
+      autoGenerate.current = null;
+      generateComparison();
+    }
+    // generateReport / generateComparison read the same state listed here.
+  }, [runOptions, runId, canCompare]);
 
   const modeToggle = (
     <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label={t('report.mode.label')} data-tour="report-mode">

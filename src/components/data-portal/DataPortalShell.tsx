@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent} from 'react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -69,6 +69,15 @@ const MAX_SELECTED = 4;
 // Stable objects: the overview map redraws when its props change.
 const RUN_NOUN = {one: 'run', many: 'runs'};
 const SESSION_NOUN = {one: 'session', many: 'sessions'};
+
+/* The desktop rail is resizable. Defaults match the old fixed w-72 / w-96. */
+type RailWidths = {filters: number; agent: number};
+const RAIL_DEFAULT: RailWidths = {filters: 288, agent: 384};
+const RAIL_MIN = 240;
+const RAIL_MAX = 640;
+const RAIL_STEP = 16;
+const RAIL_STORAGE_KEY = 'cityzens.portal.railWidth';
+const clampRail = (width: number) => Math.round(Math.min(RAIL_MAX, Math.max(RAIL_MIN, width)));
 
 const LABEL = 'mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45';
 const SELECT =
@@ -388,6 +397,68 @@ export function DataPortalShell({
   const agentOn = canUseAgent && mode === 'agent';
   // Kept here, not in the panel: the rail renders twice (desktop and mobile).
   const agentChat = useAgentChat(agentOn);
+  // The desktop rail's width, dragged by its right edge. Filters and the agent
+  // conversation each keep their own width, remembered in this browser.
+  const [railWidths, setRailWidths] = useState<RailWidths>(RAIL_DEFAULT);
+  const [resizing, setResizing] = useState(false);
+  const railKind: keyof RailWidths = agentOn ? 'agent' : 'filters';
+  const railWidth = railWidths[railKind];
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(RAIL_STORAGE_KEY) ?? 'null');
+      if (stored && typeof stored === 'object') {
+        setRailWidths({
+          filters: clampRail(Number(stored.filters) || RAIL_DEFAULT.filters),
+          agent: clampRail(Number(stored.agent) || RAIL_DEFAULT.agent),
+        });
+      }
+    } catch {
+      // No storage (private window, blocked site data): keep the defaults.
+    }
+  }, []);
+
+  const setRailWidth = useCallback(
+    (width: number) => {
+      setRailWidths((current) => {
+        const next = {...current, [railKind]: clampRail(width)};
+        try {
+          window.localStorage.setItem(RAIL_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Width just won't be remembered.
+        }
+        return next;
+      });
+    },
+    [railKind]
+  );
+
+  // The portal's Leaflet maps re-measure on window resize only, so tell them
+  // once the rail has settled (after the width transition, or the drag ends).
+  useEffect(() => {
+    if (resizing) return;
+    const timer = setTimeout(() => window.dispatchEvent(new Event('resize')), 320);
+    return () => clearTimeout(timer);
+  }, [railWidth, collapsed, resizing]);
+
+  function startRailResize(event: ReactPointerEvent<HTMLDivElement>) {
+    event.preventDefault();
+    const startX = event.clientX;
+    const startWidth = railWidth;
+    setResizing(true);
+    const onMove = (move: PointerEvent) => setRailWidth(startWidth + move.clientX - startX);
+    const onUp = () => {
+      setResizing(false);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.removeProperty('cursor');
+      document.body.style.removeProperty('user-select');
+    };
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
 
   useEffect(() => {
     const abort = new AbortController();
@@ -1072,11 +1143,36 @@ export function DataPortalShell({
       {/* Desktop filter rail */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-navy/10 bg-white py-5 transition-[width] duration-300 ease-out md:flex',
-          // The conversation needs more room than the filters.
-          collapsed ? 'w-[76px]' : agentOn ? 'w-96' : 'w-72'
+          'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-navy/10 bg-white py-5 md:flex',
+          // No easing while dragging, or the edge lags behind the pointer.
+          !resizing && 'transition-[width] duration-300 ease-out'
         )}
+        style={{width: collapsed ? 76 : railWidth}}
       >
+        {collapsed ? null : (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize panel"
+            aria-valuenow={railWidth}
+            aria-valuemin={RAIL_MIN}
+            aria-valuemax={RAIL_MAX}
+            tabIndex={0}
+            title="Drag to resize · double-click to reset"
+            onPointerDown={startRailResize}
+            onDoubleClick={() => setRailWidth(RAIL_DEFAULT[railKind])}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                setRailWidth(railWidth + (event.key === 'ArrowRight' ? RAIL_STEP : -RAIL_STEP));
+              }
+            }}
+            className={cn(
+              'absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize touch-none outline-none transition-colors hover:bg-orange/30 focus-visible:bg-orange/40',
+              resizing && 'bg-orange/40'
+            )}
+          />
+        )}
         <div
           className={cn(
             'mb-6 flex h-10 shrink-0 items-center',
