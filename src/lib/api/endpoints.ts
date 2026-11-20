@@ -207,6 +207,8 @@ export const SCOPING = {
   cities: '/scoping/cities',
   city: (key: string) => `/scoping/cities/${encodeURIComponent(key)}` as const,
   hours: (sensorId: string) => `/scoping/sensors/${encodeURIComponent(sensorId)}/hours` as const,
+  /** Open fixed sensors within 5 km of a run's route, hourly around the run. */
+  runStatic: (runId: number) => `/scoping/runs/${runId}/static` as const,
 } as const;
 
 export const PROXY_ALLOWED_PREFIXES = [

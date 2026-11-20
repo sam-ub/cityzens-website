@@ -121,8 +121,8 @@
 /* Dense report grid: 1px gaps read as hairline dividers, no white space */
 .data-portal .dash {
   display: grid;
-  /* 42 = seven KPI tiles × 6; the map and chart take 28 (two thirds). */
-  grid-template-columns: repeat(42, 1fr);
+  /* 48 = eight KPI tiles × 6; the map and chart take 32 (two thirds). */
+  grid-template-columns: repeat(48, 1fr);
   grid-template-rows: auto minmax(300px, 1fr) 250px;
   gap: 1px;
   height: 100%;
@@ -209,7 +209,7 @@
 
 /* ---- Map panel ---- */
 .data-portal .map-panel {
-  grid-column: span 28;
+  grid-column: span 32;
   grid-row: 2;
   padding: 0;
 }
@@ -579,7 +579,7 @@
 
 /* ---- Insight panel (full height beside map + chart) ---- */
 .data-portal .insight {
-  grid-column: span 14;
+  grid-column: span 16;
   grid-row: 2 / 4;
   gap: 0;
   overflow-y: auto;
@@ -784,7 +784,7 @@
 
 /* ---- Chart panel ---- */
 .data-portal .chart-panel {
-  grid-column: span 28;
+  grid-column: span 32;
   grid-row: 3;
 }
 
@@ -1149,7 +1149,8 @@
     max-width: 100%;
   }
 
-  .data-portal .kpi-hotspots {
+  .data-portal .kpi-hotspots,
+  .data-portal .kpi-static {
     grid-column: 1 / -1;
   }
 

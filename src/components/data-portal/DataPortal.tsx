@@ -214,6 +214,19 @@ export function DataPortal({target, canDownload = false, focusHotspot = null}: D
                 : 'none stood out'}
           </div>
         </div>
+        {/* Filled by initPortal once the open (OpenAQ, AirQo) sensors near the run load. */}
+        <div className="panel kpi kpi-static" title="Open fixed sensors (OpenAQ, AirQo) within 5 km of the route: their hourly average while the run was on">
+          <div className="k-label">
+            <span className="k-full">Static sensors · 5 km</span>
+            <span className="k-short">Static · 5 km</span>
+          </div>
+          <div className="k-value" id="kStatic">
+            —<span className="u">µg/m³</span>
+          </div>
+          <div className="k-sub" id="kStaticSub">
+            open sensors nearby
+          </div>
+        </div>
 
         <section className="panel map-panel">
           <div className="p-head">

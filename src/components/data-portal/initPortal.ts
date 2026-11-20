@@ -7,6 +7,7 @@ import type {
   Map as LeafletMap,
   Marker,
 } from 'leaflet';
+import {apiFetch, SCOPING} from '@/lib/api';
 import type {HeatPointOut, ObservationOut, SessionReadingsOut} from '@/lib/api';
 import {addBasemap} from '@/lib/maps/basemap';
 import {observationIconSvg} from '@/lib/observation-icons';
@@ -71,8 +72,24 @@ type HeatSample = {
 
 type PortalDataset = ChartDataset<'line', Array<{x: number; y: number}>> & {
   sensorIndex: number;
-  metric: 'pm' | 'temp' | 'humidity' | 'heatIndex';
+  metric: 'pm' | 'temp' | 'humidity' | 'heatIndex' | 'static';
 };
+
+/** GET /scoping/runs/{id}/static: open fixed sensors within 5 km of the run's route. */
+type RunStatic = {
+  radius_km: number;
+  /** Local clock time without an offset, like the run's own readings. */
+  window_start: string | null;
+  window_end: string | null;
+  avg_during_run: number | null;
+  /** [middle of the hour (local), mean PM2.5 across sensors, sensors averaged]. */
+  hourly: Array<[string, number, number]>;
+  sensors: Array<{id: string; network: string; name: string; distance_km: number; avg: number | null}>;
+  notes: string[];
+};
+
+const STATIC_LINE = '#5f6b7a';
+const HOUR_MS = 3_600_000;
 
 type ChartScales = NonNullable<ChartConfiguration<'line'>['options']>['scales'];
 
@@ -698,6 +715,12 @@ export async function initDataPortal(
   let activeSensor = 0;
   let routeColorMode: RouteColorMode = 'pm';
   let heatByPackage = new Map<string, HeatSample[]>();
+  // Open fixed sensors near the run. They load after the run itself, so a
+  // slow network never holds up the map; `staticLoad` drops a late answer
+  // for a run that is no longer open.
+  let runStatic: RunStatic | null = null;
+  let staticLoad = 0;
+  let runReadingMean: number | null = null;
 
   // Hotspots sit in their own pane above the route dots. The pane ignores the
   // pointer so the route's own tooltips still work; only the pins are clickable.
@@ -1153,6 +1176,94 @@ export async function initDataPortal(
     });
   }
 
+  /**
+   * The fixed sensors' hourly average as steps: each hour is drawn flat over
+   * the part of it the run covered, so the line spans exactly the run's time
+   * and does not stretch the chart's axis.
+   */
+  function staticChartPoints(): Array<{x: number; y: number}> {
+    if (!runStatic?.window_start || !runStatic.window_end) return [];
+    const from = parseTime(runStatic.window_start);
+    const to = parseTime(runStatic.window_end);
+    if (!isNum(from) || !isNum(to)) return [];
+    const points: Array<{x: number; y: number}> = [];
+    let previousEnd: number | null = null;
+    for (const [label, value] of runStatic.hourly) {
+      const start = parseTime(label) - HOUR_MS / 2;
+      const end = start + HOUR_MS;
+      if (!isNum(start) || end <= from || start >= to) continue;
+      const a = Math.max(start, from);
+      const b = Math.min(end, to);
+      // A missing hour leaves a gap rather than a slope across it.
+      if (previousEnd != null && a > previousEnd) points.push({x: (previousEnd + a) / 2, y: NaN});
+      points.push({x: a, y: value}, {x: b, y: value});
+      previousEnd = b;
+    }
+    return points;
+  }
+
+  /** The fixed sensors' hourly average for the hour containing `t`. */
+  function staticAt(t: number): number | null {
+    for (const [label, value] of runStatic?.hourly ?? []) {
+      const start = parseTime(label) - HOUR_MS / 2;
+      if (t >= start && t < start + HOUR_MS) return value;
+    }
+    return null;
+  }
+
+  function renderStaticCard(state: 'idle' | 'loading' | 'ready' | 'error' | 'session') {
+    const value = $('kStatic');
+    const sub = $('kStaticSub');
+    if (!value || !sub) return;
+    sub.classList.remove('warn', 'ok');
+    sub.removeAttribute('title');
+    const avg = runStatic?.avg_during_run ?? null;
+    if (state !== 'ready' || avg == null) {
+      value.innerHTML = withUnit('—', 'µg/m³');
+      sub.textContent =
+        state === 'loading'
+          ? 'reading open sensors…'
+          : state === 'error'
+            ? 'open sensors unavailable'
+            : state === 'session'
+              ? 'organised runs only'
+              : state === 'ready'
+                ? `none within ${runStatic?.radius_km ?? 5} km`
+                : 'open sensors nearby';
+      if (state === 'ready' && runStatic?.notes.length) sub.title = runStatic.notes.join(' ');
+      return;
+    }
+    value.innerHTML = withUnit(avg.toFixed(1), 'µg/m³');
+    const count = runStatic?.sensors.filter((s) => s.avg != null).length || runStatic?.sensors.length || 0;
+    const parts = [`${count} sensor${count === 1 ? '' : 's'}`];
+    if (runReadingMean != null && runReadingMean > 0 && avg > 0) {
+      const diff = Math.round(((runReadingMean - avg) / avg) * 100);
+      parts.push(diff === 0 ? 'run the same' : `run ${diff > 0 ? '+' : ''}${diff}%`);
+      sub.classList.add(diff > 0 ? 'warn' : 'ok');
+    }
+    sub.textContent = parts.join(' · ');
+    sub.title = (runStatic?.sensors ?? [])
+      .map((s) => `${s.name} (${s.network === 'openaq' ? 'OpenAQ' : 'AirQo'}, ${s.distance_km} km): ${s.avg ?? '—'} µg/m³`)
+      .join('\n');
+  }
+
+  async function loadStatic(runId: number) {
+    const ticket = ++staticLoad;
+    runStatic = null;
+    renderStaticCard('loading');
+    try {
+      const data = await apiFetch<RunStatic>(SCOPING.runStatic(runId), {signal, timeoutMs: 90_000});
+      if (ticket !== staticLoad || signal?.aborted || mapRemoved) return;
+      runStatic = data;
+      renderStaticCard('ready');
+      syncChartDatasets();
+    } catch (error) {
+      if (ticket !== staticLoad || signal?.aborted || mapRemoved) return;
+      console.warn('[data-portal] open sensors near the run could not be loaded', error);
+      renderStaticCard('error');
+    }
+  }
+
   function heatChartPoints(sensorIndex: number) {
     const samples = heatSamplesFor(sensorViews[sensorIndex]?.session.packageName);
     return {
@@ -1223,6 +1334,29 @@ export async function initDataPortal(
         tension: 0.25,
         fill: false,
         order: 0,
+      });
+    }
+    const fixed = staticChartPoints();
+    if (fixed.length) {
+      const count = runStatic?.sensors.length ?? 0;
+      datasets.push({
+        label: `Static sensors · ${count} within ${runStatic?.radius_km ?? 5} km (hourly avg)`,
+        data: fixed,
+        sensorIndex: activeSensor,
+        metric: 'static',
+        yAxisID: 'y',
+        borderColor: STATIC_LINE,
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: STATIC_LINE,
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 2,
+        tension: 0,
+        fill: false,
+        order: 2,
       });
     }
     if (heat.humidity.length > 1) {
@@ -1714,6 +1848,9 @@ export async function initDataPortal(
       minSensor = '—';
     }
     const cat = aqiCategory(readingMean);
+    runReadingMean = meanLine.length ? readingMean : null;
+    // The open sensors may have landed first; their card compares with this run.
+    if (runStatic) renderStaticCard('ready');
 
     const datasets = buildChartDatasets();
 
@@ -1792,11 +1929,13 @@ export async function initDataPortal(
                   lines.push(`Humidity: ${heat.humidity.toFixed(0)}%`);
                 }
                 chartSeries.forEach((series, index) => {
-                  if (index === dataset.sensorIndex) return;
+                  if (index === dataset.sensorIndex && dataset.metric === 'pm') return;
                   const near = nearestReading(series.points, at);
                   if (!near || Math.abs(near.x - at) > TOOLTIP_MATCH_MS) return;
                   lines.push(`${series.label}: ${near.y.toFixed(1)} µg/m³`);
                 });
+                const fixed = dataset.metric === 'static' ? null : staticAt(at);
+                if (fixed != null) lines.push(`Static sensors (hourly avg): ${fixed.toFixed(1)} µg/m³`);
                 return lines;
               },
             },
@@ -1927,6 +2066,10 @@ export async function initDataPortal(
     sensorMarker = null;
     chartSeries = [];
     heatByPackage = new Map();
+    staticLoad += 1; // a late answer for the previous run is dropped
+    runStatic = null;
+    runReadingMean = null;
+    renderStaticCard('idle');
     routeColorMode = 'pm';
     pmHotspots = null;
     heatHotspots = null;
@@ -2170,6 +2313,9 @@ export async function initDataPortal(
 
     // Observations and heat are logged per run; a lone session has readings only.
     const isRun = target.kind === 'run';
+    // Not awaited: the open networks can take a while, and the run shows without them.
+    if (isRun) void loadStatic(target.id);
+    else renderStaticCard('session');
     const [routeBounds, spotBounds] = await Promise.all([
       loadAirQuality(target),
       isRun ? loadObservations(target.id) : showNoObservations(),
