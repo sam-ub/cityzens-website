@@ -416,7 +416,7 @@ export function ScopingView({state}: {state: ScopingState}) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-stretch gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="flex flex-wrap items-stretch gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] xl:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] lg:grid-rows-[minmax(0,1fr)]">
         <section className="relative flex min-h-[520px] min-w-0 flex-[999_1_520px] flex-col overflow-hidden rounded-2xl bg-white lg:min-h-0">
           <div className="flex items-baseline justify-between gap-2 border-b border-[#dfe5ee] px-3.5 pb-2 pt-2.5">
             <h2 className={H2}>Open sensors · average PM2.5, {periodLabel}</h2>
@@ -443,7 +443,7 @@ export function ScopingView({state}: {state: ScopingState}) {
             </div>
           </div>
         </section>
-        <div className="flex min-w-[280px] max-w-[380px] flex-[1_1_320px] flex-col lg:min-h-0 lg:min-w-0 lg:max-w-none">
+        <div className="flex min-w-[280px] max-w-[480px] flex-[1_1_380px] flex-col lg:min-h-0 lg:min-w-0 lg:max-w-none">
           {selected ? (
             <SensorPanel state={state} stats={selected} />
           ) : (

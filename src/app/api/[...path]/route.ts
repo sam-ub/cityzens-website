@@ -96,8 +96,10 @@ async function handler(
     upstreamPath === MEDIA.deviceReportImages ||
     upstreamPath === MEDIA.feedbackImages ||
     upstreamPath === MEDIA.uploadHubImage ||
-    // The first load of a city reads dozens of sensors from OpenAQ and AirQo.
-    upstreamPath.startsWith('/scoping/cities/');
+    // The first load of a city reads dozens of sensors from OpenAQ and AirQo,
+    // and a run's nearby sensors are read hour by hour from both.
+    upstreamPath.startsWith('/scoping/cities/') ||
+    /^\/scoping\/runs\/\d+\/static$/.test(upstreamPath);
   const timeoutMs = slowUpstream ? BRIEF_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
 
   // The body is buffered above, so the same request can be sent twice.
