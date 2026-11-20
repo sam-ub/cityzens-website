@@ -202,6 +202,13 @@ export const AI = {
  * becoming an open relay to the full backend surface. Adding a new backend
  * router means adding its prefix here.
  */
+/** Data portal Scoping view: open, fixed sensors (OpenAQ, AirQo) around a hub city. Public. */
+export const SCOPING = {
+  cities: '/scoping/cities',
+  city: (key: string) => `/scoping/cities/${encodeURIComponent(key)}` as const,
+  hours: (sensorId: string) => `/scoping/sensors/${encodeURIComponent(sensorId)}/hours` as const,
+} as const;
+
 export const PROXY_ALLOWED_PREFIXES = [
   HEALTH,
   '/auth',
@@ -220,4 +227,5 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/comms',
   '/media',
   '/ai',
+  '/scoping',
 ] as const;

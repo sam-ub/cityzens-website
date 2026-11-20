@@ -14,13 +14,16 @@ export default async function DataPortalPage({
     hotspot?: string;
     session?: string;
     compare_sessions?: string;
+    scope?: string;
   }>;
 }) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
 
   // `/data?run=<id>` (e.g. "View evidence" on a run card) opens straight on that run.
-  const {run, compare, hotspot, session, compare_sessions: compareSessions} = await searchParams;
+  const {run, compare, hotspot, session, compare_sessions: compareSessions, scope} = await searchParams;
+  // `/data?scope=lagos` opens the Scoping view (open sensors) on that city.
+  const initialScope = scope && /^[a-z-]{2,40}$/.test(scope) ? scope : null;
   const initialRunId = run && /^\d+$/.test(run) ? Number(run) : null;
   // `/data?run=29&hotspot=2` opens the run with its second-worst hotspot selected.
   const initialHotspot = hotspot && /^\d+$/.test(hotspot) ? Number(hotspot) : null;
@@ -44,6 +47,7 @@ export default async function DataPortalPage({
       initialCompareIds={initialCompareIds}
       initialSessionId={initialSessionId}
       initialCompareSessionIds={initialCompareSessionIds}
+      initialScope={initialScope}
       canDownload={user !== null}
       canReport={user !== null && can(user, 'generate-report')}
       canStoryMap={user !== null && can(user, 'view-story-map')}
