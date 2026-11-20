@@ -381,7 +381,7 @@ export function ScopingView({state}: {state: ScopingState}) {
   const monthsForSensor = monthScope === 'sensor' && selected != null;
   const withData = stats.filter((s) => s.avg != null);
   const cityAvg = withData.length ? Math.round((withData.reduce((a, s) => a + (s.avg ?? 0), 0) / withData.length) * 10) / 10 : null;
-  const never = withData.filter((s) => s.runsNearby === 0).length;
+  const activated = withData.filter((s) => s.runsNearby > 0).length;
   const knownMonths = months.filter((m) => m.value != null);
   const cleanest = knownMonths.length ? knownMonths.reduce((a, b) => ((a.value ?? 0) <= (b.value ?? 0) ? a : b)) : null;
   const worst = knownMonths.length ? knownMonths.reduce((a, b) => ((a.value ?? 0) >= (b.value ?? 0) ? a : b)) : null;
@@ -403,7 +403,7 @@ export function ScopingView({state}: {state: ScopingState}) {
           <Kpi value={data ? String(stats.length) : '…'} label="open sensors" />
           <Kpi value={data ? String(new Set(stats.map((s) => s.sensor.network)).size) : '…'} label="networks" />
           <Kpi value={cityAvg == null ? '–' : String(cityAvg)} label="avg PM2.5 µg/m³" />
-          <Kpi value={data ? `${never} of ${withData.length}` : '…'} label="never activated" warn={never > 0} />
+          <Kpi value={data ? `${activated} of ${withData.length}` : '…'} label="activated (run within 5 km)" />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-navy">
           <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/50">Avg PM2.5 µg/m³</span>
