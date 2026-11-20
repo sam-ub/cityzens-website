@@ -38,6 +38,10 @@ export const HUBS = {
   networkSummary: '/hubs/network-summary',
   byId: (hubId: string) => `/hubs/${hubId}` as const,
   members: (hubId: string) => `/hubs/${hubId}/members` as const,
+  /** Public hub page (coordinators' content + live counts, runs, people, stories). */
+  publicPage: (slug: string) => `/hubs/pages/${encodeURIComponent(slug)}` as const,
+  /** Coordinator editor: GET loads the page (even unpublished), PUT saves it. */
+  page: (hubId: number | string) => `/hubs/${hubId}/page` as const,
 } as const;
 
 export const DEVICES = {
@@ -61,6 +65,14 @@ export const NOTIFICATIONS = {
 
 export const FEEDBACK = {
   list: '/feedback',
+} as const;
+
+/** The training day's Shared Reflections wheel (/portal_training_feedback). */
+export const TRAINING_REFLECTIONS = {
+  /** Public: score summary, plus this browser's own answer when `?client_id=` is given. */
+  summary: '/training-reflections/summary',
+  /** Public PUT: create or replace this browser's answer. Admin GET: every written answer. */
+  root: '/training-reflections',
 } as const;
 
 export const TRAINING = {
@@ -164,6 +176,8 @@ export const MEDIA = {
   uploadProjectImage: '/media/project-images',
   uploadProjectReport: '/media/project-reports',
   uploadPartnerLogo: '/media/partner-logos',
+  /** Multipart: file, hub_id, kind ("photo" | "logo"). The hub's coordinators and up. */
+  uploadHubImage: '/media/hub-images',
   presignUpload: '/media/presign-upload',
   presignReportUpload: '/media/presign-report-upload',
   presignDownload: (key: string) => `/media/${key}/presign-download` as const, // UNIMPLEMENTED
@@ -197,6 +211,7 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/notifications',
   '/feedback',
   '/training',
+  '/training-reflections',
   '/runs',
   '/projects',
   '/aircast-sessions',

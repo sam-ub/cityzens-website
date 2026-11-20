@@ -1,15 +1,41 @@
+import type {Metadata} from 'next';
 import Image from 'next/image';
 import {notFound} from 'next/navigation';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Nav, Footer} from '@/components/ui/Chrome';
 import {Button, Eyebrow} from '@/components/ui';
 import {Link} from '@/i18n/navigation';
+import {HubPageView} from '@/components/hubs/HubPageView';
 import {hubs, hubBySlug, hubSlug} from '@/data/hubs';
 import {getHubs} from '@/lib/content';
+import {getHubPage} from '@/lib/hub-page';
 import type {Locale} from '@/i18n/routing';
+
+/* A hub with a published page (written by its coordinators in the dashboard)
+   gets the full page; the others keep the short summary below. Pages are
+   fetched again every two minutes, so edits show up without a deploy. */
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return hubs.map((hub) => ({slug: hubSlug(hub.id)}));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{locale: string; slug: string}>;
+}): Promise<Metadata> {
+  const {slug} = await params;
+  const base = hubBySlug(slug);
+  if (!base) return {};
+  const page = await getHubPage(base.id);
+  const description = page?.content.intro || page?.content.mission || base.summary;
+  const image = page?.content.hero_images[0] ?? base.image;
+  return {
+    title: `${base.name} — Cityzens`,
+    description,
+    openGraph: {title: base.name, description, images: image ? [image] : []},
+  };
 }
 
 export default async function HubDetailPage({
@@ -24,11 +50,25 @@ export default async function HubDetailPage({
   const base = hubBySlug(slug);
   if (!base) notFound();
 
-  const [localizedHubs, t] = await Promise.all([
+  const [localizedHubs, t, page] = await Promise.all([
     getHubs(locale),
     getTranslations('HubDetail'),
+    getHubPage(base.id),
   ]);
   const hub = localizedHubs.find((item) => item.id === base.id) ?? base;
+
+  if (page) {
+    return (
+      <>
+        <Nav />
+        <main>
+          <HubPageView page={page} locale={locale} fallbackImage={base.image} fallbackHost={base.host?.name ?? null} />
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
   const location = [hub.city, hub.country].filter(Boolean).join(', ');
 
   return (

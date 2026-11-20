@@ -8,6 +8,7 @@ export type Capability =
   | 'approve-run'
   | 'delete-run'
   | 'manage-hubs'
+  | 'edit-hub-page'
   | 'manage-media'
   | 'manage-people'
   | 'manage-devices'
@@ -32,6 +33,7 @@ export type NavKey =
   | 'blog'
   | 'approvals'
   | 'hubs'
+  | 'hubPage'
   | 'devices'
   | 'media'
   | 'people'
@@ -71,6 +73,9 @@ export function can(user: SessionUser, capability: Capability): boolean {
       return hasStaffRole(user, 'supervisor');
     case 'manage-hubs':
       return hasStaffRole(user, 'supervisor');
+    case 'edit-hub-page':
+      // Coordinators edit their own hub's public page (the backend checks the hub); supervisors any hub's.
+      return hasStaffRole(user, 'hub-coordinator', 'supervisor');
     case 'manage-media':
       return hasStaffRole(user, 'comms');
     case 'manage-people':
@@ -114,6 +119,7 @@ export function navFor(user: SessionUser): NavKey[] {
   keys.push('training', 'blog');
   if (can(user, 'approve-run')) keys.push('approvals');
   if (can(user, 'manage-hubs')) keys.push('hubs');
+  if (can(user, 'edit-hub-page')) keys.push('hubPage');
   if (can(user, 'manage-devices')) keys.push('devices');
   if (can(user, 'manage-media')) keys.push('media');
   if (can(user, 'view-hub-people') || can(user, 'manage-people')) keys.push('people');
