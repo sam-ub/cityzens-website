@@ -24,6 +24,7 @@ export {
   COMMS,
   MEDIA,
   AI,
+  SCOPING,
   PROXY_ALLOWED_PREFIXES,
 } from './endpoints';
 

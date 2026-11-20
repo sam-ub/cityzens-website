@@ -43,6 +43,7 @@ import {
 import type {AgentCard} from '@/lib/ai/data-agent';
 import {DataPortal} from './DataPortal';
 import {CompareView} from './CompareView';
+import {ScopingFilters, ScopingView, useScoping} from './scoping/Scoping';
 import {PortalAgent, useAgentChat} from './PortalAgent';
 import {PortalOverview, type OverviewItem} from './PortalOverview';
 import {RunHeader, type DownloadKind} from './RunHeader';
@@ -62,7 +63,7 @@ type CatalogueState =
   | {status: 'error'; message: string}
   | {status: 'ready'; catalogue: PortalCatalogue};
 
-type Mode = 'runs' | 'sessions' | 'agent';
+type Mode = 'scoping' | 'runs' | 'sessions' | 'agent';
 
 /** Up to this many runs (or sessions) can be ticked for a comparison. */
 const MAX_SELECTED = 4;
@@ -340,6 +341,7 @@ export function DataPortalShell({
   canReport = false,
   canStoryMap = false,
   canUseAgent = false,
+  initialScope = null,
 }: {
   /** Run to open on load (from `/data?run=<id>`); ignored when it isn't in the catalogue. */
   initialRunId?: number | null;
@@ -360,12 +362,16 @@ export function DataPortalShell({
   canReport?: boolean;
   /** Whether the visitor sees the Story map button (run leaders and staff). */
   canStoryMap?: boolean;
+  /** City to open the Scoping view on (from `/data?scope=<city>`); null opens the runs. */
+  initialScope?: string | null;
   /** Whether the visitor may use the data agent (run leaders and staff). */
   canUseAgent?: boolean;
 }) {
   const router = useRouter();
   const [state, setState] = useState<CatalogueState>({status: 'loading'});
-  const [mode, setMode] = useState<Mode>('runs');
+  const [mode, setMode] = useState<Mode>(initialScope ? 'scoping' : 'runs');
+  const scopingOn = mode === 'scoping';
+  const scoping = useScoping(scopingOn, initialScope ?? 'lagos');
   const [hubId, setHubId] = useState('');
   const [year, setYear] = useState('');
   // Ticked runs survive hub / year changes, so runs from different hubs can
@@ -967,6 +973,8 @@ export function DataPortalShell({
   // The two ways to filter share the toggle; the agent (asking instead of
   // filtering) gets its own row, so neither is squeezed.
   const filterModes: Array<{id: Mode; label: string}> = [
+    // Precision Advocacy order: scope with open sensors, then activate.
+    {id: 'scoping', label: 'Scoping'},
     {id: 'runs', label: 'Organised runs'},
     ...(PORTAL_SESSIONS_ENABLED ? [{id: 'sessions' as const, label: 'All sensor data'}] : []),
   ];
@@ -983,7 +991,7 @@ export function DataPortalShell({
                 aria-pressed={mode === option.id}
                 onClick={() => switchMode(option.id)}
                 className={cn(
-                  'h-9 flex-1 rounded-lg text-[13px] font-semibold text-navy/55 transition',
+                  'min-h-9 flex-1 rounded-lg px-1 py-1 text-[12.5px] font-semibold leading-tight text-navy/55 transition',
                   mode === option.id && 'bg-white text-navy shadow-sm',
                 )}
               >
@@ -1016,6 +1024,8 @@ export function DataPortalShell({
 
       {agentOn ? (
         <PortalAgent chat={agentChat} onOpen={openAgentCard} />
+      ) : scopingOn ? (
+        <ScopingFilters state={scoping} />
       ) : mode === 'runs' || !PORTAL_SESSIONS_ENABLED ? (
         <>
           <div className="grid grid-cols-[1.4fr_1fr] gap-2.5" data-tour="portal-filters">
@@ -1256,7 +1266,7 @@ export function DataPortalShell({
                 Data portal
               </p>
               <h1 className="mt-1 text-lg font-semibold tracking-tight text-navy">
-                {agentOn ? 'Ask about the data' : 'Filter data'}
+                {agentOn ? 'Ask about the data' : scopingOn ? 'Scope a city' : 'Filter data'}
               </h1>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
@@ -1312,7 +1322,7 @@ export function DataPortalShell({
           </div>
         ) : null}
 
-        {activeRun ? (
+        {scopingOn ? null : activeRun ? (
           <RunHeader
             run={activeRun}
             hubLabel={activeRun.hubName ?? hubLabel(activeRun.hubId)}
@@ -1356,7 +1366,11 @@ export function DataPortalShell({
             canDownload={canDownload}
             focusHotspot={focusHotspot && focusHotspot.key === viewKey ? focusHotspot.rank : null}
           />
-          {compareRuns.length >= 2 || (compareSessions?.length ?? 0) >= 2 ? (
+          {scopingOn ? (
+            <div className="absolute inset-0 z-[1200]">
+              <ScopingView state={scoping} />
+            </div>
+          ) : compareRuns.length >= 2 || (compareSessions?.length ?? 0) >= 2 ? (
             <div className="absolute inset-0 z-[1200]">
               <CompareView
                 kind={compareSessions ? 'session' : 'run'}
