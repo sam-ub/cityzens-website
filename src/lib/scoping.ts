@@ -44,7 +44,8 @@ export const NETWORK_LABEL: Record<ScopingNetworkKey, {name: string; desc: strin
   openaq: {name: 'OpenAQ', desc: 'Reference & government monitors'},
 };
 /** Within this distance of a run's route, a sensor counts as "activated". */
-const NEAR_METRES = 1500;
+/** A run route passing this close to a sensor counts as having activated it. */
+const NEAR_METRES = 5000;
 
 export const SCOPING_CITIES: Array<{key: string; name: string}> = [
   {key: 'lagos', name: 'Lagos'},
