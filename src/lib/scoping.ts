@@ -72,6 +72,85 @@ export function fetchHourOfDay(sensorId: string, signal?: AbortSignal) {
   return apiFetch<{sensor_id: string; hours: Array<number | null>}>(SCOPING.hours(sensorId), {signal, timeoutMs: 30_000});
 }
 
+// ---------------------------------------------------------------- observations
+
+export type ObservationGroup = 'positive' | 'negative';
+/** A feature Cityzens tag in the app. `key` is lower case ("waste management"). */
+export type ScopingFeature = {key: string; label: string; count: number};
+export type ScopingObservation = {
+  id: number;
+  lat: number;
+  lon: number;
+  spotted_at: string | null;
+  description: string | null;
+  image_url: string | null;
+  /** Feature keys tagged as positive / negative. */
+  positive: string[];
+  negative: string[];
+};
+export type ScopingObservations = {
+  city: string;
+  /** ISO date: observations spotted on or after it (24 months back). */
+  since: string;
+  positive_features: ScopingFeature[];
+  negative_features: ScopingFeature[];
+  observations: ScopingObservation[];
+};
+/** An observation the filters let through, with the ticked features it matched. */
+export type ObservationMatch = {observation: ScopingObservation; positive: string[]; negative: string[]};
+
+export function fetchScopingObservations(key: string, signal?: AbortSignal) {
+  return apiFetch<ScopingObservations>(SCOPING.observations(key), {signal, timeoutMs: 30_000});
+}
+
+export type ObservationSide = {features: string[]; aspects: string[]; note: string | null};
+export type ScopingObservationDetail = {
+  id: number;
+  lat: number;
+  lon: number;
+  spotted_at: string | null;
+  observation_type: string | null;
+  description: string | null;
+  photos: string[];
+  voice_notes: string[];
+  positive: ObservationSide;
+  negative: ObservationSide;
+  run: {id: number; name: string | null; date: string | null; public_slug: string} | null;
+};
+
+export function fetchObservationDetail(id: number, signal?: AbortSignal) {
+  return apiFetch<ScopingObservationDetail>(SCOPING.observation(id), {signal, timeoutMs: 30_000});
+}
+
+/** The closest of `stats`' sensors to a point, and how far it is. */
+export function nearestSensor(lat: number, lon: number, stats: SensorStats[]): {stats: SensorStats; metres: number} | null {
+  let best: {stats: SensorStats; metres: number} | null = null;
+  for (const s of stats) {
+    const d = metres([lat, lon], [s.sensor.lat, s.sensor.lon]);
+    if (!best || d < best.metres) best = {stats: s, metres: d};
+  }
+  return best;
+}
+
+export function featureLabel(key: string): string {
+  return key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+/** Observations with at least one ticked feature, positive or negative. Nothing ticked shows nothing. */
+export function matchObservations(
+  observations: ScopingObservation[],
+  ticked: Record<ObservationGroup, ReadonlySet<string>>,
+): ObservationMatch[] {
+  if (!ticked.positive.size && !ticked.negative.size) return [];
+  const out: ObservationMatch[] = [];
+  for (const observation of observations) {
+    const positive = observation.positive.filter((key) => ticked.positive.has(key));
+    const negative = observation.negative.filter((key) => ticked.negative.has(key));
+    if (positive.length || negative.length) out.push({observation, positive, negative});
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- dates
 
 export function isoDay(date: Date): string {
