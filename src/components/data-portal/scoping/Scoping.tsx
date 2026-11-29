@@ -9,10 +9,16 @@ import {useCallback, useEffect, useMemo, useState} from 'react';
 import {Link} from '@/i18n/navigation';
 import {PM25_BANDS, pm25Band} from '@/lib/aqi';
 import {cn} from '@/lib/utils';
+import {OBSERVATION_COLORS} from '@/lib/observation-icons';
 import {
   fetchHourOfDay,
   fetchScopingCity,
+  fetchScopingObservations,
   hourWindow,
+  matchObservations,
+  type ObservationGroup,
+  type ScopingFeature,
+  type ScopingObservations,
   monthCalendar,
   monthlyAverages,
   NETWORK_LABEL,
@@ -29,6 +35,7 @@ import {
   type ScopingNetworkKey,
   type SensorStats,
 } from '@/lib/scoping';
+import {ObservationPanel} from './ObservationPanel';
 import {ScopingMap} from './ScopingMap';
 
 const LABEL = 'mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-navy/45';
@@ -37,6 +44,10 @@ const SELECT =
 const H2 = "font-['Space_Grotesk',sans-serif] text-[12.5px] font-semibold text-navy";
 
 type Load = {status: 'loading'} | {status: 'error'; message: string} | {status: 'ready'; data: ScopingCityData};
+type ObservationLoad = {status: 'loading'} | {status: 'error'} | {status: 'ready'; data: ScopingObservations};
+type Ticked = Record<ObservationGroup, ReadonlySet<string>>;
+
+const NONE_TICKED: Ticked = {positive: new Set(), negative: new Set()};
 
 /** `enabled`: nothing is fetched until the Scoping view is first opened. */
 export function useScoping(enabled: boolean, initialCity = 'lagos') {
@@ -47,12 +58,43 @@ export function useScoping(enabled: boolean, initialCity = 'lagos') {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rankBy, setRankBy] = useState<ActivationRank>('over');
   const [load, setLoad] = useState<Load>({status: 'loading'});
+  // Cityzens app observations: every feature starts unticked, so the map
+  // shows none until someone picks what to see. The ticks carry across cities.
+  const [observationLoad, setObservationLoad] = useState<ObservationLoad>({status: 'loading'});
+  const [ticked, setTicked] = useState<Ticked>(NONE_TICKED);
+  // An observation picked on the map takes over the right-hand panel until a
+  // sensor is picked again (or the city changes).
+  const [selectedObservationId, setSelectedObservationId] = useState<number | null>(null);
+  const selectSensor = useCallback((id: string) => {
+    setSelectedId(id);
+    setSelectedObservationId(null);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const abort = new AbortController();
+    setObservationLoad({status: 'loading'});
+    fetchScopingObservations(cityKey, abort.signal)
+      .then((data) => setObservationLoad({status: 'ready', data}))
+      .catch((error: unknown) => {
+        if (abort.signal.aborted) return;
+        console.error('[scoping] could not load observations', cityKey, error);
+        setObservationLoad({status: 'error'});
+      });
+    return () => abort.abort();
+  }, [cityKey, enabled]);
+
+  const observations = useMemo(
+    () => (observationLoad.status === 'ready' ? matchObservations(observationLoad.data.observations, ticked) : []),
+    [observationLoad, ticked],
+  );
 
   useEffect(() => {
     if (!enabled) return;
     const abort = new AbortController();
     setLoad({status: 'loading'});
     setSelectedId(null);
+    setSelectedObservationId(null);
     fetchScopingCity(cityKey, abort.signal)
       .then((data) => setLoad({status: 'ready', data}))
       .catch((error: unknown) => {
@@ -80,6 +122,8 @@ export function useScoping(enabled: boolean, initialCity = 'lagos') {
   return {
     cityKey, setCityKey, periodDays, setPeriodDays, networks, setNetworks,
     showRuns, setShowRuns, selectedId, setSelectedId, rankBy, setRankBy, load, data, stats, ranked,
+    observationLoad, ticked, setTicked, observations,
+    selectSensor, selectedObservationId, setSelectedObservationId,
   };
 }
 
@@ -95,8 +139,116 @@ function NetworkMark({network, size = 12, color = '#5f7ea6'}: {network: ScopingN
 
 // ---------------------------------------------------------------- sidebar
 
+const GROUP_TITLE: Record<ObservationGroup, string> = {positive: 'Positive features', negative: 'Negative features'};
+
+function FeatureGroup({
+  group,
+  features,
+  ticked,
+  onChange,
+}: {
+  group: ObservationGroup;
+  features: ScopingFeature[];
+  ticked: ReadonlySet<string>;
+  onChange: (next: ReadonlySet<string>) => void;
+}) {
+  const color = OBSERVATION_COLORS[group];
+  const toggle = (key: string) => {
+    const next = new Set(ticked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    onChange(next);
+  };
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2">
+        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{background: color}} />
+        <span className="flex-1 text-[12px] font-semibold text-navy">{GROUP_TITLE[group]}</span>
+        {features.length ? (
+          <span className="flex gap-2 text-[11px] font-semibold">
+            <button type="button" onClick={() => onChange(new Set(features.map((f) => f.key)))} className="text-navy/55 hover:text-navy">
+              All
+            </button>
+            <button type="button" onClick={() => onChange(new Set())} disabled={!ticked.size} className="text-navy/55 hover:text-navy disabled:opacity-40">
+              None
+            </button>
+          </span>
+        ) : null}
+      </div>
+      {features.length ? (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={GROUP_TITLE[group]}>
+          {features.map((feature) => {
+            const on = ticked.has(feature.key);
+            return (
+              <label
+                key={feature.key}
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 text-[11.5px] text-navy transition',
+                  on ? 'bg-white' : 'border-navy/12 bg-white/60 text-navy/75',
+                )}
+                style={on ? {borderColor: color} : undefined}
+              >
+                <input type="checkbox" checked={on} onChange={() => toggle(feature.key)} className="h-3.5 w-3.5" style={{accentColor: color}} />
+                {feature.label}
+                <span className="text-[10.5px] font-semibold text-navy/45">{feature.count}</span>
+              </label>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="text-[11px] text-navy/50">None tagged here.</p>
+      )}
+    </div>
+  );
+}
+
+function ObservationFilters({state}: {state: ScopingState}) {
+  const {observationLoad, ticked, setTicked, observations} = state;
+  const since =
+    observationLoad.status === 'ready'
+      ? new Date(`${observationLoad.data.since}T00:00:00`).toLocaleDateString('en-GB', {month: 'short', year: 'numeric'})
+      : null;
+  const anyTicked = ticked.positive.size + ticked.negative.size > 0;
+  return (
+    <div className="space-y-3 border-t border-navy/10 pt-4">
+      <div>
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className={cn(H2, 'text-[13px]')}>Cityzens app observations</h2>
+          {anyTicked ? <span className="text-[11px] font-semibold text-navy/60">{observations.length} on the map</span> : null}
+        </div>
+        <p className="mt-0.5 text-[11px] leading-snug text-navy/55">
+          Spotted by Cityzens in the app, last 24 months{since ? ` (since ${since})` : ''}. Tick a feature to show it on the map.
+        </p>
+      </div>
+      {observationLoad.status === 'loading' ? (
+        <p className="rounded-xl bg-[#f4f7fb] p-3 text-xs text-navy/60">Reading the observations…</p>
+      ) : observationLoad.status === 'error' ? (
+        <p className="rounded-xl bg-[#f4f7fb] p-3 text-xs text-navy/60">The observations could not be loaded. Try again in a minute.</p>
+      ) : observationLoad.data.observations.length === 0 ? (
+        <p className="rounded-xl bg-[#f4f7fb] p-3 text-xs text-navy/60">No observations around this city in the last 24 months.</p>
+      ) : (
+        <>
+          <FeatureGroup
+            group="positive"
+            features={observationLoad.data.positive_features}
+            ticked={ticked.positive}
+            onChange={(next) => setTicked((cur) => ({...cur, positive: next}))}
+          />
+          <FeatureGroup
+            group="negative"
+            features={observationLoad.data.negative_features}
+            ticked={ticked.negative}
+            onChange={(next) => setTicked((cur) => ({...cur, negative: next}))}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
 export function ScopingFilters({state}: {state: ScopingState}) {
-  const {data, ranked, selectedId, setSelectedId} = state;
+  const {data, ranked, selectedId, selectSensor} = state;
+  const sensorPanelOpen = state.selectedObservationId == null;
   const counts = useMemo(() => {
     const out: Record<ScopingNetworkKey, number> = {airqo: 0, openaq: 0};
     for (const s of data?.sensors ?? []) out[s.network] += 1;
@@ -148,6 +300,8 @@ export function ScopingFilters({state}: {state: ScopingState}) {
         </label>
       </div>
 
+      <ObservationFilters state={state} />
+
       <div className="space-y-2 border-t border-navy/10 pt-4">
         <h2 className={cn(H2, 'text-[13px]')}>Activation suggestions</h2>
         <div className="flex gap-1 rounded-xl bg-[#eef2f7] p-1" role="group" aria-label="Rank suggestions by">
@@ -177,10 +331,10 @@ export function ScopingFilters({state}: {state: ScopingState}) {
           <ol className="space-y-1.5">
             {ranked.slice(0, 10).map((s, index) => {
               const band = pm25Band(s.avg ?? 0);
-              const on = s.sensor.id === selectedId;
+              const on = sensorPanelOpen && s.sensor.id === selectedId;
               return (
                 <li key={s.sensor.id} className={cn('rounded-xl border bg-white', on ? 'border-orange shadow-[0_0_0_1px_#f3722e]' : 'border-navy/10')}>
-                  <button type="button" onClick={() => setSelectedId(s.sensor.id)} aria-pressed={on} className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-[#f7f9fc]">
+                  <button type="button" onClick={() => selectSensor(s.sensor.id)} aria-pressed={on} className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-[#f7f9fc]">
                     <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{background: band.color, color: (s.avg ?? 0) > 12 && (s.avg ?? 0) <= 55.4 ? '#011343' : '#fff'}}>{index + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12.5px] font-semibold text-navy">{s.sensor.name}</span>
@@ -367,8 +521,7 @@ function weekdayAveragesFor(sensor: SensorStats['sensor'], periodDays: number) {
 }
 
 export function ScopingView({state}: {state: ScopingState}) {
-  const {load, data, stats, selectedId, setSelectedId} = state;
-  const selectStable = useCallback((id: string) => setSelectedId(id), [setSelectedId]);
+  const {load, data, stats, selectedId, selectSensor, selectedObservationId, setSelectedObservationId} = state;
   const selected = stats.find((s) => s.sensor.id === selectedId) ?? null;
   const visibleSensors = useMemo(() => stats.map((s) => s.sensor), [stats]);
   // The monthly chart follows the picked sensor; "All sensors" shows the city.
@@ -424,7 +577,17 @@ export function ScopingView({state}: {state: ScopingState}) {
           </div>
           <div className="relative min-h-[480px] flex-1 lg:min-h-0">
             {data ? (
-              <ScopingMap city={data.city} stats={stats} runs={data.runs} showRuns={state.showRuns} selectedId={selectedId} onSelect={selectStable} />
+              <ScopingMap
+                city={data.city}
+                stats={stats}
+                runs={data.runs}
+                showRuns={state.showRuns}
+                observations={state.observations}
+                selectedId={selectedObservationId == null ? selectedId : null}
+                onSelect={selectSensor}
+                selectedObservationId={selectedObservationId}
+                onSelectObservation={setSelectedObservationId}
+              />
             ) : null}
             {load.status !== 'ready' ? (
               <div className="absolute inset-0 z-[500] flex items-center justify-center bg-[rgba(232,237,244,0.72)] p-6">
@@ -440,11 +603,33 @@ export function ScopingView({state}: {state: ScopingState}) {
               <span className="flex items-center gap-2"><NetworkMark network="airqo" size={12} />AirQo · low-cost</span>
               <span className="flex items-center gap-2"><NetworkMark network="openaq" size={12} />OpenAQ · reference / government</span>
               <span className="flex items-center gap-2"><span className="w-4 border-t-[3px] border-dotted border-navy" />Cityzens run route</span>
+              {state.ticked.positive.size ? (
+                <span className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{background: OBSERVATION_COLORS.positive, margin: '0 3px'}} />
+                  Positive observation (icon = feature)
+                </span>
+              ) : null}
+              {state.ticked.negative.size ? (
+                <span className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{background: OBSERVATION_COLORS.negative, margin: '0 3px'}} />
+                  Negative observation (icon = feature)
+                </span>
+              ) : null}
             </div>
           </div>
         </section>
         <div className="flex min-w-[280px] max-w-[480px] flex-[1_1_380px] flex-col lg:min-h-0 lg:min-w-0 lg:max-w-none">
-          {selected ? (
+          {selectedObservationId != null ? (
+            <ObservationPanel
+              key={selectedObservationId}
+              observationId={selectedObservationId}
+              stats={stats}
+              periodLabel={periodLabel}
+              backTo={selected?.sensor.name ?? null}
+              onBack={() => setSelectedObservationId(null)}
+              onSelectSensor={selectSensor}
+            />
+          ) : selected ? (
             <SensorPanel state={state} stats={selected} />
           ) : (
             <section className="rounded-2xl bg-white p-4 text-sm text-navy/60 lg:flex-1">Pick a sensor on the map or in the list.</section>

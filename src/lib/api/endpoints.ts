@@ -206,6 +206,10 @@ export const AI = {
 export const SCOPING = {
   cities: '/scoping/cities',
   city: (key: string) => `/scoping/cities/${encodeURIComponent(key)}` as const,
+  /** Cityzens app (Spotteron) observations in the city, last 24 months. */
+  observations: (key: string) => `/scoping/cities/${encodeURIComponent(key)}/observations` as const,
+  /** One observation in full, for the side panel. */
+  observation: (id: number) => `/scoping/observations/${id}` as const,
   hours: (sensorId: string) => `/scoping/sensors/${encodeURIComponent(sensorId)}/hours` as const,
   /** Open fixed sensors within 5 km of a run's route, hourly around the run. */
   runStatic: (runId: number) => `/scoping/runs/${runId}/static` as const,
