@@ -2,6 +2,7 @@ import {setRequestLocale} from 'next-intl/server';
 import {Nav, Footer} from '@/components/ui/Chrome';
 import {SponsorsSection} from '@/components/sections';
 import {NextRunStrip} from '@/components/sections/NextRunStrip';
+import {DettyDecemberStrip} from '@/components/sections/DettyDecemberStrip';
 import {MeetCityzens} from '@/components/sections/MeetCityzens';
 import {JoinSteps} from '@/components/sections/JoinSteps';
 import {RunsSection, HomeProjectsSection} from '@/components/sections/HomeRunsProjects';
@@ -27,7 +28,7 @@ import {getPublicRuns} from '@/lib/public-runs';
 import type {Locale} from '@/i18n/routing';
 
 /*
- * Homepage order: Hero → Next run (only when one is scheduled) → Lived experience
+ * Homepage order: Hero → Next run (only when one is scheduled) → Detty December → Lived experience
  * → Runs → Projects → Meet the Cityzens → Impact numbers → How we work (Precision
  * Advocacy Cycle) → Our reach → From the blog (latest 3 posts) → Join in three
  * steps → Sponsors → FAQ → Part of UrbanBetter (main site and Academy) → Footer.
@@ -76,6 +77,7 @@ export default async function LandingPage({
       <main>
         <Hero activations={allActivations} />
         <NextRunStrip upcoming={runFeed.upcoming} />
+        <DettyDecemberStrip />
         <LivedExperience />
         <RunsSection runs={runs} />
         <HomeProjectsSection projects={projects} />

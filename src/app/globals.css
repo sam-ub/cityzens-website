@@ -64,3 +64,17 @@
     @apply pointer-events-none float-left h-0 text-navy/35;
   }
 }
+
+/* Detty December map: heat images cross-fade between years, and show 30 m
+   cells as crisp squares once zoomed in (see ExplorerMap). */
+.dd-heat {
+  transition: opacity 0.6s ease;
+}
+.dd-crisp .dd-heat {
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-heat {
+    transition: none;
+  }
+}

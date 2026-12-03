@@ -11,9 +11,10 @@ import {isValidEmail, matchFaq, type HelpFaq, type HelpFaqCta} from '@/lib/help'
 
 /**
  * The data portal, report builder and training pages get the knowledge
- * assistant instead, so the visitor widget stays off them.
+ * assistant instead, and Detty December has its own "Ask the data" chat, so
+ * the visitor widget stays off them.
  */
-const HIDDEN_PREFIXES = ['/data', '/dashboard/report', '/dashboard/training'];
+const HIDDEN_PREFIXES = ['/data', '/dashboard/report', '/dashboard/training', '/detty-december'];
 
 const ANSWER_DELAY_MS = 550;
 const SEND_DELAY_MS = 700;

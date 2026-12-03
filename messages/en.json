@@ -27,7 +27,8 @@
     "language": "Language",
     "english": "English",
     "spanish": "Spanish",
-    "french": "French"
+    "french": "French",
+    "dettyDecember": "Detty December"
   },
   "Footer": {
     "initiative": "An UrbanBetter initiative",
@@ -53,7 +54,8 @@
       "hostRun": "Host a run",
       "hostHub": "Host a hub",
       "howWeWork": "How we work",
-      "impactReport": "Impact report"
+      "impactReport": "Impact report",
+      "dettyDecember": "Detty December"
     }
   },
   "UrbanBetterFamily": {
@@ -2473,6 +2475,206 @@
             "a": "Its GPS logged only a few positions. Its readings still count in the charts and the hotspots."
           }
         }
+      }
+    }
+  },
+  "DettyDecember": {
+    "meta": {
+      "title": "Detty December · Lagos heat and air quality · Cityzens",
+      "description": "Explore land surface temperature, air temperature and air quality across Lagos: pick an LGA, search a place or draw an area and get its report."
+    },
+    "home": {
+      "eyebrow": "New · Lagos explorer",
+      "body": "How hot does your part of Lagos get, and what is in its air? Explore 25 years of heat maps and a year of air-quality readings, LGA by LGA or street by street.",
+      "cta": "Explore Detty December"
+    },
+    "header": {
+      "back": "Cityzens",
+      "tagline": "Heat and air quality across Lagos"
+    },
+    "intro": "Explore how hot Lagos gets and what is in its air. Play the years on the map, then pick an LGA, search a place or draw an area for its report.",
+    "errors": {
+      "load": "Part of the explorer could not load.",
+      "reload": "Reload the page"
+    },
+    "map": {
+      "label": "Map of Lagos"
+    },
+    "kinds": {
+      "lga": "Local Government Area",
+      "place": "Place",
+      "site": "Air-quality monitor",
+      "point": "Pinned spot",
+      "shape": "Drawn area",
+      "osm": "OpenStreetMap"
+    },
+    "layers": {
+      "lst": {
+        "short": "Ground heat",
+        "title": "Land surface temperature",
+        "about": "How hot the ground and roofs get, from satellite, at 30 m detail. Each year is one snapshot.",
+        "note": "Land surface temperature: one satellite snapshot per year, 30 m cells. Compare with the Lagos average rather than year to year."
+      },
+      "air": {
+        "short": "Air temperature",
+        "title": "Average air temperature",
+        "about": "The average temperature of the air, on a coarser grid of about 550 m.",
+        "note": "Average air temperature on a grid of about 550 m cells."
+      }
+    },
+    "legend": {
+      "pm25": "PM2.5 monitors (µg/m³, average)",
+      "unusual": "Unusually high readings: treat with care"
+    },
+    "controls": {
+      "label": "Explorer controls",
+      "mapTitle": "On the map",
+      "layer": "Map layer",
+      "year": "Year",
+      "play": "Play the years",
+      "pause": "Pause",
+      "opacity": "Heat layer",
+      "showLgas": "LGA boundaries",
+      "showSites": "Air-quality monitors"
+    },
+    "area": {
+      "title": "Choose an area",
+      "tabLga": "LGA",
+      "tabSearch": "Search",
+      "tabDraw": "Draw",
+      "lgaLabel": "Local Government Area",
+      "lgaPlaceholder": "Pick one of the 20 LGAs",
+      "lgaHint": "Or click an LGA on the map.",
+      "searchLabel": "Search for a place in Lagos",
+      "searchPlaceholder": "A place, street or monitor, e.g. Yaba",
+      "searching": "Searching…",
+      "noResults": "Nothing found in Lagos. Try another name.",
+      "osmCredit": "Places beyond our list come from OpenStreetMap.",
+      "drawRect": "Rectangle",
+      "drawPoly": "Shape",
+      "drawPoint": "Pin",
+      "drawHint": "Draw on the map to get a report for exactly that area.",
+      "drawRectHint": "Press and drag on the map to draw a rectangle.",
+      "drawPolyHint": "Click to add corners. Click the first one, or Finish, to close the shape.",
+      "drawPointHint": "Click the map to drop a pin. The report covers a circle around it.",
+      "finish": "Finish",
+      "cancel": "Cancel",
+      "drawnName": "Drawn area",
+      "pinName": "Pin at {lat}, {lon}",
+      "radius": "Circle around a place",
+      "clear": "Clear the area"
+    },
+    "observations": {
+      "title": "Cityzens app observations",
+      "about": "What Cityzens noticed and tagged in the app across Lagos. Tick a feature to show it on the map.",
+      "onMap": "{count, plural, one {# on the map} other {# on the map}}",
+      "positive": "Positive features",
+      "negative": "Negative features",
+      "all": "All",
+      "none": "None",
+      "noneTagged": "None tagged in Lagos.",
+      "loading": "Reading the observations…",
+      "error": "The observations could not be loaded. Try again in a minute.",
+      "empty": "No observations in Lagos yet."
+    },
+    "overview": {
+      "eyebrow": "Lagos State",
+      "title": "Pick an area to get its report",
+      "intro": "Choose an LGA, search for a place or draw an area. Its report shows how hot it gets compared with the rest of Lagos, the air quality nearby, and an explanation in plain words.",
+      "lagosTitle": "Lagos average, by year",
+      "snapshotNote": "Each year is one satellite snapshot, taken on a different day, so the ups and downs between years say more about the day than about a trend.",
+      "hottest": "Hottest LGAs, ground heat {year}",
+      "coolest": "Coolest LGAs, ground heat {year}",
+      "monitors": "Highest PM2.5 monitors",
+      "monitorsNote": "Averages over each monitor's readings ({count} monitors, mostly July 2025 to July 2026). Monitors with unusual readings are left out of this list.",
+      "cta": "Tip: click any LGA or monitor on the map to open its report."
+    },
+    "report": {
+      "eyebrow": "Area report",
+      "loadingTitle": "Your area",
+      "loading": "Working out the figures for this area…",
+      "errorTitle": "We couldn't make this report",
+      "errorGeneric": "Something went wrong. Please try again.",
+      "retry": "Try again",
+      "close": "Close the report",
+      "share": "Copy a link to this report",
+      "copied": "Link copied",
+      "copyPrompt": "Copy this link:",
+      "size": "{km2} km²",
+      "radius": "{m} m around it",
+      "partly": "{pct}% inside Lagos",
+      "stat": {
+        "lst": "Ground heat {year}",
+        "air": "Air temperature {year}",
+        "vsLagos": "{diff}°C vs the Lagos average",
+        "hotterThan": "Hotter than",
+        "ofLagos": "of Lagos's ground",
+        "rank": "of Lagos · #{rank} hottest among the {of} LGAs",
+        "pmInside": "PM2.5 here",
+        "pmNearby": "PM2.5 nearby",
+        "noMonitor": "No monitor within 10 km"
+      },
+      "insight": {
+        "title": "What this means",
+        "loading": "Writing a plain-words explanation…",
+        "retry": "Try again",
+        "error": "The explanation isn't available right now.",
+        "busy": "Lots of people are asking right now. Try again in a little while.",
+        "byAi": "Written by AI (Groq) from the figures in this report only. Check the figures below.",
+        "byTemplate": "A summary of the figures below (the AI explanation isn't available right now)."
+      },
+      "temperature": "Temperature",
+      "yearLine": "In {year} the area averaged {mean}°C, {diff}°C against the Lagos average, ranging from {min}°C to {max}°C.",
+      "noCoverage": "No data covers this area in this year.",
+      "chartLabel": "Average temperature in {name} and across Lagos, by year",
+      "lagosAverage": "Lagos average",
+      "singleCell": "The area is smaller than one {m} m cell, so this is the cell it sits in.",
+      "air": {
+        "title": "Air quality",
+        "none": "No air-quality monitor is inside this area or within 10 km of it.",
+        "scopeInside": "Monitors inside this area.",
+        "scopeNearby": "No monitor inside this area; these are the nearest, within 10 km.",
+        "inside": "Inside",
+        "away": "{km} km away",
+        "days": "{days, plural, one {# day} other {# days}} of readings",
+        "unusual": "Readings far above every other monitor: treat with care",
+        "otherMonths": "Other months",
+        "daysOver": "Days over WHO",
+        "chartLabel": "Monthly average PM2.5 at {name}",
+        "whoLine": "WHO daily guideline ({value})",
+        "note": "PM2.5 in µg/m³. December 2025 is outlined. WHO daily guidelines: PM2.5 {pm25}, PM10 {pm10}."
+      },
+      "obs": {
+        "title": "What Cityzens noticed here",
+        "none": "No Cityzens app observations in this area yet.",
+        "count": "{count, plural, one {# observation} other {# observations}} in this area.",
+        "positive": "Positive",
+        "negative": "Negative",
+        "show": "Show these on the map"
+      },
+      "sources": "Temperature and air-quality data: Detty December programme. LGA boundaries: geoBoundaries (CC BY 4.0). Observations: Cityzens app. Map: © OpenStreetMap contributors."
+    },
+    "chat": {
+      "open": "Ask the data",
+      "title": "Ask the data",
+      "subtitle": "Answers come only from the Detty December figures",
+      "subtitleArea": "About {name} and the rest of Lagos",
+      "close": "Close the chat",
+      "intro": "Ask about heat or air quality in Lagos: an LGA, a place, a monitor or December. I answer only from this explorer's data.",
+      "placeholder": "Ask a question…",
+      "send": "Send",
+      "thinking": "Looking it up…",
+      "disclaimer": "AI answers from this data only. It can still make mistakes.",
+      "starters": {
+        "here": "How hot is {name} compared with Lagos?",
+        "december": "Was the air worse in December?",
+        "hottest": "Which LGAs are the hottest?",
+        "coolest": "Which LGAs are the coolest?",
+        "worstAir": "Where is PM2.5 highest?"
+      },
+      "errors": {
+        "busy": "Lots of people are asking right now. Try again in a little while.",
+        "generic": "Sorry, I couldn't answer that just now. Please try again."
       }
     }
   }

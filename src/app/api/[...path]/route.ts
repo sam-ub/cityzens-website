@@ -1,7 +1,7 @@
 import {cookies} from 'next/headers';
 import {NextRequest} from 'next/server';
 import {BRIEF_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, REFRESH_TOKEN_COOKIE, resolveApiBase} from '@/lib/api/config';
-import {AI, MEDIA, PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
+import {AI, DETTY_DECEMBER, MEDIA, PROXY_ALLOWED_PREFIXES} from '@/lib/api/endpoints';
 import {ApiError} from '@/lib/api/errors';
 import {clearSession, getAccessToken, refreshTokenPair, storeRefreshedTokens} from '@/lib/auth';
 
@@ -91,6 +91,9 @@ async function handler(
   const slowUpstream =
     /\/brief\/(draft|export)$/.test(upstreamPath) ||
     upstreamPath === AI.chat ||
+    // Detty December's chatbot and report explanation are model calls too.
+    upstreamPath === DETTY_DECEMBER.chat ||
+    upstreamPath === DETTY_DECEMBER.insight ||
     upstreamPath === MEDIA.uploadProjectImage ||
     upstreamPath === MEDIA.profileImages ||
     upstreamPath === MEDIA.deviceReportImages ||
