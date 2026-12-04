@@ -80,7 +80,7 @@ export function ChatPanel({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-4 right-4 z-[1100] inline-flex min-h-[48px] items-center gap-2 rounded-full bg-orange px-4 text-[14px] font-bold sm:min-h-[52px] sm:px-5 sm:text-[15px] text-white shadow-[0_10px_30px_-8px_rgba(243,114,46,0.7)] hover:bg-orange-600 lg:bottom-6 lg:right-[440px]"
+          className="fixed bottom-4 right-4 z-[1100] inline-flex min-h-[48px] items-center gap-2 rounded-full bg-orange px-4 text-[14px] font-bold sm:min-h-[52px] sm:px-5 sm:text-[15px] text-white shadow-[0_10px_30px_-8px_rgba(243,114,46,0.7)] hover:bg-orange-600 lg:bottom-6 lg:right-[var(--dd-chat-right,440px)]"
         >
           <MessageCircle size={19} aria-hidden />
           {t('open')}
@@ -92,7 +92,7 @@ export function ChatPanel({
         aria-label={t('title')}
         className={cn(
           open ? 'flex' : 'hidden',
-          'fixed inset-x-2 bottom-2 z-[1100] max-h-[80dvh] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_20px_60px_-15px_rgba(1,19,67,0.45)] ring-1 ring-navy/10 sm:inset-x-auto sm:right-4 sm:w-[380px] lg:bottom-6 lg:right-[440px]',
+          'fixed inset-x-2 bottom-2 z-[1100] max-h-[80dvh] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_20px_60px_-15px_rgba(1,19,67,0.45)] ring-1 ring-navy/10 sm:inset-x-auto sm:right-4 sm:w-[380px] lg:bottom-6 lg:right-[var(--dd-chat-right,440px)]',
         )}
       >
         <header className="flex items-center gap-3 bg-navy px-4 py-3 text-white">

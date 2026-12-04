@@ -2485,7 +2485,7 @@
     },
     "home": {
       "eyebrow": "New · Lagos explorer",
-      "body": "How hot does your part of Lagos get, and what is in its air? Explore 25 years of heat maps and a year of air-quality readings, LGA by LGA or street by street.",
+      "body": "How hot does your part of Lagos get, and what is in its air? Explore heat maps from 2000 to 2025 and a year of air-quality readings, LGA by LGA or street by street.",
       "cta": "Explore Detty December"
     },
     "header": {
@@ -2524,7 +2524,8 @@
     },
     "legend": {
       "pm25": "PM2.5 monitors (µg/m³, average)",
-      "unusual": "Unusually high readings: treat with care"
+      "unusual": "Unusually high readings: treat with care",
+      "ownRange": "Colours fit {year}'s own lowest to highest"
     },
     "controls": {
       "label": "Explorer controls",
@@ -2535,7 +2536,12 @@
       "pause": "Pause",
       "opacity": "Heat layer",
       "showLgas": "LGA boundaries",
-      "showSites": "Air-quality monitors"
+      "showSites": "Air-quality monitors",
+      "scale": "Colour scale",
+      "scaleShared": "Same for all years",
+      "scaleOwn": "Each year's range",
+      "scaleSharedHint": "A colour means the same temperature in every year, so the years can be compared.",
+      "scaleOwnHint": "Each year runs from its own lowest to highest value, as in the GIS maps. Patterns stand out, but colours don't compare between years."
     },
     "area": {
       "title": "Choose an area",
@@ -2675,6 +2681,20 @@
       "errors": {
         "busy": "Lots of people are asking right now. Try again in a little while.",
         "generic": "Sorry, I couldn't answer that just now. Please try again."
+      }
+    },
+    "panels": {
+      "resize": {
+        "controls": "Resize the controls panel",
+        "report": "Resize the report panel"
+      },
+      "hide": {
+        "controls": "Hide the controls",
+        "report": "Hide the report"
+      },
+      "show": {
+        "controls": "Show the controls",
+        "report": "Show the report"
       }
     }
   }

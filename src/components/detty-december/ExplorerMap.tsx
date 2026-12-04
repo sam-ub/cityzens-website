@@ -19,6 +19,7 @@ import {featureLabel, type ObservationMatch} from '@/lib/scoping';
 import {
   imageUrl,
   type AreaOut,
+  type ColourScale,
   type GeoJsonGeometry,
   type Layer,
   type LayerImages,
@@ -31,6 +32,7 @@ export type DrawMode = 'rectangle' | 'polygon' | 'point' | null;
 type Props = {
   images: LayerImages;
   layer: Layer;
+  scale: ColourScale;
   yearIndex: number;
   opacity: number;
   lgas: LgaCollection | null;
@@ -53,16 +55,16 @@ function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c] ?? c);
 }
 
-/* The explorer's Leaflet map. The colour images for every year of both layers
-   are added once and cross-faded by opacity, so playing the years never
-   reloads anything. Panes keep the order fixed: heat, LGA outlines, the
+/* The explorer's Leaflet map. The colour images for every year of a layer
+   (on one colour scale) are added the first time that set is shown, then
+   cross-faded by opacity, so playing the years never reloads anything. Panes keep the order fixed: heat, LGA outlines, the
    chosen area, then observations and monitors on top. */
 export function ExplorerMap(props: Props) {
   const t = useTranslations('DettyDecember');
   const el = useRef<HTMLDivElement>(null);
   const L = useRef<typeof import('leaflet') | null>(null);
   const map = useRef<LeafletMap | null>(null);
-  const overlays = useRef<Record<Layer, ImageOverlay[]>>({lst: [], air: []});
+  const overlays = useRef<Record<string, ImageOverlay[]>>({});
   const lgaLayer = useRef<LeafletGeoJSON | null>(null);
   const siteLayer = useRef<LayerGroup | null>(null);
   const observationLayer = useRef<LayerGroup | null>(null);
@@ -108,7 +110,7 @@ export function ExplorerMap(props: Props) {
       observer.disconnect();
       map.current?.remove();
       map.current = null;
-      overlays.current = {lst: [], air: []};
+      overlays.current = {};
     };
   }, []);
 
@@ -116,11 +118,13 @@ export function ExplorerMap(props: Props) {
   useEffect(() => {
     const leaflet = L.current;
     const m = map.current;
-    if (!ready || !leaflet || !m || overlays.current.lst.length) return;
-    for (const layer of ['lst', 'air'] as const) {
-      overlays.current[layer] = props.images.years.map((year) =>
+    if (!ready || !leaflet || !m) return;
+    const key = `${props.layer}-${props.scale}`;
+    if (!overlays.current[key]) {
+      const {layer, scale} = props;
+      overlays.current[key] = props.images.years.map((year) =>
         leaflet
-          .imageOverlay(imageUrl(layer, year), props.images[layer].bounds, {
+          .imageOverlay(imageUrl(layer, year, scale), props.images[layer].bounds, {
             pane: 'ddHeat',
             opacity: 0,
             className: 'dd-heat',
@@ -129,15 +133,13 @@ export function ExplorerMap(props: Props) {
           .addTo(m),
       );
     }
-  }, [ready, props.images]);
-
-  useEffect(() => {
-    for (const layer of ['lst', 'air'] as const) {
-      overlays.current[layer].forEach((overlay, index) =>
-        overlay.setOpacity(layer === props.layer && index === props.yearIndex ? props.opacity : 0),
+    for (const [setKey, set] of Object.entries(overlays.current)) {
+      set.forEach((overlay, index) =>
+        overlay.setOpacity(setKey === key && index === props.yearIndex ? props.opacity : 0),
       );
     }
-  }, [ready, props.layer, props.yearIndex, props.opacity]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, props.images, props.layer, props.scale, props.yearIndex, props.opacity]);
 
   // ---------------------------------------------------------------- LGAs
   useEffect(() => {

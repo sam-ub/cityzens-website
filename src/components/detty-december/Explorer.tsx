@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {ArrowLeft, Hexagon, MapPin, Pause, Play, Search, Square} from 'lucide-react';
 import {useLocale, useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
@@ -19,10 +19,11 @@ import {
   fetchObservations,
   fetchOverview,
   fetchReport,
-  gradientCss,
+  rangeFor,
   searchAreas,
   type AreaQuery,
   type ChatAction,
+  type ColourScale,
   type GeoJsonGeometry,
   type Layer,
   type LayerImages,
@@ -31,6 +32,8 @@ import {
   type SearchResult,
 } from '@/lib/detty-december';
 import {ExplorerMap, type DrawMode} from './ExplorerMap';
+import {ScaleBar} from './AreaAnimation';
+import {PanelEdge, usePanelLayout} from './PanelEdge';
 import {ChatPanel} from './ChatPanel';
 import {ReportPanel, type InsightLoad, type ReportLoad} from './ReportPanel';
 
@@ -173,9 +176,10 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
 
   // Map controls.
   const [layer, setLayer] = useState<Layer>('lst');
+  const [scale, setScale] = useState<ColourScale>('shared');
   const [yearIndex, setYearIndex] = useState(5);
   const [playing, setPlaying] = useState(false);
-  const [opacity, setOpacity] = useState(0.8);
+  const [opacity, setOpacity] = useState(0.9);
   const [showLgas, setShowLgas] = useState(true);
   const [showSites, setShowSites] = useState(true);
   const [ticked, setTicked] = useState<Ticked>(NONE_TICKED);
@@ -202,13 +206,16 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
   const [insightTry, setInsightTry] = useState(0);
   const reportRef = useRef<HTMLDivElement>(null);
 
+  const panels = usePanelLayout();
+  const {setOpen: setPanelOpen} = panels;
   const choose = useCallback((next: AreaQuery | null, name: string | null = null) => {
     setQuery(next);
     setQueryName(name);
+    if (next) setPanelOpen('right', true);
     if (next && window.matchMedia('(max-width: 1023px)').matches) {
       window.setTimeout(() => reportRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'}), 50);
     }
-  }, []);
+  }, [setPanelOpen]);
 
   useEffect(() => {
     if (!query) {
@@ -346,17 +353,22 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
         images: imageData,
         layer,
         onLayer: setLayer,
+        scale,
         yearIndex,
         playing,
         onTogglePlay: () => setPlaying((p) => !p),
         onPickYear: pickYear,
       }
     : null;
+  const legendRange = imageData ? rangeFor(imageData, layer, yearIndex, scale) : null;
   const failed = images.status === 'error' || overview.status === 'error';
   const radiusApplies = !query || 'place' in query || 'site' in query || 'point' in query;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f6f8fb] lg:h-dvh">
+    <div
+      className="flex min-h-dvh flex-col bg-[#f6f8fb] lg:h-dvh"
+      style={{'--dd-chat-right': `${(panels.layout.rightOpen ? panels.layout.right : 0) + 20}px`} as CSSProperties}
+    >
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-navy/10 bg-white px-3 sm:px-5">
         <Link href="/" className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-navy hover:bg-navy/5">
           <ArrowLeft size={16} aria-hidden />
@@ -378,13 +390,17 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
         </div>
       ) : null}
 
-      <main className="flex flex-1 flex-col lg:grid lg:min-h-0 lg:grid-cols-[340px_minmax(0,1fr)_420px]">
+      <main
+        className="flex flex-1 flex-col lg:grid lg:min-h-0 lg:grid-cols-[var(--dd-cols)]"
+        style={{'--dd-cols': panels.columns} as CSSProperties}
+      >
         {/* ---------------------------------------------------------- map */}
-        <div className="relative h-[60vh] min-h-[360px] lg:order-2 lg:h-auto lg:min-h-0">
+        <div className="relative h-[60vh] min-h-[360px] lg:col-start-2 lg:row-start-1 lg:h-auto lg:min-h-0">
           {imageData ? (
             <ExplorerMap
               images={imageData}
               layer={layer}
+              scale={scale}
               yearIndex={yearIndex}
               opacity={opacity}
               lgas={lgas.status === 'ready' ? lgas.data : null}
@@ -403,17 +419,34 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
           ) : (
             <div className="h-full w-full animate-pulse bg-[#dbe4ee]" />
           )}
+          {(['left', 'right'] as const).map((side) => {
+            const open = side === 'left' ? panels.layout.leftOpen : panels.layout.rightOpen;
+            const which = side === 'left' ? 'controls' : 'report';
+            return (
+              <PanelEdge
+                key={side}
+                side={side}
+                open={open}
+                width={panels.layout[side]}
+                onResize={(width) => panels.resize(side, width)}
+                onReset={() => panels.reset(side)}
+                onToggle={() => panels.setOpen(side, !open)}
+                resizeLabel={t(`panels.resize.${which}`)}
+                hideLabel={t(`panels.hide.${which}`)}
+                showLabel={t(`panels.show.${which}`)}
+              />
+            );
+          })}
           {imageData ? (
             <div className="pointer-events-none absolute bottom-3 left-3 z-[600] w-[min(220px,calc(100%-24px))] rounded-xl bg-white/95 p-2.5 shadow-md ring-1 ring-navy/10 sm:w-[280px] sm:p-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[11.5px] font-semibold leading-tight text-navy sm:text-[12px]">{t(`layers.${layer}.title`)}</span>
                 <span className="text-lg font-bold tabular-nums text-navy">{years[yearIndex]}</span>
               </div>
-              <div className="mt-1.5 h-2.5 rounded-full" style={{background: gradientCss(imageData.stops)}} />
-              <div className="mt-1 flex justify-between text-[10.5px] tabular-nums text-navy/60">
-                <span>{imageData[layer].range[0]}°C</span>
-                <span>{imageData[layer].range[1]}°C</span>
-              </div>
+              <ScaleBar stops={imageData.stops} lo={legendRange![0]} hi={legendRange![1]} className="mt-1.5" />
+              {scale === 'own' ? (
+                <div className="mt-1 text-[10.5px] leading-snug text-navy/55">{t('legend.ownRange', {year: years[yearIndex]})}</div>
+              ) : null}
               {showSites ? (
                 <div className="mt-2 hidden border-t border-navy/10 pt-2 sm:block">
                   <div className="text-[10.5px] font-semibold text-navy/60">{t('legend.pm25')}</div>
@@ -434,7 +467,13 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
         </div>
 
         {/* ---------------------------------------------------------- controls */}
-        <aside className="space-y-6 border-navy/10 bg-white px-5 py-5 lg:order-1 lg:overflow-y-auto lg:border-r" aria-label={t('controls.label')}>
+        <aside
+          className={cn(
+            'space-y-6 border-navy/10 bg-white px-5 py-5 lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r',
+            !panels.layout.leftOpen && 'lg:hidden',
+          )}
+          aria-label={t('controls.label')}
+        >
           <div>
             <p className="text-[13.5px] leading-relaxed text-navy/75">{t('intro')}</p>
           </div>
@@ -451,6 +490,21 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
               ]}
             />
             <p className="text-[12px] leading-snug text-navy/60">{t(`layers.${layer}.about`)}</p>
+            <div className="space-y-1.5">
+              <div className="text-[12.5px] font-semibold text-navy">{t('controls.scale')}</div>
+              <Segmented
+                value={scale}
+                onChange={setScale}
+                label={t('controls.scale')}
+                options={[
+                  {value: 'shared', label: t('controls.scaleShared')},
+                  {value: 'own', label: t('controls.scaleOwn')},
+                ]}
+              />
+              <p className="text-[11.5px] leading-snug text-navy/55">
+                {scale === 'shared' ? t('controls.scaleSharedHint') : t('controls.scaleOwnHint')}
+              </p>
+            </div>
             <div className="space-y-2">
               <button
                 type="button"
@@ -668,7 +722,13 @@ export function Explorer({initialArea}: {initialArea: AreaQuery | null}) {
         </aside>
 
         {/* ---------------------------------------------------------- report */}
-        <div ref={reportRef} className="scroll-mt-2 border-navy/10 bg-white lg:order-3 lg:overflow-y-auto lg:border-l">
+        <div
+          ref={reportRef}
+          className={cn(
+            'scroll-mt-2 border-navy/10 bg-white lg:col-start-3 lg:row-start-1 lg:overflow-y-auto lg:border-l',
+            !panels.layout.rightOpen && 'lg:hidden',
+          )}
+        >
           <ReportPanel
             load={reportLoad}
             insight={insightLoad}

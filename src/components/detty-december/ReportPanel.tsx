@@ -11,6 +11,8 @@ import {
   fmt1,
   rampColor,
   signed1,
+  rangeFor,
+  type ColourScale,
   type FeatureCount,
   type Insight,
   type Layer,
@@ -39,6 +41,7 @@ type YearControls = {
   images: LayerImages;
   layer: Layer;
   onLayer: (layer: Layer) => void;
+  scale: ColourScale;
   yearIndex: number;
   playing: boolean;
   onTogglePlay: () => void;
@@ -71,7 +74,7 @@ function latest(layer: TempLayer) {
   return null;
 }
 
-function KeyFigures({report, images}: {report: Report; images: LayerImages}) {
+function KeyFigures({report, images, scale}: {report: Report; images: LayerImages; scale: ColourScale}) {
   const t = useTranslations('DettyDecember.report');
   const lst = latest(report.lst);
   const air = latest(report.air);
@@ -82,7 +85,7 @@ function KeyFigures({report, images}: {report: Report; images: LayerImages}) {
         <Stat
           label={t('stat.lst', {year: lst.year})}
           value={`${fmt1(lst.mean)}°C`}
-          swatch={rampColor(lst.mean, images.lst.range, images.stops)}
+          swatch={rampColor(lst.mean, rangeFor(images, 'lst', images.years.indexOf(lst.year), scale), images.stops)}
           sub={t('stat.vsLagos', {diff: signed1(lst.vs_lagos)})}
         />
       ) : null}
@@ -90,7 +93,7 @@ function KeyFigures({report, images}: {report: Report; images: LayerImages}) {
         <Stat
           label={t('stat.air', {year: air.year})}
           value={`${fmt1(air.mean)}°C`}
-          swatch={rampColor(air.mean, images.air.range, images.stops)}
+          swatch={rampColor(air.mean, rangeFor(images, 'air', images.years.indexOf(air.year), scale), images.stops)}
           sub={t('stat.vsLagos', {diff: signed1(air.vs_lagos)})}
         />
       ) : null}
@@ -199,6 +202,7 @@ function TemperatureSection({report, controls}: {report: Report; controls: YearC
           area={report.area}
           images={controls.images}
           layer={controls.layer}
+          scale={controls.scale}
           yearIndex={controls.yearIndex}
           playing={controls.playing}
           onTogglePlay={controls.onTogglePlay}
@@ -377,6 +381,7 @@ function ObservationSection({report, onShow}: {report: Report; onShow: (positive
 
 function LagosOverview({overview, controls, onPickLga}: {overview: Overview; controls: YearControls; onPickLga: (id: string) => void}) {
   const t = useTranslations('DettyDecember');
+  const latestRange = rangeFor(controls.images, 'lst', controls.images.years.length - 1, controls.scale);
   const ranked = overview.lgas.filter((l) => l.lst_latest != null).sort((a, b) => b.lst_latest! - a.lst_latest!);
   const latestYear = overview.years[overview.years.length - 1];
   const sites = overview.sites
@@ -389,7 +394,7 @@ function LagosOverview({overview, controls, onPickLga}: {overview: Overview; con
         onClick={() => onPickLga(l.id)}
         className="flex min-h-[36px] w-full items-center gap-2 rounded-lg px-2 text-left text-[13px] text-navy hover:bg-navy/5"
       >
-        <span aria-hidden className="h-3 w-3 rounded-sm" style={{background: rampColor(l.lst_latest!, controls.images.lst.range, controls.images.stops)}} />
+        <span aria-hidden className="h-3 w-3 rounded-sm" style={{background: rampColor(l.lst_latest!, latestRange, controls.images.stops)}} />
         <span className="flex-1">{l.name}</span>
         <span className="font-semibold tabular-nums">{fmt1(l.lst_latest)}°C</span>
       </button>
@@ -556,7 +561,7 @@ export function ReportPanel({
       </header>
       {controls ? (
         <div className="mt-4 px-5">
-          <KeyFigures report={report} images={controls.images} />
+          <KeyFigures report={report} images={controls.images} scale={controls.scale} />
         </div>
       ) : null}
       <InsightBlock load={insight} onRetry={onRetryInsight} />
