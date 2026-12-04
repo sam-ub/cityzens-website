@@ -2382,7 +2382,7 @@
     },
     "home": {
       "eyebrow": "Nuevo · Explorador de Lagos",
-      "body": "¿Cuánto calor hace en tu parte de Lagos y qué hay en su aire? Explora 25 años de mapas de calor y un año de mediciones de calidad del aire, LGA por LGA o calle por calle.",
+      "body": "¿Cuánto calor hace en tu parte de Lagos y qué hay en su aire? Explora mapas de calor de 2000 a 2025 y un año de mediciones de calidad del aire, LGA por LGA o calle por calle.",
       "cta": "Explorar Detty December"
     },
     "header": {
@@ -2421,7 +2421,8 @@
     },
     "legend": {
       "pm25": "Monitores de PM2.5 (µg/m³, promedio)",
-      "unusual": "Lecturas inusualmente altas: tómalas con cautela"
+      "unusual": "Lecturas inusualmente altas: tómalas con cautela",
+      "ownRange": "Colores ajustados al rango propio de {year}"
     },
     "controls": {
       "label": "Controles del explorador",
@@ -2432,7 +2433,12 @@
       "pause": "Pausa",
       "opacity": "Capa de calor",
       "showLgas": "Límites de los LGA",
-      "showSites": "Monitores de calidad del aire"
+      "showSites": "Monitores de calidad del aire",
+      "scale": "Escala de color",
+      "scaleShared": "Igual para todos los años",
+      "scaleOwn": "Rango de cada año",
+      "scaleSharedHint": "Un color significa la misma temperatura en todos los años, así que los años se pueden comparar.",
+      "scaleOwnHint": "Cada año va de su propio valor más bajo al más alto, como en los mapas SIG. Los patrones resaltan, pero los colores no se comparan entre años."
     },
     "area": {
       "title": "Elige un área",
@@ -2572,6 +2578,20 @@
       "errors": {
         "busy": "Mucha gente está preguntando ahora. Vuelve a intentarlo en un rato.",
         "generic": "Lo siento, no pude responder ahora. Inténtalo de nuevo."
+      }
+    },
+    "panels": {
+      "resize": {
+        "controls": "Cambiar el tamaño del panel de controles",
+        "report": "Cambiar el tamaño del panel del informe"
+      },
+      "hide": {
+        "controls": "Ocultar los controles",
+        "report": "Ocultar el informe"
+      },
+      "show": {
+        "controls": "Mostrar los controles",
+        "report": "Mostrar el informe"
       }
     }
   }

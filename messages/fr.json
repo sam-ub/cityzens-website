@@ -2382,7 +2382,7 @@
     },
     "home": {
       "eyebrow": "Nouveau · Explorateur de Lagos",
-      "body": "Quelle chaleur fait-il dans votre coin de Lagos, et que contient son air ? Explorez 25 ans de cartes de chaleur et un an de mesures de qualité de l'air, LGA par LGA ou rue par rue.",
+      "body": "Quelle chaleur fait-il dans votre coin de Lagos, et que contient son air ? Explorez des cartes de chaleur de 2000 à 2025 et un an de mesures de qualité de l'air, LGA par LGA ou rue par rue.",
       "cta": "Explorer Detty December"
     },
     "header": {
@@ -2421,7 +2421,8 @@
     },
     "legend": {
       "pm25": "Capteurs PM2,5 (µg/m³, moyenne)",
-      "unusual": "Mesures anormalement élevées : à prendre avec prudence"
+      "unusual": "Mesures anormalement élevées : à prendre avec prudence",
+      "ownRange": "Couleurs ajustées à la plage propre de {year}"
     },
     "controls": {
       "label": "Commandes de l'explorateur",
@@ -2432,7 +2433,12 @@
       "pause": "Pause",
       "opacity": "Couche de chaleur",
       "showLgas": "Limites des LGA",
-      "showSites": "Capteurs de qualité de l'air"
+      "showSites": "Capteurs de qualité de l'air",
+      "scale": "Échelle de couleurs",
+      "scaleShared": "La même chaque année",
+      "scaleOwn": "Plage de chaque année",
+      "scaleSharedHint": "Une couleur correspond à la même température chaque année : les années se comparent.",
+      "scaleOwnHint": "Chaque année va de sa propre valeur la plus basse à la plus haute, comme dans les cartes SIG. Les motifs ressortent, mais les couleurs ne se comparent pas d'une année à l'autre."
     },
     "area": {
       "title": "Choisir une zone",
@@ -2572,6 +2578,20 @@
       "errors": {
         "busy": "Beaucoup de personnes posent des questions en ce moment. Réessayez un peu plus tard.",
         "generic": "Désolé, je n'ai pas pu répondre pour le moment. Veuillez réessayer."
+      }
+    },
+    "panels": {
+      "resize": {
+        "controls": "Redimensionner le panneau des commandes",
+        "report": "Redimensionner le panneau du rapport"
+      },
+      "hide": {
+        "controls": "Masquer les commandes",
+        "report": "Masquer le rapport"
+      },
+      "show": {
+        "controls": "Afficher les commandes",
+        "report": "Afficher le rapport"
       }
     }
   }

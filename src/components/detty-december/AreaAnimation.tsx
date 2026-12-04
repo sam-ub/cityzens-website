@@ -3,7 +3,16 @@
 import {useEffect, useRef, useState} from 'react';
 import {Pause, Play} from 'lucide-react';
 import {useTranslations} from 'next-intl';
-import {gradientCss, imageUrl, type AreaOut, type GeoJsonGeometry, type Layer, type LayerImages} from '@/lib/detty-december';
+import {
+  gradientCss,
+  imageUrl,
+  rangeFor,
+  type AreaOut,
+  type ColourScale,
+  type GeoJsonGeometry,
+  type Layer,
+  type LayerImages,
+} from '@/lib/detty-december';
 
 const BOX_W = 1000;
 const BOX_H = 625; // 16:10
@@ -35,6 +44,7 @@ export function AreaAnimation({
   area,
   images,
   layer,
+  scale,
   yearIndex,
   playing,
   onTogglePlay,
@@ -43,6 +53,7 @@ export function AreaAnimation({
   area: AreaOut;
   images: LayerImages;
   layer: Layer;
+  scale: ColourScale;
   yearIndex: number;
   playing: boolean;
   onTogglePlay: () => void;
@@ -75,7 +86,7 @@ export function AreaAnimation({
   const outline = rings(area.geometry)
     .map((ring) => ring.map(([lon, lat], i) => `${i ? 'L' : 'M'}${px(lon).toFixed(1)},${py(lat).toFixed(1)}`).join('') + 'Z')
     .join('');
-  const [lo, hi] = images[layer].range;
+  const [lo, hi] = rangeFor(images, layer, yearIndex, scale);
 
   return (
     <div>
@@ -83,8 +94,8 @@ export function AreaAnimation({
         {images.years.map((year, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            key={`${layer}-${year}`}
-            src={imageUrl(layer, year)}
+            key={`${layer}-${scale}-${year}`}
+            src={imageUrl(layer, year, scale)}
             alt=""
             draggable={false}
             className="absolute max-w-none select-none transition-opacity duration-500"
@@ -107,11 +118,7 @@ export function AreaAnimation({
           {playing ? t('controls.pause') : t('controls.play')}
         </button>
       </div>
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-navy/70">
-        <span className="tabular-nums">{lo}°C</span>
-        <span className="h-2 flex-1 rounded-full" style={{background: gradientCss(images.stops)}} />
-        <span className="tabular-nums">{hi}°C</span>
-      </div>
+      <ScaleBar stops={images.stops} lo={lo} hi={hi} className="mt-2" />
       <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label={t('controls.year')}>
         {images.years.map((year, i) => (
           <button
@@ -128,6 +135,31 @@ export function AreaAnimation({
             {year}
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** The colour ramp with its low, middle and high values, as in the GIS legends. */
+export function ScaleBar({
+  stops,
+  lo,
+  hi,
+  className,
+}: {
+  stops: LayerImages['stops'];
+  lo: number;
+  hi: number;
+  className?: string;
+}) {
+  const fmt = (v: number) => (hi - lo < 3 ? v.toFixed(2) : v.toFixed(1));
+  return (
+    <div className={className}>
+      <div className="h-2.5 rounded-full" style={{background: gradientCss(stops)}} />
+      <div className="mt-1 flex justify-between text-[10.5px] tabular-nums text-navy/65">
+        <span>{fmt(lo)}°C</span>
+        <span>{fmt((lo + hi) / 2)}</span>
+        <span>{fmt(hi)}°C</span>
       </div>
     </div>
   );

@@ -12,15 +12,32 @@ export type Layer = 'lst' | 'air';
 export type LatLon = [number, number];
 export type GeoJsonGeometry = {type: string; coordinates: unknown};
 
+type LayerImage = {
+  bounds: [LatLon, LatLon];
+  /** The colour scale shared by every year. */
+  range: [number, number];
+  /** Each year's own min and max, as the data team's GIS maps stretch them. */
+  year_ranges: Array<[number, number]>;
+};
+
 export type LayerImages = {
   years: number[];
-  lst: {bounds: [LatLon, LatLon]; range: [number, number]};
-  air: {bounds: [LatLon, LatLon]; range: [number, number]};
+  lst: LayerImage;
+  air: LayerImage;
   stops: Array<[number, number, number]>;
 };
 
+/** `shared`: one colour scale for every year, so colours compare across the
+    animation. `own`: each year stretched over its own range, as in the GIS maps. */
+export type ColourScale = 'shared' | 'own';
+
 export const ASSET_BASE = '/detty-december';
-export const imageUrl = (layer: Layer, year: number) => `${ASSET_BASE}/${layer}-${year}.webp`;
+export const imageUrl = (layer: Layer, year: number, scale: ColourScale = 'shared') =>
+  `${ASSET_BASE}/${layer}-${year}${scale === 'own' ? '-own' : ''}.webp`;
+
+export function rangeFor(images: LayerImages, layer: Layer, yearIndex: number, scale: ColourScale): [number, number] {
+  return scale === 'own' ? (images[layer].year_ranges[yearIndex] ?? images[layer].range) : images[layer].range;
+}
 
 export type AreaQuery =
   | {lga: string}
