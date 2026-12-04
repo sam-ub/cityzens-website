@@ -27,7 +27,8 @@
     "language": "Idioma",
     "english": "Inglés",
     "spanish": "Español",
-    "french": "Francés"
+    "french": "Francés",
+    "dettyDecember": "Detty December"
   },
   "Footer": {
     "initiative": "Una iniciativa de UrbanBetter",
@@ -53,7 +54,8 @@
       "hostRun": "Organiza una carrera",
       "hostHub": "Abre un hub",
       "howWeWork": "Cómo trabajamos",
-      "impactReport": "Informe de impacto"
+      "impactReport": "Informe de impacto",
+      "dettyDecember": "Detty December"
     }
   },
   "UrbanBetterFamily": {
@@ -2370,6 +2372,206 @@
             "a": "Su GPS registró pocas posiciones. Sus lecturas siguen contando en los gráficos y en los puntos críticos."
           }
         }
+      }
+    }
+  },
+  "DettyDecember": {
+    "meta": {
+      "title": "Detty December · Calor y calidad del aire en Lagos · Cityzens",
+      "description": "Explora la temperatura de la superficie, la temperatura del aire y la calidad del aire en Lagos: elige un LGA, busca un lugar o dibuja un área y obtén su informe."
+    },
+    "home": {
+      "eyebrow": "Nuevo · Explorador de Lagos",
+      "body": "¿Cuánto calor hace en tu parte de Lagos y qué hay en su aire? Explora 25 años de mapas de calor y un año de mediciones de calidad del aire, LGA por LGA o calle por calle.",
+      "cta": "Explorar Detty December"
+    },
+    "header": {
+      "back": "Cityzens",
+      "tagline": "Calor y calidad del aire en Lagos"
+    },
+    "intro": "Explora cuánto calor hace en Lagos y qué hay en su aire. Reproduce los años en el mapa y luego elige un LGA, busca un lugar o dibuja un área para ver su informe.",
+    "errors": {
+      "load": "Una parte del explorador no se pudo cargar.",
+      "reload": "Recargar la página"
+    },
+    "map": {
+      "label": "Mapa de Lagos"
+    },
+    "kinds": {
+      "lga": "Área de Gobierno Local (LGA)",
+      "place": "Lugar",
+      "site": "Monitor de calidad del aire",
+      "point": "Punto marcado",
+      "shape": "Área dibujada",
+      "osm": "OpenStreetMap"
+    },
+    "layers": {
+      "lst": {
+        "short": "Calor del suelo",
+        "title": "Temperatura de la superficie terrestre",
+        "about": "Cuánto se calientan el suelo y los techos, desde satélite, con un detalle de 30 m. Cada año es una sola imagen.",
+        "note": "Temperatura de la superficie: una imagen de satélite por año, celdas de 30 m. Compara con el promedio de Lagos más que entre años."
+      },
+      "air": {
+        "short": "Temperatura del aire",
+        "title": "Temperatura media del aire",
+        "about": "La temperatura media del aire, en una cuadrícula más gruesa de unos 550 m.",
+        "note": "Temperatura media del aire en una cuadrícula de celdas de unos 550 m."
+      }
+    },
+    "legend": {
+      "pm25": "Monitores de PM2.5 (µg/m³, promedio)",
+      "unusual": "Lecturas inusualmente altas: tómalas con cautela"
+    },
+    "controls": {
+      "label": "Controles del explorador",
+      "mapTitle": "En el mapa",
+      "layer": "Capa del mapa",
+      "year": "Año",
+      "play": "Reproducir los años",
+      "pause": "Pausa",
+      "opacity": "Capa de calor",
+      "showLgas": "Límites de los LGA",
+      "showSites": "Monitores de calidad del aire"
+    },
+    "area": {
+      "title": "Elige un área",
+      "tabLga": "LGA",
+      "tabSearch": "Buscar",
+      "tabDraw": "Dibujar",
+      "lgaLabel": "Área de Gobierno Local",
+      "lgaPlaceholder": "Elige uno de los 20 LGA",
+      "lgaHint": "O haz clic en un LGA del mapa.",
+      "searchLabel": "Busca un lugar en Lagos",
+      "searchPlaceholder": "Un lugar, calle o monitor, p. ej. Yaba",
+      "searching": "Buscando…",
+      "noResults": "No se encontró nada en Lagos. Prueba otro nombre.",
+      "osmCredit": "Los lugares fuera de nuestra lista vienen de OpenStreetMap.",
+      "drawRect": "Rectángulo",
+      "drawPoly": "Forma",
+      "drawPoint": "Marcador",
+      "drawHint": "Dibuja en el mapa para obtener un informe exactamente de esa área.",
+      "drawRectHint": "Mantén pulsado y arrastra en el mapa para dibujar un rectángulo.",
+      "drawPolyHint": "Haz clic para añadir esquinas. Haz clic en la primera, o en Terminar, para cerrar la forma.",
+      "drawPointHint": "Haz clic en el mapa para poner un marcador. El informe cubre un círculo a su alrededor.",
+      "finish": "Terminar",
+      "cancel": "Cancelar",
+      "drawnName": "Área dibujada",
+      "pinName": "Marcador en {lat}, {lon}",
+      "radius": "Círculo alrededor de un lugar",
+      "clear": "Quitar el área"
+    },
+    "observations": {
+      "title": "Observaciones de la app Cityzens",
+      "about": "Lo que los Cityzens notaron y etiquetaron en la app en Lagos. Marca una característica para verla en el mapa.",
+      "onMap": "{count, plural, one {# en el mapa} other {# en el mapa}}",
+      "positive": "Aspectos positivos",
+      "negative": "Aspectos negativos",
+      "all": "Todos",
+      "none": "Ninguno",
+      "noneTagged": "Ninguno etiquetado en Lagos.",
+      "loading": "Leyendo las observaciones…",
+      "error": "No se pudieron cargar las observaciones. Inténtalo de nuevo en un minuto.",
+      "empty": "Aún no hay observaciones en Lagos."
+    },
+    "overview": {
+      "eyebrow": "Estado de Lagos",
+      "title": "Elige un área para ver su informe",
+      "intro": "Elige un LGA, busca un lugar o dibuja un área. Su informe muestra cuánto calor hace en comparación con el resto de Lagos, la calidad del aire cercana y una explicación en palabras sencillas.",
+      "lagosTitle": "Promedio de Lagos, por año",
+      "snapshotNote": "Cada año es una sola imagen de satélite, tomada en un día distinto, así que las subidas y bajadas entre años dicen más del día que de una tendencia.",
+      "hottest": "LGA más calurosos, calor del suelo {year}",
+      "coolest": "LGA más frescos, calor del suelo {year}",
+      "monitors": "Monitores con más PM2.5",
+      "monitorsNote": "Promedios de las lecturas de cada monitor ({count} monitores, sobre todo de julio de 2025 a julio de 2026). Los monitores con lecturas inusuales no están en esta lista.",
+      "cta": "Consejo: haz clic en cualquier LGA o monitor del mapa para abrir su informe."
+    },
+    "report": {
+      "eyebrow": "Informe del área",
+      "loadingTitle": "Tu área",
+      "loading": "Calculando las cifras de esta área…",
+      "errorTitle": "No pudimos crear este informe",
+      "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "close": "Cerrar el informe",
+      "share": "Copiar un enlace a este informe",
+      "copied": "Enlace copiado",
+      "copyPrompt": "Copia este enlace:",
+      "size": "{km2} km²",
+      "radius": "{m} m a su alrededor",
+      "partly": "{pct}% dentro de Lagos",
+      "stat": {
+        "lst": "Calor del suelo {year}",
+        "air": "Temperatura del aire {year}",
+        "vsLagos": "{diff}°C frente al promedio de Lagos",
+        "hotterThan": "Más caluroso que",
+        "ofLagos": "del suelo de Lagos",
+        "rank": "de Lagos · n.º {rank} en calor entre los {of} LGA",
+        "pmInside": "PM2.5 aquí",
+        "pmNearby": "PM2.5 cerca",
+        "noMonitor": "Ningún monitor a menos de 10 km"
+      },
+      "insight": {
+        "title": "Qué significa",
+        "loading": "Escribiendo una explicación en palabras sencillas…",
+        "retry": "Reintentar",
+        "error": "La explicación no está disponible ahora.",
+        "busy": "Mucha gente está preguntando ahora. Vuelve a intentarlo en un rato.",
+        "byAi": "Escrito por IA (Groq) solo con las cifras de este informe. Comprueba las cifras de abajo.",
+        "byTemplate": "Un resumen de las cifras de abajo (la explicación por IA no está disponible ahora)."
+      },
+      "temperature": "Temperatura",
+      "yearLine": "En {year} el área tuvo un promedio de {mean}°C, {diff}°C frente al promedio de Lagos, entre {min}°C y {max}°C.",
+      "noCoverage": "Ningún dato cubre esta área en este año.",
+      "chartLabel": "Temperatura media en {name} y en Lagos, por año",
+      "lagosAverage": "Promedio de Lagos",
+      "singleCell": "El área es más pequeña que una celda de {m} m, así que se muestra la celda en la que está.",
+      "air": {
+        "title": "Calidad del aire",
+        "none": "No hay ningún monitor de calidad del aire en esta área ni a menos de 10 km.",
+        "scopeInside": "Monitores dentro de esta área.",
+        "scopeNearby": "No hay monitores dentro de esta área; estos son los más cercanos, a menos de 10 km.",
+        "inside": "Dentro",
+        "away": "a {km} km",
+        "days": "{days, plural, one {# día} other {# días}} de lecturas",
+        "unusual": "Lecturas muy por encima de los demás monitores: tómalas con cautela",
+        "otherMonths": "Otros meses",
+        "daysOver": "Días sobre la OMS",
+        "chartLabel": "PM2.5 media mensual en {name}",
+        "whoLine": "Guía diaria de la OMS ({value})",
+        "note": "PM2.5 en µg/m³. Diciembre de 2025 aparece resaltado. Guías diarias de la OMS: PM2.5 {pm25}, PM10 {pm10}."
+      },
+      "obs": {
+        "title": "Lo que los Cityzens notaron aquí",
+        "none": "Aún no hay observaciones de la app Cityzens en esta área.",
+        "count": "{count, plural, one {# observación} other {# observaciones}} en esta área.",
+        "positive": "Positivas",
+        "negative": "Negativas",
+        "show": "Mostrarlas en el mapa"
+      },
+      "sources": "Datos de temperatura y calidad del aire: programa Detty December. Límites de los LGA: geoBoundaries (CC BY 4.0). Observaciones: app Cityzens. Mapa: © colaboradores de OpenStreetMap."
+    },
+    "chat": {
+      "open": "Pregunta a los datos",
+      "title": "Pregunta a los datos",
+      "subtitle": "Las respuestas salen solo de las cifras de Detty December",
+      "subtitleArea": "Sobre {name} y el resto de Lagos",
+      "close": "Cerrar el chat",
+      "intro": "Pregunta sobre el calor o la calidad del aire en Lagos: un LGA, un lugar, un monitor o diciembre. Solo respondo con los datos de este explorador.",
+      "placeholder": "Haz una pregunta…",
+      "send": "Enviar",
+      "thinking": "Buscándolo…",
+      "disclaimer": "La IA responde solo con estos datos. Aun así puede equivocarse.",
+      "starters": {
+        "here": "¿Cuánto calor hace en {name} comparado con Lagos?",
+        "december": "¿Fue peor el aire en diciembre?",
+        "hottest": "¿Qué LGA son los más calurosos?",
+        "coolest": "¿Qué LGA son los más frescos?",
+        "worstAir": "¿Dónde es más alto el PM2.5?"
+      },
+      "errors": {
+        "busy": "Mucha gente está preguntando ahora. Vuelve a intentarlo en un rato.",
+        "generic": "Lo siento, no pude responder ahora. Inténtalo de nuevo."
       }
     }
   }

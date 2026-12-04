@@ -215,6 +215,18 @@ export const SCOPING = {
   runStatic: (runId: number) => `/scoping/runs/${runId}/static` as const,
 } as const;
 
+/** Detty December: public Lagos heat and air-quality explorer (no sign-in). */
+export const DETTY_DECEMBER = {
+  overview: '/detty-december/overview',
+  lgas: '/detty-december/lgas',
+  observations: '/detty-december/observations',
+  search: '/detty-december/search',
+  site: (siteId: string) => `/detty-december/sites/${encodeURIComponent(siteId)}` as const,
+  report: '/detty-december/report',
+  insight: '/detty-december/report/insight',
+  chat: '/detty-december/chat',
+} as const;
+
 export const PROXY_ALLOWED_PREFIXES = [
   HEALTH,
   '/auth',
@@ -234,4 +246,5 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/media',
   '/ai',
   '/scoping',
+  '/detty-december',
 ] as const;

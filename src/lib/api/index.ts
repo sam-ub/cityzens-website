@@ -25,6 +25,7 @@ export {
   MEDIA,
   AI,
   SCOPING,
+  DETTY_DECEMBER,
   PROXY_ALLOWED_PREFIXES,
 } from './endpoints';
 
