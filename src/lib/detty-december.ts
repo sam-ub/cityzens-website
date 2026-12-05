@@ -175,6 +175,17 @@ export type SearchResult = {
   geometry: GeoJsonGeometry | null;
 };
 
+/** Both temperatures in the one cell under a point, per year (map hover). */
+export type PointValues = {
+  lat: number;
+  lon: number;
+  lga_id: string | null;
+  lga_name: string | null;
+  years: number[];
+  lst: Array<number | null>;
+  air: Array<number | null>;
+};
+
 export type ChatAction = {kind: 'open_lga' | 'open_site' | 'open_place'; id: string; label: string};
 export type ChatReply = {message: string; actions: ChatAction[]; suggestions: string[]};
 export type ChatTurn = {role: 'user' | 'assistant'; content: string};
@@ -214,6 +225,9 @@ export const askData = (
   body: {message: string; history: ChatTurn[]; area: AreaQuery | null; locale: string},
   signal?: AbortSignal,
 ) => apiFetch<ChatReply>(DETTY_DECEMBER.chat, {method: 'POST', body, signal, timeoutMs: BRIEF_TIMEOUT_MS});
+
+export const fetchPoint = (lat: number, lon: number, signal?: AbortSignal) =>
+  apiFetch<PointValues>(`${DETTY_DECEMBER.point}?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`, {signal, timeoutMs: 10_000});
 
 // ---------------------------------------------------------------- helpers
 
