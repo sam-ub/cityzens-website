@@ -10,6 +10,7 @@ import type {
   Map as LeafletMap,
   Polyline,
   Rectangle,
+  Tooltip,
 } from 'leaflet';
 import {useTranslations} from 'next-intl';
 import {addBasemap} from '@/lib/maps/basemap';
@@ -17,7 +18,10 @@ import {pm25Band} from '@/lib/aqi';
 import {observationIconSvg} from '@/lib/observation-icons';
 import {featureLabel, type ObservationMatch} from '@/lib/scoping';
 import {
+  fetchPoint,
   imageUrl,
+  rampColor,
+  rangeFor,
   type AreaOut,
   type ColourScale,
   type GeoJsonGeometry,
@@ -25,6 +29,7 @@ import {
   type LayerImages,
   type LgaCollection,
   type Overview,
+  type PointValues,
 } from '@/lib/detty-december';
 
 export type DrawMode = 'rectangle' | 'polygon' | 'point' | null;
@@ -50,6 +55,8 @@ type Props = {
 };
 
 const OBSERVATION_PX = 18;
+/** Wait this long after the pointer stops before asking for the values under it. */
+const READOUT_DELAY_MS = 60;
 
 function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c] ?? c);
@@ -74,6 +81,10 @@ export function ExplorerMap(props: Props) {
   const [ready, setReady] = useState(false);
   const [polygonPoints, setPolygonPoints] = useState(0);
   const finishRef = useRef<(() => void) | null>(null);
+  /** The LGA under the pointer (from the outlines, so its name shows at once). */
+  const hoveredLga = useRef<string | null>(null);
+  /** Redraws the hover readout, e.g. when the year changes under a still pointer. */
+  const redrawReadout = useRef<(() => void) | null>(null);
 
   // ---------------------------------------------------------------- set-up
   useEffect(() => {
@@ -152,11 +163,14 @@ export function ExplorerMap(props: Props) {
       style: () => base,
       onEachFeature: (feature, path) => {
         const {id, name} = feature.properties as {id: string; name: string};
-        path.bindTooltip(escapeHtml(name), {sticky: true, direction: 'top', className: 'dd-tooltip'});
         path.on('mouseover', () => {
+          hoveredLga.current = name;
           if (!latest.current.drawMode) (path as unknown as Polyline).setStyle({weight: 2.5, fillOpacity: 0.08});
         });
-        path.on('mouseout', () => (path as unknown as Polyline).setStyle(base));
+        path.on('mouseout', () => {
+          if (hoveredLga.current === name) hoveredLga.current = null;
+          (path as unknown as Polyline).setStyle(base);
+        });
         path.on('click', () => {
           if (!latest.current.drawMode) latest.current.onPickLga(id);
         });
@@ -177,6 +191,109 @@ export function ExplorerMap(props: Props) {
     else layer.remove();
   }, [ready, props.lgas, props.showLgas]);
 
+  // ---------------------------------------------------------------- hover readout
+  // Under the pointer: the LGA, and the land surface and air temperature of
+  // the cell there in the year on show. With a mouse it follows the pointer;
+  // on a touch screen a tap shows it.
+  useEffect(() => {
+    const leaflet = L.current;
+    const m = map.current;
+    if (!ready || !leaflet || !m) return;
+    const hover = window.matchMedia('(hover: hover)').matches;
+    const tip: Tooltip = leaflet.tooltip({direction: 'top', offset: [0, -12], className: 'dd-tooltip dd-readout', opacity: 1});
+    const cache = new Map<string, PointValues | null>();
+    let at: LatLng | null = null;
+    let key = '';
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let request: AbortController | null = null;
+
+    const hide = () => {
+      at = null;
+      key = '';
+      clearTimeout(timer);
+      request?.abort();
+      tip.remove();
+    };
+    const draw = () => {
+      if (!at) return;
+      const {images, yearIndex, scale, layer} = latest.current;
+      const values = cache.get(key);
+      const lga = hoveredLga.current ?? values?.lga_name ?? null;
+      const row = (which: Layer) => {
+        const value = values ? values[which][yearIndex] : undefined;
+        const swatch =
+          value != null
+            ? `<span class="dd-swatch" style="background:${rampColor(value, rangeFor(images, which, yearIndex, scale), images.stops)}"></span>`
+            : '<span class="dd-swatch"></span>';
+        const text = value === undefined ? '…' : value === null ? '–' : `${value.toFixed(1)} °C`;
+        return `<div class="dd-row${which === layer ? ' dd-on' : ''}">${swatch}<span>${escapeHtml(t(`layers.${which}.short`))}</span><b>${text}</b></div>`;
+      };
+      const empty = values !== undefined && (values === null || (values.lst[yearIndex] == null && values.air[yearIndex] == null));
+      if (empty && !lga) {
+        tip.remove();
+        return;
+      }
+      const head = `<div class="dd-head"><strong>${escapeHtml(lga ?? '')}</strong><span>${images.years[yearIndex]}</span></div>`;
+      tip.setContent(empty ? `${head}<div class="dd-row">${escapeHtml(t('map.noData'))}</div>` : `${head}${row('lst')}${row('air')}`);
+      tip.setLatLng(at);
+      if (!m.hasLayer(tip)) tip.addTo(m);
+    };
+    const load = (point: LatLng, cellKey: string) => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      fetchPoint(point.lat, point.lng, controller.signal)
+        .then((values) => cache.set(cellKey, values))
+        .catch(() => {
+          if (!controller.signal.aborted) cache.set(cellKey, null);
+        })
+        .finally(() => {
+          if (request === controller) request = null;
+          if (cellKey === key) draw();
+        });
+    };
+    const show = (point: LatLng) => {
+      at = point;
+      // About 11 m: finer than a 30 m LST cell, so nothing is missed.
+      key = `${point.lat.toFixed(4)},${point.lng.toFixed(4)}`;
+      if (cache.size > 2000) cache.clear();
+      draw();
+      clearTimeout(timer);
+      if (cache.has(key)) return;
+      const cellKey = key;
+      timer = setTimeout(() => load(point, cellKey), READOUT_DELAY_MS);
+    };
+    const onMove = (event: LeafletMouseEvent) => {
+      const target = event.originalEvent.target as Element | null;
+      // Not over a monitor or observation (they have their own labels), and
+      // not while the map is being dragged or a rectangle drawn.
+      if (event.originalEvent.buttons || target?.closest?.('.dd-site, .dd-observation, .leaflet-control')) hide();
+      else show(event.latlng);
+    };
+    const onTap = (event: LeafletMouseEvent) => show(event.latlng);
+    const container = m.getContainer();
+    if (hover) {
+      m.on('mousemove', onMove);
+      container.addEventListener('mouseleave', hide);
+    } else {
+      m.on('click', onTap);
+    }
+    m.on('dragstart zoomstart', hide);
+    redrawReadout.current = draw;
+    return () => {
+      hide();
+      m.off('mousemove', onMove);
+      m.off('click', onTap);
+      m.off('dragstart zoomstart', hide);
+      container.removeEventListener('mouseleave', hide);
+      redrawReadout.current = null;
+    };
+  }, [ready, t]);
+
+  useEffect(() => {
+    redrawReadout.current?.();
+  }, [props.yearIndex, props.layer, props.scale]);
+
   // ---------------------------------------------------------------- monitors
   useEffect(() => {
     const leaflet = L.current;
@@ -189,6 +306,7 @@ export function ExplorerMap(props: Props) {
       const band = pm25Band(site.pm25_mean);
       const marker = leaflet.circleMarker([site.lat, site.lon], {
         radius: 7,
+        className: 'dd-site',
         color: site.unusual ? '#011343' : '#ffffff',
         weight: site.unusual ? 2.5 : 2,
         dashArray: site.unusual ? '3 2' : undefined,

@@ -2498,7 +2498,8 @@
       "reload": "Reload the page"
     },
     "map": {
-      "label": "Map of Lagos"
+      "label": "Map of Lagos",
+      "noData": "No temperature data here"
     },
     "kinds": {
       "lga": "Local Government Area",

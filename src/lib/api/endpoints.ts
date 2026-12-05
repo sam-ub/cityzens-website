@@ -225,6 +225,7 @@ export const DETTY_DECEMBER = {
   report: '/detty-december/report',
   insight: '/detty-december/report/insight',
   chat: '/detty-december/chat',
+  point: '/detty-december/point',
 } as const;
 
 export const PROXY_ALLOWED_PREFIXES = [

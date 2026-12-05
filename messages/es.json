@@ -2395,7 +2395,8 @@
       "reload": "Recargar la página"
     },
     "map": {
-      "label": "Mapa de Lagos"
+      "label": "Mapa de Lagos",
+      "noData": "Sin datos de temperatura aquí"
     },
     "kinds": {
       "lga": "Área de Gobierno Local (LGA)",

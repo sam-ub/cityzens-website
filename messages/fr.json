@@ -2395,7 +2395,8 @@
       "reload": "Recharger la page"
     },
     "map": {
-      "label": "Carte de Lagos"
+      "label": "Carte de Lagos",
+      "noData": "Pas de données de température ici"
     },
     "kinds": {
       "lga": "Zone de gouvernement local (LGA)",
