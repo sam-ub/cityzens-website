@@ -50,7 +50,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Cadrage',
     summary: 'Lieux et enjeux prioritaires',
     detail: 'Nous repérons les besoins les plus urgents : quelles rues, quels quartiers et quelles questions manquent encore de données.',
-    image: '/scenes/stage-01-scoping.jpg'
+    image: '/scenes/cycle/01-scoping.jpg'
   },
   {
     id: 'activating',
@@ -58,7 +58,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Mobilisation',
     summary: 'Les cityzens collectent des données',
     detail: 'Les cityzens se mobilisent. Les courses deviennent des parcours de collecte et les participants transportent des capteurs dans leurs rues.',
-    image: '/scenes/stage-02-activating.jpg'
+    image: '/scenes/cycle/02-activating.jpg'
   },
   {
     id: 'diagnosing',
@@ -66,7 +66,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Diagnostic',
     summary: 'De l’analyse à la compréhension',
     detail: 'Les relevés bruts deviennent des constats. Nous analysons les données collectées pour établir ce qu’elles démontrent réellement.',
-    image: '/scenes/stage-03-diagnosing.jpg'
+    image: '/scenes/cycle/03-diagnosing.jpg'
   },
   {
     id: 'messaging',
@@ -74,7 +74,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Message',
     summary: 'Façonné par les preuves',
     detail: 'Le message est construit à partir de ce que les preuves permettent d’affirmer, et non l’inverse.',
-    image: '/scenes/stage-04-messaging.jpg'
+    image: '/scenes/cycle/04-messaging.jpg'
   },
   {
     id: 'drafting',
@@ -82,7 +82,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Rédaction',
     summary: 'De l’analyse à une note',
     detail: 'Nous préparons une note qui résume les enseignements et précise l’action nécessaire.',
-    image: '/scenes/stage-05-drafting.jpg'
+    image: '/scenes/cycle/05-drafting.jpg'
   },
   {
     id: 'campaign',
@@ -90,7 +90,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Campagne',
     summary: 'Les messages deviennent publics',
     detail: 'Les messages clés circulent sur les canaux publics et les réseaux sociaux afin de rassembler les soutiens au changement.',
-    image: '/scenes/stage-06-campaign.jpg'
+    image: '/scenes/cycle/06-campaign.jpg'
   },
   {
     id: 'collective-action',
@@ -98,7 +98,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Action collective',
     summary: 'Les décideurs s’engagent',
     detail: 'Nous présentons les résultats aux décideurs, aux côtés de nos partenaires. Le cycle affine ensuite notre prochain cadrage.',
-    image: '/scenes/stage-07-collective-action.jpg'
+    image: '/scenes/cycle/07-collective-action.jpg'
   }
 ];
 

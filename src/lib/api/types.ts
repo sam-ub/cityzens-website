@@ -788,6 +788,24 @@ export type PartnerOut = {
   logo_url: string | null;
 };
 
+/** Mirrors `app/modules/insight_briefs/schemas.py`. */
+export type InsightBriefOut = {
+  id: number;
+  hub_id: number;
+  hub_name: string | null;
+  title: string;
+  file_name: string;
+  file_size: number;
+  created_at: string;
+};
+
+export type InsightBriefWrite = {
+  hub_id: number;
+  title: string;
+  object_key: string;
+  file_name: string;
+};
+
 export type PartnerWrite = {
   name: string;
   website_url?: string | null;

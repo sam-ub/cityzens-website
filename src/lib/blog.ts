@@ -50,8 +50,8 @@ const ROLE_LABEL: Record<string, string> = {
   hub_supervisor: 'Supervisor',
   comms: 'Cityzens team',
   hub_coordinator: 'Hub coordinator',
-  run_leader: 'Run leader',
-  run_tracker: 'Run tracker',
+  run_leader: 'Run Leader',
+  run_tracker: 'Run Tracker',
   runner: 'Cityzen',
 };
 

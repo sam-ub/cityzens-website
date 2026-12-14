@@ -6,9 +6,11 @@ import {Nav, Footer} from '@/components/ui/Chrome';
 import {Button, Eyebrow} from '@/components/ui';
 import {Link} from '@/i18n/navigation';
 import {HubPageView} from '@/components/hubs/HubPageView';
+import {InsightBriefsSection} from '@/components/hubs/InsightBriefs';
 import {hubs, hubBySlug, hubSlug} from '@/data/hubs';
 import {getHubs} from '@/lib/content';
 import {getHubPage} from '@/lib/hub-page';
+import {getInsightBriefs} from '@/lib/insight-briefs';
 import type {Locale} from '@/i18n/routing';
 
 /* A hub with a published page (written by its coordinators in the dashboard)
@@ -50,10 +52,11 @@ export default async function HubDetailPage({
   const base = hubBySlug(slug);
   if (!base) notFound();
 
-  const [localizedHubs, t, page] = await Promise.all([
+  const [localizedHubs, t, page, briefs] = await Promise.all([
     getHubs(locale),
     getTranslations('HubDetail'),
     getHubPage(base.id),
+    getInsightBriefs(base.id),
   ]);
   const hub = localizedHubs.find((item) => item.id === base.id) ?? base;
 
@@ -62,7 +65,7 @@ export default async function HubDetailPage({
       <>
         <Nav />
         <main>
-          <HubPageView page={page} locale={locale} fallbackImage={base.image} fallbackHost={base.host?.name ?? null} />
+          <HubPageView page={page} locale={locale} fallbackImage={base.image} fallbackHost={base.host?.name ?? null} briefs={briefs} />
         </main>
         <Footer />
       </>
@@ -111,6 +114,7 @@ export default async function HubDetailPage({
             </div>
           </div>
         </section>
+        <InsightBriefsSection briefs={briefs} city={hub.city ?? ''} locale={locale} className="bg-cyan-50" />
       </main>
       <Footer />
     </>

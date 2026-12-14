@@ -3,7 +3,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import Image from 'next/image';
 import {
-  Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, FolderKanban, GraduationCap,
+  Bell, BookOpen, CalendarDays, CheckSquare, Database, FileBarChart, FileText, FolderKanban, GraduationCap,
   Handshake, Home, ImageIcon, LayoutTemplate, LogOut, MailPlus, Menu, MessageSquareText, Network, Newspaper, PanelLeftClose, PanelLeftOpen,
   Radio, Settings, UserCircle, Users, X
 } from 'lucide-react';
@@ -24,6 +24,7 @@ const NAV: Record<NavKey, {href: string; icon: typeof Home}> = {
   runs: {href: '/dashboard/runs', icon: CalendarDays},
   projects: {href: '/dashboard/projects', icon: FolderKanban},
   partners: {href: '/dashboard/partners', icon: Handshake},
+  insightBriefs: {href: '/dashboard/insight-briefs', icon: FileText},
   training: {href: '/dashboard/training', icon: GraduationCap},
   blog: {href: '/dashboard/blog', icon: Newspaper},
   approvals: {href: '/dashboard/approvals', icon: CheckSquare},

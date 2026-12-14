@@ -1,7 +1,9 @@
 /**
  * Homepage impact counters from `GET /hubs/impact`.
- * Readings are shown as `14k+`; youths and runs as `1,200+`;
- * hubs and countries as exact counts.
+ * Readings are shown as `14k+`; registered Cityzens and runs as `1,200+`;
+ * hubs and countries as exact counts. Youths mobilised is UrbanBetter's
+ * programme-wide figure, set here (it counts people reached at activations
+ * who never registered on the platform).
  */
 import {apiFetch, HUBS} from '@/lib/api';
 
@@ -14,9 +16,12 @@ export type PublicImpact = {
 };
 
 export type ImpactFigure = {
-  id: 'readings' | 'youths' | 'runs' | 'hubs' | 'countries';
+  id: 'readings' | 'mobilised' | 'registered' | 'runs' | 'hubs' | 'countries';
   value: string;
 };
+
+/** Youths mobilised across the programme. Update when UrbanBetter reports a new figure. */
+export const YOUTHS_MOBILISED = 12_000;
 
 const EMPTY: PublicImpact = {
   air_quality_readings: 0,
@@ -44,7 +49,8 @@ export function formatPlus(count: number, locale: string): string {
 export function toImpactFigures(impact: PublicImpact, locale: string): ImpactFigure[] {
   return [
     {id: 'readings', value: formatReadings(impact.air_quality_readings)},
-    {id: 'youths', value: formatPlus(impact.registered_users, locale)},
+    {id: 'mobilised', value: formatPlus(YOUTHS_MOBILISED, locale)},
+    {id: 'registered', value: formatPlus(impact.registered_users, locale)},
     {id: 'runs', value: formatPlus(impact.runs, locale)},
     {id: 'hubs', value: String(impact.hubs)},
     {id: 'countries', value: String(impact.countries)},

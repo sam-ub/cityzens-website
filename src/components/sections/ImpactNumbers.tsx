@@ -32,7 +32,7 @@ export function ImpactNumbers({ stats }: { stats: ImpactFigure[] }) {
             <ArrowRight size={16} aria-hidden />
           </a>
         </div>
-        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
           {stats.map((s) => (
             <div key={s.id} className="flex flex-col-reverse gap-1.5 border-t-[3px] border-navy pt-4">
               <dt className="text-sm font-semibold leading-snug md:text-[15px]">{t(`impactStat.${s.id}`)}</dt>

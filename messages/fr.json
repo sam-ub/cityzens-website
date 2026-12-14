@@ -6,7 +6,7 @@
     "openGraphDescription": "Des jeunes parcourent leurs propres villes et recueillent les preuves qui font agir les décideurs."
   },
   "Nav": {
-    "about": "À propos",
+    "about": "Notre méthode",
     "cycle": "Le cycle",
     "hubs": "Pôles",
     "allHubs": "Tous les pôles",
@@ -116,7 +116,7 @@
     "readMore": "Lire la suite",
     "people": "Notre équipe",
     "goalEyebrow": "Notre destination",
-    "goalTitle": "Cent pôles.",
+    "goalTitle": "Trente pôles.",
     "liveToday": "{count} actifs aujourd'hui",
     "byYear": "{count} d'ici 2029",
     "joinMarquee": "rejoignez le mouvement ·",
@@ -130,7 +130,8 @@
     "impactTitleTwo": "ont permis.",
     "impactStat": {
       "readings": "mesures de qualité de l'air",
-      "youths": "jeunes mobilisés",
+      "mobilised": "jeunes mobilisés",
+      "registered": "Cityzens inscrits",
       "runs": "courses",
       "hubs": "hubs",
       "countries": "pays"
@@ -147,7 +148,18 @@
     "hub": "Pôle",
     "back": "← Tous les pôles",
     "join": "Rejoindre ce pôle",
-    "programs": "Voir les projets"
+    "programs": "Voir tous les projets Cityzens"
+  },
+  "InsightBriefs": {
+    "eyebrow": "Notes d’analyse",
+    "title": "Ce que le pôle de {city} a découvert.",
+    "titleNoCity": "Ce que le pôle a découvert.",
+    "body": "De courts rapports sur les activations du pôle : ce que les Cityzens ont mesuré et ce que les données montrent. Ouvrez-les dans le navigateur ou téléchargez le PDF.",
+    "meta": "PDF · {size}",
+    "view": "Voir",
+    "download": "Télécharger",
+    "viewLabel": "Voir {title} (PDF, s’ouvre dans un nouvel onglet)",
+    "downloadLabel": "Télécharger {title} (PDF)"
   },
   "HubPage": {
     "back": "← Tous les hubs",
@@ -434,7 +446,7 @@
     "page": "Page {page} sur {total}",
     "eyebrow": "Rencontrez les Cityzens",
     "titleOne": "Les personnes derrière",
-    "titleTwo": "chaque mesure.",
+    "titleTwo": "chaque donnée.",
     "body": "Responsables de course, coordinateurs et hôtes de hubs de tout le réseau, avec leurs propres mots.",
     "source": "Paroles et photos tirées du <report>Rapport d'impact annuel 2025–2026 d'UrbanBetter</report>. Citations en version originale.",
     "readQuote": "Lire ce que dit {name}",
@@ -445,11 +457,11 @@
   "JoinSteps": {
     "eyebrow": "Comment rejoindre",
     "titleOne": "De l'inscription à votre",
-    "titleTwo": "première mesure.",
+    "titleTwo": "première donnée.",
     "chips": {
       "free": "Gratuit",
       "noExperience": "Aucune expérience de course requise",
-      "sensors": "Nous apportons les capteurs"
+      "sensors": "Capteurs et appli Cityzens fournis"
     },
     "steps": {
       "one": {
@@ -458,13 +470,18 @@
         "time": "2 minutes"
       },
       "two": {
-        "title": "Rejoignez une course ou une marche",
-        "body": "Venez, échauffez-vous et portez un capteur dans vos rues. Les responsables de course vous montrent tout le jour même.",
-        "time": "Le jour de la course"
+        "title": "Suivez la formation",
+        "body": "Des cours en ligne gratuits dans votre tableau de bord. Devenez Run Tracker pour collecter des données avec les capteurs et l'appli Cityzens, puis Run Leader pour organiser vos propres courses.",
+        "time": "En ligne, à votre rythme"
       },
       "three": {
+        "title": "Rejoignez une course ou une marche",
+        "body": "Venez, échauffez-vous et portez un capteur dans vos rues tout en notant ce que vous voyez dans l'appli Cityzens. Les Run Leaders vous montrent tout le jour même.",
+        "time": "Le jour de la course"
+      },
+      "four": {
         "title": "Voyez votre rue dans les données",
-        "body": "Vos mesures et vos photos arrivent dans le portail de données ouvertes et nourrissent de vraies campagnes.",
+        "body": "Les données de vos capteurs, vos photos et vos observations dans l'appli arrivent dans le portail de données ouvertes et nourrissent de vraies campagnes.",
         "time": "La même semaine"
       }
     },
@@ -858,6 +875,7 @@
       "runs": "Courses et événements",
       "projects": "Projets",
       "partners": "Partenaires",
+      "insightBriefs": "Notes d’analyse",
       "training": "Formation",
       "blog": "Blog",
       "approvals": "Approbations",
@@ -943,6 +961,8 @@
       "approvalsTitle": "Approbations de courses", "approvalsBody": "Examinez les détails, approuvez ou demandez des modifications.",
       "hubsTitle": "Pôles et réseau", "hubsBody": "Supervisez les pôles actifs et développez le réseau.",
       "partnersTitle": "Partenaires", "partnersBody": "Ajoutez les organisations affichées sur la page d’accueil et proposées à la création d’un projet.",
+      "insightBriefsTitle": "Notes d’analyse",
+      "insightBriefsBody": "Ajoutez les notes en PDF affichées sur la page de chaque pôle. La page d’un pôle les affiche dès qu’il en a une.",
       "mediaTitle": "Espace média", "mediaBody": "Ajoutez médias, galeries et ressources de publication.",
       "peopleTitle": "Personnes du réseau", "peopleBody": "Consultez les membres de tous les pôles, leurs niveaux et rôles.",
       "hubPeopleTitle": "Personnes de votre pôle", "hubPeopleBody": "Consultez les membres de votre pôle et leurs niveaux.",
@@ -954,6 +974,30 @@
       "notificationsTitle": "Notifications", "notificationsBody": "Actualités des courses, formations et tâches.",
       "settingsTitle": "Paramètres",
       "settingsBody": "Profil, pôle et notifications."
+    },
+    "insightBriefs": {
+      "hub": "Pôle",
+      "chooseHub": "Choisissez un pôle",
+      "title": "Titre",
+      "file": "PDF",
+      "fileHint": "PDF uniquement, 30 Mo maximum. Les notes apparaissent sur la page du pôle dans l’ordre où elles sont ajoutées.",
+      "upload": "Ajouter la note",
+      "uploading": "Envoi…",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "view": "Voir",
+      "rename": "Renommer",
+      "remove": "Supprimer",
+      "empty": "Aucune note pour l’instant",
+      "emptyBody": "Ajoutez le premier PDF. Il apparaîtra sur la page de ce pôle.",
+      "loadFailed": "Les notes n’ont pas pu être chargées.",
+      "saveFailed": "La note n’a pas pu être enregistrée.",
+      "removeFailed": "La note n’a pas pu être supprimée.",
+      "hubRequired": "Choisissez un pôle.",
+      "fileRequired": "Choisissez un PDF.",
+      "fileType": "Choisissez un fichier PDF.",
+      "fileSize": "Le PDF doit faire 30 Mo au maximum.",
+      "confirmRemove": "Supprimer « {title} » ? Elle disparaîtra de la page du pôle et le PDF sera effacé."
     },
     "partners": {
       "name": "Nom du partenaire",

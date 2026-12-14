@@ -6,7 +6,7 @@
     "openGraphDescription": "Young people moving through their own cities, collecting the evidence that moves decision-makers."
   },
   "Nav": {
-    "about": "About Us",
+    "about": "How we work",
     "cycle": "The cycle",
     "hubs": "Hubs",
     "allHubs": "All hubs",
@@ -116,7 +116,7 @@
     "readMore": "Read more",
     "people": "Our people",
     "goalEyebrow": "Where we are going",
-    "goalTitle": "One hundred hubs.",
+    "goalTitle": "Thirty hubs.",
     "liveToday": "{count} live today",
     "byYear": "{count} by 2029",
     "joinMarquee": "join the movement ·",
@@ -130,7 +130,8 @@
     "impactTitleTwo": "have added up to.",
     "impactStat": {
       "readings": "air quality readings",
-      "youths": "youths mobilised",
+      "mobilised": "youths mobilised",
+      "registered": "registered Cityzens",
       "runs": "runs",
       "hubs": "hubs",
       "countries": "countries"
@@ -147,7 +148,18 @@
     "hub": "Hub",
     "back": "← All hubs",
     "join": "Join this hub",
-    "programs": "See projects"
+    "programs": "See all Cityzens projects"
+  },
+  "InsightBriefs": {
+    "eyebrow": "Insight briefs",
+    "title": "What the {city} Hub found.",
+    "titleNoCity": "What the hub found.",
+    "body": "Short reports from the hub's activations: what Cityzens measured and what it shows. Open one in your browser or download the PDF.",
+    "meta": "PDF · {size}",
+    "view": "View",
+    "download": "Download",
+    "viewLabel": "View {title} (PDF, opens in a new tab)",
+    "downloadLabel": "Download {title} (PDF)"
   },
   "HubPage": {
     "back": "← All hubs",
@@ -188,10 +200,10 @@
     "peopleEyebrow": "Our people",
     "peopleTitle": "The people behind the hub.",
     "coordinators": "Hub coordinators",
-    "runLeaders": "Run leaders",
-    "showAll": "Show all run leaders ({count})",
+    "runLeaders": "Run Leaders",
+    "showAll": "Show all Run Leaders ({count})",
     "showFewer": "Show fewer",
-    "noRunLeaders": "Run leaders will appear here once they join the hub.",
+    "noRunLeaders": "Run Leaders will appear here once they join the hub.",
     "storiesEyebrow": "Stories & news",
     "storiesTitle": "From the {city} Hub.",
     "allStories": "All blog posts →",
@@ -213,7 +225,7 @@
   },
   "HubPageEditor": {
     "title": "Hub page",
-    "body": "What visitors read on your hub's public page. Numbers, runs, coordinators, run leaders and blog posts are added by the platform.",
+    "body": "What visitors read on your hub's public page. Numbers, runs, coordinators, Run Leaders and blog posts are added by the platform.",
     "viewPage": "View the page",
     "chooseHub": "Hub",
     "pickHub": "Choose a hub to edit its page.",
@@ -261,7 +273,7 @@
     "link": "Link",
     "optional": "Optional",
     "peopleTitle": "People",
-    "peopleBody": "Coordinators and run leaders come from their own profiles (photo and short bio), so ask them to complete theirs.",
+    "peopleBody": "Coordinators and Run Leaders come from their own profiles (photo and short bio), so ask them to complete theirs.",
     "peopleIntro": "Introduction to the team",
     "fallbackTitle": "Coordinators to show until they have accounts",
     "fallbackHint": "Only shown while no hub coordinator with an account belongs to this hub.",
@@ -434,7 +446,7 @@
     "page": "Page {page} of {total}",
     "eyebrow": "Meet the Cityzens",
     "titleOne": "The people behind",
-    "titleTwo": "every reading.",
+    "titleTwo": "every data point.",
     "body": "Run Leaders, coordinators and hub hosts across the network, in their own words.",
     "source": "Words and photos from the <report>UrbanBetter 2025–2026 Annual Impact Report</report>.",
     "readQuote": "Read what {name} says",
@@ -445,11 +457,11 @@
   "JoinSteps": {
     "eyebrow": "How to join",
     "titleOne": "From sign-up to your",
-    "titleTwo": "first reading.",
+    "titleTwo": "first data point.",
     "chips": {
       "free": "Free to join",
       "noExperience": "No running experience needed",
-      "sensors": "We bring the sensors"
+      "sensors": "Sensors and the Cityzens app provided"
     },
     "steps": {
       "one": {
@@ -458,13 +470,18 @@
         "time": "2 minutes"
       },
       "two": {
-        "title": "Join a run or walk",
-        "body": "Turn up, warm up, and carry a sensor through your streets. Run leaders show you everything on the day.",
-        "time": "On run day"
+        "title": "Take the training",
+        "body": "Free online courses in your dashboard. Become a Run Tracker to collect data with the sensors and the Cityzens app, then a Run Leader to organise runs of your own.",
+        "time": "Online, at your own pace"
       },
       "three": {
+        "title": "Join a run or walk",
+        "body": "Turn up, warm up, and carry a sensor through your streets while you log what you see in the Cityzens app. Run Leaders show you everything on the day.",
+        "time": "On run day"
+      },
+      "four": {
         "title": "See your street in the data",
-        "body": "Your readings and photos land in the open data portal and feed real campaigns.",
+        "body": "Your sensor data points, app photos and observations land in the open data portal and feed real campaigns.",
         "time": "Same week"
       }
     },
@@ -858,6 +875,7 @@
       "runs": "Runs & events",
       "projects": "Projects",
       "partners": "Partners",
+      "insightBriefs": "Insight briefs",
       "training": "Training",
       "blog": "Blog",
       "approvals": "Approvals",
@@ -965,6 +983,8 @@
       "hubsBody": "Oversee every active hub and grow the Cityzens network.",
       "partnersTitle": "Partners",
       "partnersBody": "Add the organisations shown on the homepage and available when a project is created.",
+      "insightBriefsTitle": "Insight briefs",
+      "insightBriefsBody": "Upload the PDF briefs shown on each hub's page. A hub's page lists its briefs once it has one.",
       "mediaTitle": "Media workspace",
       "mediaBody": "Add event media, galleries and publishing assets.",
       "peopleTitle": "People across the network",
@@ -985,6 +1005,30 @@
       "notificationsBody": "Updates from your runs, training, hub and staff work.",
       "settingsTitle": "Settings",
       "settingsBody": "Profile, hub, and notifications."
+    },
+    "insightBriefs": {
+      "hub": "Hub",
+      "chooseHub": "Choose a hub",
+      "title": "Title",
+      "file": "PDF",
+      "fileHint": "PDF only, up to 30 MB. Briefs are listed on the hub page in the order they are uploaded.",
+      "upload": "Upload brief",
+      "uploading": "Uploading…",
+      "save": "Save",
+      "cancel": "Cancel",
+      "view": "View",
+      "rename": "Rename",
+      "remove": "Remove",
+      "empty": "No insight briefs yet",
+      "emptyBody": "Upload the first PDF. It will appear on that hub's page.",
+      "loadFailed": "Insight briefs could not be loaded.",
+      "saveFailed": "The brief could not be saved.",
+      "removeFailed": "The brief could not be removed.",
+      "hubRequired": "Choose a hub.",
+      "fileRequired": "Choose a PDF.",
+      "fileType": "Choose a PDF file.",
+      "fileSize": "The PDF must be 30 MB or smaller.",
+      "confirmRemove": "Remove “{title}”? It will leave the hub page and the PDF will be deleted."
     },
     "partners": {
       "name": "Partner name",
@@ -1763,7 +1807,7 @@
       }
     },
     "summaries": {
-      "leaderTitle": "Run leader summary",
+      "leaderTitle": "Run Leader summary",
       "leaderBody": "A quick view of the work you can lead right now.",
       "leaderRuns": "{count} active or submitted runs",
       "leaderPending": "{count} awaiting approval",
@@ -1814,9 +1858,9 @@
     "personalTitle": "My personal details",
     "personal": "My name, email address and WhatsApp number will be used to organise this run and contact me about it. They will not be sold or shared for marketing.",
     "safetyTitle": "Taking part",
-    "safety": "I am taking part voluntarily and at my own risk. I will follow the run leader's safety instructions and I am fit to take part. If I am under 18, my parent or guardian has agreed to these terms on my behalf.",
+    "safety": "I am taking part voluntarily and at my own risk. I will follow the Run Leader's safety instructions and I am fit to take part. If I am under 18, my parent or guardian has agreed to these terms on my behalf.",
     "withdrawTitle": "Changing my mind",
-    "withdraw": "I can ask UrbanBetter to stop using an image of me, or to delete my personal details, at any time by contacting my run leader or the UrbanBetter team. Material that has already been published or printed may not be recallable.",
+    "withdraw": "I can ask UrbanBetter to stop using an image of me, or to delete my personal details, at any time by contacting my Run Leader or the UrbanBetter team. Material that has already been published or printed may not be recallable.",
     "agree": "I have read and agree to the participant consent terms above.",
     "required": "Please agree to the participant consent terms to join this run."
   },
@@ -1854,8 +1898,8 @@
     "altNairobiWalk": "Cityzens in Run Nairobi shirts walking down a street",
     "tFlagRun": "Flying the flag",
     "altFlagRun": "A runner carrying a Run4Breath asthma awareness flag",
-    "tRunLeaders": "Run leaders, sensors in hand",
-    "altRunLeaders": "Three run leaders holding up air-quality sensors",
+    "tRunLeaders": "Run Leaders, sensors in hand",
+    "altRunLeaders": "Three Run Leaders holding up air-quality sensors",
     "tRun4Breath": "Run 4 Breath, Lagos",
     "altRun4Breath": "Runners in Lagos, one holding a Run 4 Breath placard",
     "tStartCrowd": "Ready at the start",
@@ -1891,7 +1935,7 @@
     "body": "View our experience from the lens of our runners",
     "cta": "See our projects",
     "capWalk": "Clean Air walk · Lagos",
-    "capSensor": "Run leader · sensor in hand",
+    "capSensor": "Run Leader · sensor in hand",
     "capWarmUp": "Warm-up before the walk",
     "capTraders": "Talking to traders",
     "capVoice": "In her words",
@@ -1903,7 +1947,7 @@
     "quoteSolutions": "Less air pollution. More solutions.",
     "altPlacard": "Cityzens holding a placard reading Dirty Dey Kill, No Dey Cook Beside Gutter",
     "altDancing": "A Cityzen dancing towards the camera during the walk",
-    "altSensor": "A run leader holding up an air-quality sensor",
+    "altSensor": "A Run Leader holding up an air-quality sensor",
     "altWarmUp": "Cityzens stretching on mats before setting off",
     "altWater": "A Cityzen drinking water beside a graffiti wall",
     "altStayAware": "Cityzens marching with Stay Air Aware placards",
@@ -1935,7 +1979,7 @@
       },
       "bring": {
         "q": "What do I bring to a run?",
-        "a": "Comfortable shoes, water and a charged phone. Run leaders bring the sensors and show you how to use them before you set off."
+        "a": "Comfortable shoes, water and a charged phone. Run Leaders bring the sensors and show you how to use them before you set off."
       },
       "data": {
         "q": "What happens to the data I collect?",
@@ -1952,12 +1996,12 @@
       "breadcrumb": "Breadcrumb",
       "resources": "Resources",
       "guides": "Guides",
-      "forLeaders": "For run leaders",
+      "forLeaders": "For Run Leaders",
       "forEveryone": "For everyone",
       "meta": "{steps} steps · about {minutes} min",
       "takeTourInstead": "Take the tour instead",
       "tourNote": "The tour runs on the real page and takes about a minute.",
-      "leaderNote": "This guide is for <b>run leaders</b>. You can read it now; to do it yourself, finish the Run leader course in <training>Training</training>.",
+      "leaderNote": "This guide is for <b>Run Leaders</b>. You can read it now; to do it yourself, finish the Run Leader course in <training>Training</training>.",
       "inThisGuide": "In this guide",
       "problems": "Common problems",
       "before": {
@@ -1989,15 +2033,15 @@
       "youAreHere": "You are here",
       "next": "Next",
       "done": "Done",
-      "locked": "Unlocks when you become a run leader",
-      "portalNote": "Anyone can look. Run leaders also get downloads and CityzensAI.",
+      "locked": "Unlocks when you become a Run Leader",
+      "portalNote": "Anyone can look. Run Leaders also get downloads and CityzensAI.",
       "readGuide": "Read the guide",
       "takeTour": "Take the tour",
       "headline": {
         "staff": "The Cityzens journey, from sign-up to a report",
-        "tracker": "Welcome, {name}. Next: become a run tracker",
-        "leader": "You’re a run tracker, {name}. Next: become a run leader",
-        "create": "You’re a run leader, {name}. Next: create your own run",
+        "tracker": "Welcome, {name}. Next: become a Run Tracker",
+        "leader": "You’re a Run Tracker, {name}. Next: become a Run Leader",
+        "create": "You’re a Run Leader, {name}. Next: create your own run",
         "portal": "Nice work, {name}. Explore your runs’ data",
         "report": "Turn your runs into a report, {name}"
       },
@@ -2007,14 +2051,14 @@
           "how": "Become a Cityzen: create your free account and pick your hub."
         },
         "tracker": {
-          "title": "Become a run tracker",
-          "how": "Finish the Run tracker course in the Training tab.",
-          "link": "Run tracker training"
+          "title": "Become a Run Tracker",
+          "how": "Finish the Run Tracker course in the Training tab.",
+          "link": "Run Tracker training"
         },
         "leader": {
-          "title": "Become a run leader",
-          "how": "Finish the Run leader course in the Training tab.",
-          "link": "Run leader training"
+          "title": "Become a Run Leader",
+          "how": "Finish the Run Leader course in the Training tab.",
+          "link": "Run Leader training"
         },
         "create": {
           "title": "Create your own run",
@@ -2177,7 +2221,7 @@
         "before": {
           "need": "A phone with WhatsApp.",
           "signin": "A free Cityzens account. You create it in step 2.",
-          "words": "<b>Hub</b>: the Cityzens group in your city. <b>Run leader</b>: the person who organises the run."
+          "words": "<b>Hub</b>: the Cityzens group in your city. <b>Run Leader</b>: the person who organises the run."
         },
         "steps": {
           "find": {
@@ -2196,20 +2240,20 @@
           },
           "form": {
             "title": "Fill in the short form",
-            "text": "Your run leader uses these details to plan the day.",
+            "text": "Your Run Leader uses these details to plan the day.",
             "k1": "Your T-shirt size (only for runs that give out shirts).",
-            "k2": "A WhatsApp number your run leader can reach you on.",
+            "k2": "A WhatsApp number your Run Leader can reach you on.",
             "k3": "Read and accept the consent and safety terms.",
             "k4": "Press <b>Confirm join</b>."
           },
           "whatsapp": {
             "title": "Join the WhatsApp group",
-            "text": "Once you’re in, a <b>Join WhatsApp group</b> button appears on the run page. Your run leader shares the meeting details and any changes there."
+            "text": "Once you’re in, a <b>Join WhatsApp group</b> button appears on the run page. Your Run Leader shares the meeting details and any changes there."
           },
           "day": {
             "title": "On the day",
-            "text": "Arrive at the meeting point on time with your phone charged. Your run leader hands out the sensors and shows you what to do.",
-            "tip": "Can’t make it any more? Tell your run leader in the WhatsApp group, so someone else can take your place."
+            "text": "Arrive at the meeting point on time with your phone charged. Your Run Leader hands out the sensors and shows you what to do.",
+            "tip": "Can’t make it any more? Tell your Run Leader in the WhatsApp group, so someone else can take your place."
           }
         },
         "problems": {
@@ -2234,7 +2278,7 @@
         "openApp": "Open Create a run",
         "before": {
           "need": "The run details, a flyer image, a WhatsApp group link and the sensors you’ll use.",
-          "signin": "Run leader level, or hub staff.",
+          "signin": "Run Leader level, or hub staff.",
           "words": "<b>Hub</b>: your city’s Cityzens group. <b>AirBeam</b>: the air-quality sensor each runner carries."
         },
         "steps": {
@@ -2298,7 +2342,7 @@
           },
           "p4": {
             "q": "I can’t find Create a run",
-            "a": "It is for run leaders and hub staff. Finish the Run leader course in the <b>Training</b> tab."
+            "a": "It is for Run Leaders and hub staff. Finish the Run Leader course in the <b>Training</b> tab."
           },
           "p5": {
             "q": "I need to change a run after submitting it",
@@ -2313,7 +2357,7 @@
         "openApp": "Open the data portal",
         "before": {
           "need": "A laptop is easiest. It works on a phone too.",
-          "signin": "Needed for downloads. CityzensAI is for run leaders and staff.",
+          "signin": "Needed for downloads. CityzensAI is for Run Leaders and staff.",
           "words": "<b>PM2.5</b>: fine dust and smoke in the air. <b>Hotspot</b>: a stretch of the route much worse than the rest."
         },
         "steps": {
@@ -2355,7 +2399,7 @@
             "text": "With 2 to 4 runs ticked, each run gets a column with the same map colours, so you can compare them at a glance.",
             "k1": "The runs you’re comparing. Remove one with ×, or press <b>Add a run</b>.",
             "k2": "Colour every map by PM2.5, temperature or humidity, and switch hotspots on for all of them.",
-            "k3": "<b>Report</b> turns this comparison into a report (run leaders and staff).",
+            "k3": "<b>Report</b> turns this comparison into a report (Run Leaders and staff).",
             "k4": "Hotspots for each run. A place that is a hotspot on more than one run gets a ↻ mark."
           },
           "share": {
@@ -2365,7 +2409,7 @@
           "ask": {
             "title": "Ask CityzensAI",
             "text": "Not sure what to look for? Press <b>Ask CityzensAI</b> and ask in your own words, for example <i>“Is Ikeja worse in the mornings?”</i>. Its answers open runs and comparisons for you.",
-            "k1": "Open CityzensAI (run leaders and staff).",
+            "k1": "Open CityzensAI (Run Leaders and staff).",
             "k2": "Starting points built from your hub. Click one to start.",
             "k3": "Or type your own question.",
             "warn": "CityzensAI reads the portal’s data, but it can still get things wrong. Check its numbers on the run page before you quote them."
@@ -2401,7 +2445,7 @@
         "openApp": "Open Generate report",
         "before": {
           "need": "A run with its sensor data uploaded.",
-          "signin": "Run leader level, or hub staff.",
+          "signin": "Run Leader level, or hub staff.",
           "words": "<b>WHO guideline</b>: 15 µg/m³ of PM2.5 over 24 hours. <b>Hotspot</b>: a stretch of the route much worse than the rest."
         },
         "steps": {

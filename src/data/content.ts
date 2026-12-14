@@ -55,7 +55,7 @@ export const cycleStages: CycleStage[] = [
     summary: 'Priority places and issues',
     detail:
       'We identify where the need is sharpest — which streets, which neighbourhoods, which questions nobody has data on yet.',
-    image: '/scenes/stage-01-scoping.jpg',
+    image: '/scenes/cycle/01-scoping.jpg',
   },
   {
     id: 'activating',
@@ -64,7 +64,7 @@ export const cycleStages: CycleStage[] = [
     summary: 'Cityzens collect data',
     detail:
       'Cityzens mobilise. Runs become collection routes, and participants carry sensors through the streets they live on.',
-    image: '/scenes/stage-02-activating.jpg',
+    image: '/scenes/cycle/02-activating.jpg',
   },
   {
     id: 'diagnosing',
@@ -73,7 +73,7 @@ export const cycleStages: CycleStage[] = [
     summary: 'Analysis into insight',
     detail:
       'Raw readings become findings. We analyse what was collected and establish what it actually shows.',
-    image: '/scenes/stage-03-diagnosing.jpg',
+    image: '/scenes/cycle/03-diagnosing.jpg',
   },
   {
     id: 'messaging',
@@ -82,7 +82,7 @@ export const cycleStages: CycleStage[] = [
     summary: 'Shaped by evidence',
     detail:
       'The message is built from what the evidence supports — not the other way round.',
-    image: '/scenes/stage-04-messaging.jpg',
+    image: '/scenes/cycle/04-messaging.jpg',
   },
   {
     id: 'drafting',
@@ -91,7 +91,7 @@ export const cycleStages: CycleStage[] = [
     summary: 'Insight into a brief',
     detail:
       'We prepare a brief that summarises the insight and names the action it calls for.',
-    image: '/scenes/stage-05-drafting.jpg',
+    image: '/scenes/cycle/05-drafting.jpg',
   },
   {
     id: 'campaign',
@@ -100,7 +100,7 @@ export const cycleStages: CycleStage[] = [
     summary: 'Messages go public',
     detail:
       'Key messages move across public channels and social platforms, building the constituency for change.',
-    image: '/scenes/stage-06-campaign.jpg',
+    image: '/scenes/cycle/06-campaign.jpg',
   },
   {
     id: 'collective-action',
@@ -109,7 +109,7 @@ export const cycleStages: CycleStage[] = [
     summary: 'Decision-makers engage',
     detail:
       'We put the findings in front of decision-makers, with partners alongside us. Then the cycle sharpens where we scope next.',
-    image: '/scenes/stage-07-collective-action.jpg',
+    image: '/scenes/cycle/07-collective-action.jpg',
   },
 ];
 

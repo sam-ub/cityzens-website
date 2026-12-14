@@ -5,13 +5,15 @@ import {Link} from '@/i18n/navigation';
 import {cn} from '@/lib/utils';
 import {anton, sectionTitle} from '@/lib/fonts';
 
-/* How to join, in three steps, ending with the two ways in: become a Cityzen
-   or host a run. This replaces the old "Two ways in" call to action. */
+/* How to join, in four steps, ending with the two ways in: become a Cityzen
+   or host a run. Training comes before the first run: collecting data takes
+   the Run Tracker course, organising runs the Run Leader course. */
 
 const STEPS = [
   {key: 'one', img: '/lived/nairobi-start-crowd.jpg'},
-  {key: 'two', img: '/lived/lagos-pack-run.jpg'},
-  {key: 'three', img: '/lived/run-leaders-sensors.jpg'},
+  {key: 'two', img: '/lived/run-leader-sensor.jpg'},
+  {key: 'three', img: '/lived/lagos-pack-run.jpg'},
+  {key: 'four', img: '/lived/run-leaders-sensors.jpg'},
 ] as const;
 
 export function JoinSteps() {
@@ -39,7 +41,7 @@ export function JoinSteps() {
           </ul>
         </div>
 
-        <ol className="mt-12 grid gap-5 md:grid-cols-3 md:gap-6">
+        <ol className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
           {STEPS.map((step, i) => {
             const last = i === STEPS.length - 1;
             return (
@@ -64,7 +66,7 @@ export function JoinSteps() {
                 <h3 className="text-2xl font-extrabold leading-tight tracking-[-0.02em] md:text-[28px]">{t(`steps.${step.key}.title`)}</h3>
                 <p className={cn('text-base leading-relaxed', last ? 'text-[#04121C]' : 'text-ink-body')}>{t(`steps.${step.key}.body`)}</p>
                 <div className="relative mt-auto aspect-[3/2] overflow-hidden rounded-[18px]">
-                  <Image src={step.img} alt="" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover" />
+                  <Image src={step.img} alt="" fill sizes="(min-width: 1280px) 300px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
                 </div>
               </li>
             );

@@ -6,7 +6,7 @@
     "openGraphDescription": "Jóvenes que recorren sus propias ciudades y recopilan las pruebas que impulsan a quienes toman decisiones."
   },
   "Nav": {
-    "about": "Sobre nosotros",
+    "about": "Cómo trabajamos",
     "cycle": "El ciclo",
     "hubs": "Centros",
     "allHubs": "Todos los centros",
@@ -116,7 +116,7 @@
     "readMore": "Leer más",
     "people": "Nuestro equipo",
     "goalEyebrow": "Hacia dónde vamos",
-    "goalTitle": "Cien centros.",
+    "goalTitle": "Treinta centros.",
     "liveToday": "{count} activos hoy",
     "byYear": "{count} para 2029",
     "joinMarquee": "únete al movimiento ·",
@@ -130,7 +130,8 @@
     "impactTitleTwo": "han logrado.",
     "impactStat": {
       "readings": "lecturas de calidad del aire",
-      "youths": "jóvenes movilizados",
+      "mobilised": "jóvenes movilizados",
+      "registered": "Cityzens registrados",
       "runs": "carreras",
       "hubs": "hubs",
       "countries": "países"
@@ -147,7 +148,18 @@
     "hub": "Centro",
     "back": "← Todos los centros",
     "join": "Únete a este centro",
-    "programs": "Ver proyectos"
+    "programs": "Ver todos los proyectos de Cityzens"
+  },
+  "InsightBriefs": {
+    "eyebrow": "Resúmenes de hallazgos",
+    "title": "Lo que encontró el centro de {city}.",
+    "titleNoCity": "Lo que encontró el centro.",
+    "body": "Informes breves de las activaciones del centro: lo que midieron los Cityzens y lo que muestran los datos. Ábrelos en el navegador o descarga el PDF.",
+    "meta": "PDF · {size}",
+    "view": "Ver",
+    "download": "Descargar",
+    "viewLabel": "Ver {title} (PDF, se abre en una pestaña nueva)",
+    "downloadLabel": "Descargar {title} (PDF)"
   },
   "HubPage": {
     "back": "← Todos los hubs",
@@ -434,7 +446,7 @@
     "page": "Página {page} de {total}",
     "eyebrow": "Conoce a los Cityzens",
     "titleOne": "Las personas detrás",
-    "titleTwo": "de cada lectura.",
+    "titleTwo": "de cada dato.",
     "body": "Líderes de carrera, coordinadores y anfitriones de hubs de toda la red, con sus propias palabras.",
     "source": "Palabras y fotos del <report>Informe de Impacto Anual 2025–2026 de UrbanBetter</report>. Citas en su idioma original.",
     "readQuote": "Leer lo que dice {name}",
@@ -445,11 +457,11 @@
   "JoinSteps": {
     "eyebrow": "Cómo unirte",
     "titleOne": "Del registro a tu",
-    "titleTwo": "primera lectura.",
+    "titleTwo": "primer dato.",
     "chips": {
       "free": "Gratis",
       "noExperience": "No necesitas experiencia corriendo",
-      "sensors": "Nosotros llevamos los sensores"
+      "sensors": "Sensores y la app Cityzens incluidos"
     },
     "steps": {
       "one": {
@@ -458,13 +470,18 @@
         "time": "2 minutos"
       },
       "two": {
-        "title": "Únete a una carrera o caminata",
-        "body": "Llega, calienta y lleva un sensor por tus calles. Los líderes de carrera te lo explican todo ese día.",
-        "time": "El día de la carrera"
+        "title": "Haz la formación",
+        "body": "Cursos en línea gratuitos en tu panel. Hazte Run Tracker para recoger datos con los sensores y la app Cityzens, y luego Run Leader para organizar tus propias carreras.",
+        "time": "En línea, a tu ritmo"
       },
       "three": {
+        "title": "Únete a una carrera o caminata",
+        "body": "Llega, calienta y lleva un sensor por tus calles mientras registras lo que ves en la app Cityzens. Los Run Leaders te lo explican todo ese día.",
+        "time": "El día de la carrera"
+      },
+      "four": {
         "title": "Ve tu calle en los datos",
-        "body": "Tus lecturas y fotos llegan al portal de datos abiertos y alimentan campañas reales.",
+        "body": "Los datos de tus sensores, tus fotos y tus observaciones en la app llegan al portal de datos abiertos y alimentan campañas reales.",
         "time": "Esa misma semana"
       }
     },
@@ -858,6 +875,7 @@
       "runs": "Carreras y eventos",
       "projects": "Proyectos",
       "partners": "Socios",
+      "insightBriefs": "Resúmenes de hallazgos",
       "training": "Formación",
       "blog": "Blog",
       "approvals": "Aprobaciones",
@@ -943,6 +961,8 @@
       "approvalsTitle": "Aprobaciones de carreras", "approvalsBody": "Revisa los detalles, aprueba o solicita cambios.",
       "hubsTitle": "Centros y red", "hubsBody": "Supervisa los centros activos y amplía la red.",
       "partnersTitle": "Socios", "partnersBody": "Añade las organizaciones que aparecen en la página de inicio y al crear un proyecto.",
+      "insightBriefsTitle": "Resúmenes de hallazgos",
+      "insightBriefsBody": "Sube los informes en PDF que aparecen en la página de cada centro. La página de un centro los muestra en cuanto tiene uno.",
       "mediaTitle": "Espacio de medios", "mediaBody": "Añade medios, galerías y recursos de publicación.",
       "peopleTitle": "Personas de la red", "peopleBody": "Consulta a las personas de todos los centros, sus niveles y roles.",
       "hubPeopleTitle": "Personas de tu centro", "hubPeopleBody": "Consulta a las personas de tu centro y sus niveles.",
@@ -954,6 +974,30 @@
       "notificationsTitle": "Notificaciones", "notificationsBody": "Actualizaciones de carreras, formación y trabajo.",
       "settingsTitle": "Configuración",
       "settingsBody": "Perfil, centro y notificaciones."
+    },
+    "insightBriefs": {
+      "hub": "Centro",
+      "chooseHub": "Elige un centro",
+      "title": "Título",
+      "file": "PDF",
+      "fileHint": "Solo PDF, hasta 30 MB. Los informes aparecen en la página del centro en el orden en que se suben.",
+      "upload": "Subir informe",
+      "uploading": "Subiendo…",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "view": "Ver",
+      "rename": "Cambiar nombre",
+      "remove": "Eliminar",
+      "empty": "Aún no hay informes",
+      "emptyBody": "Sube el primer PDF. Aparecerá en la página de ese centro.",
+      "loadFailed": "No se pudieron cargar los informes.",
+      "saveFailed": "No se pudo guardar el informe.",
+      "removeFailed": "No se pudo eliminar el informe.",
+      "hubRequired": "Elige un centro.",
+      "fileRequired": "Elige un PDF.",
+      "fileType": "Elige un archivo PDF.",
+      "fileSize": "El PDF debe pesar 30 MB o menos.",
+      "confirmRemove": "¿Eliminar «{title}»? Dejará de aparecer en la página del centro y el PDF se borrará."
     },
     "partners": {
       "name": "Nombre del socio",
