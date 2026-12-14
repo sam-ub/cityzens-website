@@ -293,7 +293,7 @@ export const projects: Project[] = [
         dateLabel: '14 June 2026',
         status: 'done',
         summary: 'Young runners carried sensors through the Lekki–Victoria Island corridor.',
-        body: 'Music, pace groups and citizen science came together in one activation. Run leaders kept the group moving while trackers captured sensor readings and street observations.',
+        body: 'Music, pace groups and citizen science came together in one activation. Run Leaders kept the group moving while Run Trackers captured sensor readings and street observations.',
         media: hotsteppersGallery.slice(1, 6),
         activationId: 'hotsteppers-lagos-run',
         quote: {
@@ -364,7 +364,7 @@ export const projects: Project[] = [
         dateLabel: 'August 2026',
         status: 'done',
         summary: 'The Kampala team is preparing the local project.',
-        body: 'Partners, run leaders and trackers are aligning the project question, field roles and the evidence needed from the activation.',
+        body: 'Partners, Run Leaders and Run Trackers are aligning the project question, field roles and the evidence needed from the activation.',
         media: kampalaGallery.slice(0, 4),
       },
       {

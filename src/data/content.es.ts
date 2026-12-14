@@ -50,7 +50,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Definición',
     summary: 'Lugares y problemas prioritarios',
     detail: 'Identificamos dónde es más urgente actuar: qué calles, qué barrios y qué preguntas aún no tienen datos.',
-    image: '/scenes/stage-01-scoping.jpg'
+    image: '/scenes/cycle/01-scoping.jpg'
   },
   {
     id: 'activating',
@@ -58,7 +58,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Activación',
     summary: 'Los cityzens recopilan datos',
     detail: 'Los cityzens se movilizan. Las carreras se convierten en rutas de recogida y los participantes llevan sensores por las calles donde viven.',
-    image: '/scenes/stage-02-activating.jpg'
+    image: '/scenes/cycle/02-activating.jpg'
   },
   {
     id: 'diagnosing',
@@ -66,7 +66,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Diagnóstico',
     summary: 'Del análisis al conocimiento',
     detail: 'Las mediciones se convierten en resultados. Analizamos lo recogido y determinamos qué demuestra realmente.',
-    image: '/scenes/stage-03-diagnosing.jpg'
+    image: '/scenes/cycle/03-diagnosing.jpg'
   },
   {
     id: 'messaging',
@@ -74,7 +74,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Mensaje',
     summary: 'Guiado por la evidencia',
     detail: 'El mensaje se construye a partir de lo que demuestra la evidencia, no al revés.',
-    image: '/scenes/stage-04-messaging.jpg'
+    image: '/scenes/cycle/04-messaging.jpg'
   },
   {
     id: 'drafting',
@@ -82,7 +82,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Redacción',
     summary: 'Del conocimiento a una propuesta',
     detail: 'Preparamos una propuesta que resume el conocimiento y define la acción necesaria.',
-    image: '/scenes/stage-05-drafting.jpg'
+    image: '/scenes/cycle/05-drafting.jpg'
   },
   {
     id: 'campaign',
@@ -90,7 +90,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Campaña',
     summary: 'Los mensajes llegan al público',
     detail: 'Los mensajes clave circulan por canales públicos y redes sociales para crear una comunidad que impulse el cambio.',
-    image: '/scenes/stage-06-campaign.jpg'
+    image: '/scenes/cycle/06-campaign.jpg'
   },
   {
     id: 'collective-action',
@@ -98,7 +98,7 @@ export const cycleStages: CycleStage[] = [
     name: 'Acción colectiva',
     summary: 'Participan quienes deciden',
     detail: 'Presentamos los resultados a quienes toman decisiones, junto con nuestros aliados. Después, el ciclo afina nuestro próximo objetivo.',
-    image: '/scenes/stage-07-collective-action.jpg'
+    image: '/scenes/cycle/07-collective-action.jpg'
   }
 ];
 

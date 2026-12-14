@@ -121,8 +121,8 @@ export function HubsView() {
             <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
               <div><dt className="text-navy/45">Total members</dt><dd className="font-semibold text-navy">{hub.members?.total ?? 0}</dd></div>
               <div><dt className="text-navy/45">Runners</dt><dd className="font-semibold text-navy">{hub.members?.runners ?? 0}</dd></div>
-              <div><dt className="text-navy/45">Run trackers</dt><dd className="font-semibold text-navy">{hub.members?.run_trackers ?? 0}</dd></div>
-              <div><dt className="text-navy/45">Run leaders</dt><dd className="font-semibold text-navy">{hub.members?.run_leaders ?? 0}</dd></div>
+              <div><dt className="text-navy/45">Run Trackers</dt><dd className="font-semibold text-navy">{hub.members?.run_trackers ?? 0}</dd></div>
+              <div><dt className="text-navy/45">Run Leaders</dt><dd className="font-semibold text-navy">{hub.members?.run_leaders ?? 0}</dd></div>
               <div><dt className="text-navy/45">Coordinators</dt><dd className="font-semibold text-navy">{hub.members?.hub_coordinators ?? 0}</dd></div>
               <div><dt className="text-navy/45">Supervisors</dt><dd className="font-semibold text-navy">{hub.members?.supervisors ?? 0}</dd></div>
               <div><dt className="text-navy/45">Admins</dt><dd className="font-semibold text-navy">{hub.members?.admins ?? 0}</dd></div>
@@ -711,8 +711,8 @@ export function NetworkStats() {
       <StatCard icon={Network} label={t('stats.hubs')} value={String(summary?.hubs ?? 0)} />
       <StatCard icon={Users} label="Total members" value={String(summary?.total ?? 0)} tone="navy" />
       <StatCard icon={UserRound} label="Runners" value={String(summary?.runners ?? 0)} />
-      <StatCard icon={Trophy} label="Run trackers" value={String(summary?.run_trackers ?? 0)} tone="cyan" />
-      <StatCard icon={ShieldCheck} label="Run leaders" value={String(summary?.run_leaders ?? 0)} />
+      <StatCard icon={Trophy} label="Run Trackers" value={String(summary?.run_trackers ?? 0)} tone="cyan" />
+      <StatCard icon={ShieldCheck} label="Run Leaders" value={String(summary?.run_leaders ?? 0)} />
       <StatCard icon={Users} label="Hub coordinators" value={String(summary?.hub_coordinators ?? 0)} tone="cyan" />
       <StatCard icon={ShieldCheck} label="Supervisors" value={String(summary?.supervisors ?? 0)} tone="navy" />
       <StatCard icon={ShieldCheck} label="Admins" value={String(summary?.admins ?? 0)} />

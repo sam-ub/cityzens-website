@@ -55,7 +55,7 @@ export const hubs: Hub[] = [
     status: 'live',
     major: true,
     mapNumber: 3,
-    host: {name: 'Kounkey Design Initiative (KDI)', short: 'KDI'},
+    host: {name: 'Kounkuey Design Initiative (KDI)', short: 'KDI'},
     image: '/scenes/stage-02-activating.jpg',
     summary:
       'East Africa’s hub for active mobility, sensor walks, and neighbourhood-level evidence.',
@@ -245,5 +245,5 @@ export const hubStats = {
   live: liveHubs.length,
   countries: new Set(liveHubs.map((h) => h.country)).size,
   continents: 3,
-  goal: 100,
+  goal: 30,
 };

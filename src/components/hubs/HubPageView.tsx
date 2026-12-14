@@ -8,8 +8,10 @@ import {anton, sectionTitle} from '@/lib/fonts';
 import {displayImageSrc} from '@/lib/blog';
 import {formatReadings} from '@/lib/public-impact';
 import {videoEmbedUrl, type HubPageData, type HubPageRun} from '@/lib/hub-page';
+import type {InsightBriefOut} from '@/lib/api';
 import {cn} from '@/lib/utils';
 import {HubImage, PersonPhoto} from './HubImage';
+import {InsightBriefsSection} from './InsightBriefs';
 import {RunLeadersGrid} from './RunLeadersGrid';
 
 const WRAP = 'mx-auto max-w-6xl px-6 md:px-10';
@@ -37,11 +39,13 @@ export async function HubPageView({
   locale,
   fallbackImage,
   fallbackHost,
+  briefs = [],
 }: {
   page: HubPageData;
   locale: string;
   fallbackImage: string;
   fallbackHost: string | null;
+  briefs?: InsightBriefOut[];
 }) {
   const t = await getTranslations('HubPage');
   const {hub, content, counts} = page;
@@ -310,6 +314,9 @@ export async function HubPageView({
           </Link>
         </div>
       </section>
+
+      {/* Insight briefs: only when the hub has published some */}
+      <InsightBriefsSection briefs={briefs} city={city} locale={locale} className="border-t border-navy/10 bg-white" />
 
       {/* People */}
       <section className={cn(BAND, 'bg-cyan-50')}>

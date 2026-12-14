@@ -153,6 +153,16 @@ export const BLOG = {
   imagePresign: '/blog/images/presign',
 } as const;
 
+/** Hub insight briefs: PDFs on a hub's page. Reads are public; admins upload. */
+export const INSIGHT_BRIEFS = {
+  list: '/insight-briefs',
+  presign: '/insight-briefs/presign',
+  byId: (briefId: number) => `/insight-briefs/${briefId}` as const,
+  /** Redirects to the PDF. With `download`, the browser saves it instead of opening it. */
+  file: (briefId: number, download = false) =>
+    `/insight-briefs/${briefId}/file${download ? '?download=true' : ''}` as const,
+} as const;
+
 export const PARTNERS = {
   list: '/partners',
   byId: (partnerId: number) => `/partners/${partnerId}` as const,
@@ -242,6 +252,7 @@ export const PROXY_ALLOWED_PREFIXES = [
   '/projects',
   '/aircast-sessions',
   '/partners',
+  '/insight-briefs',
   '/blog',
   '/comms',
   '/media',
