@@ -6,7 +6,7 @@ import {Nav, Footer} from '@/components/ui/Chrome';
 import {Button, Eyebrow} from '@/components/ui';
 import {Link} from '@/i18n/navigation';
 import {HubPageView} from '@/components/hubs/HubPageView';
-import {InsightBriefsSection} from '@/components/hubs/InsightBriefs';
+import {INSIGHT_BRIEFS_ANCHOR, InsightBriefsSection} from '@/components/hubs/InsightBriefs';
 import {hubs, hubBySlug, hubSlug} from '@/data/hubs';
 import {getHubs} from '@/lib/content';
 import {getHubPage} from '@/lib/hub-page';
@@ -52,9 +52,10 @@ export default async function HubDetailPage({
   const base = hubBySlug(slug);
   if (!base) notFound();
 
-  const [localizedHubs, t, page, briefs] = await Promise.all([
+  const [localizedHubs, t, tBriefs, page, briefs] = await Promise.all([
     getHubs(locale),
     getTranslations('HubDetail'),
+    getTranslations('InsightBriefs'),
     getHubPage(base.id),
     getInsightBriefs(base.id),
   ]);
@@ -111,6 +112,15 @@ export default async function HubDetailPage({
               <Button href="/projects" variant="ghost-dark" className="px-8 py-4 text-base">
                 {t('programs')}
               </Button>
+              {briefs.length ? (
+                // A plain link: Button would add the locale and leave the page.
+                <a
+                  href={`#${INSIGHT_BRIEFS_ANCHOR}`}
+                  className="inline-flex items-center justify-center rounded-full border border-navy/25 px-8 py-4 text-base font-medium text-navy transition-colors duration-200 hover:bg-navy/5"
+                >
+                  {tBriefs('eyebrow')}
+                </a>
+              ) : null}
             </div>
           </div>
         </section>

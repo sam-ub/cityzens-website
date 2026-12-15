@@ -11,7 +11,7 @@ import {videoEmbedUrl, type HubPageData, type HubPageRun} from '@/lib/hub-page';
 import type {InsightBriefOut} from '@/lib/api';
 import {cn} from '@/lib/utils';
 import {HubImage, PersonPhoto} from './HubImage';
-import {InsightBriefsSection} from './InsightBriefs';
+import {INSIGHT_BRIEFS_ANCHOR, InsightBriefsSection} from './InsightBriefs';
 import {RunLeadersGrid} from './RunLeadersGrid';
 
 const WRAP = 'mx-auto max-w-6xl px-6 md:px-10';
@@ -47,7 +47,7 @@ export async function HubPageView({
   fallbackHost: string | null;
   briefs?: InsightBriefOut[];
 }) {
-  const t = await getTranslations('HubPage');
+  const [t, tBriefs] = await Promise.all([getTranslations('HubPage'), getTranslations('InsightBriefs')]);
   const {hub, content, counts} = page;
   const city = hub.city ?? hub.name ?? '';
   const place = [hub.city, hub.country].filter(Boolean).join(', ');
@@ -122,6 +122,11 @@ export async function HubPageView({
               <a href="#runs" className="rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-cyan-700 transition-colors hover:bg-cyan-50">
                 {t('seeRuns')}
               </a>
+              {briefs.length ? (
+                <a href={`#${INSIGHT_BRIEFS_ANCHOR}`} className="rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-cyan-700 transition-colors hover:bg-cyan-50">
+                  {tBriefs('eyebrow')}
+                </a>
+              ) : null}
             </div>
           </div>
           <div className="grid gap-3">

@@ -7,6 +7,9 @@ import {formatFileSize, insightBriefHref} from '@/lib/insight-briefs';
 import {sectionTitle} from '@/lib/fonts';
 import {cn} from '@/lib/utils';
 
+/** Shareable link target: /hubs/lagos_hub#insight_brief */
+export const INSIGHT_BRIEFS_ANCHOR = 'insight_brief';
+
 export async function InsightBriefsSection({
   briefs,
   city,
@@ -22,7 +25,7 @@ export async function InsightBriefsSection({
   const t = await getTranslations('InsightBriefs');
 
   return (
-    <section id="insight-briefs" className={cn('scroll-mt-20 py-16 md:py-20', className)}>
+    <section id={INSIGHT_BRIEFS_ANCHOR} className={cn('scroll-mt-20 py-16 md:py-20', className)}>
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <div className="mb-10">
           <p className="text-xs font-semibold uppercase tracking-eyebrow text-orange-800">{t('eyebrow')}</p>
