@@ -138,6 +138,10 @@ export type RunOut = {
   whatsapp_group_chat_link?: string | null;
   participant_count?: number;
   is_joined?: boolean;
+  /** Still taking registrations: until an hour after the start, in the run's local time. */
+  registration_open?: boolean;
+  /** ISO datetime (UTC) when registration closes; null without a date. */
+  registration_closes_at?: string | null;
   sensor_package_names: string[];
 };
 

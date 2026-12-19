@@ -25,7 +25,8 @@ export type PublicRun = {
   participantCount: number;
   /** The project this run belongs to, when the organiser picked one. */
   projectId?: number | null;
-  /** Dated after today (UTC). The run's own day is already past. */
+  /** Still taking registrations (the backend's `registration_open`): open until an
+      hour after the start in the run's local time, so a run later today is still upcoming. */
   upcoming: boolean;
 };
 
@@ -38,7 +39,7 @@ export type PublicRunFeed = {
 
 const EMPTY_FEED: PublicRunFeed = {upcoming: [], past: [], all: []};
 
-/** Same clock the backend uses for its `upcoming` filter (UTC calendar day). */
+/** Today's UTC date: only for the fallback when the backend sends no `registration_open`. */
 export function todayUtcIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -69,7 +70,9 @@ export function toPublicRun(run: RunOut, today: string): PublicRun {
     distanceKm: run.run_distance ?? null,
     participantCount: run.participant_count ?? 0,
     projectId: run.project_id ?? null,
-    upcoming: Boolean(run.date && run.date > today),
+    // The backend decides, from the run's start time and time zone. The date
+    // check is only a fallback for an older backend without the field.
+    upcoming: run.registration_open ?? Boolean(run.date && run.date >= today),
   };
 }
 
